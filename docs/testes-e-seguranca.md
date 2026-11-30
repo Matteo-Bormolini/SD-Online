@@ -1,6 +1,13 @@
 # Testes e segurança
 
 
+## v0.9.1 — página Avaliações (30/11/2026, Chromium + banco FALSO em memória)
+- **64 verificações, 0 falhas:** áreas na ordem da busca, 1ª aberta; prestadores pela média; "Ver mais"; anônima por padrão e nome só quando autorizado; data só com o mês; avaliar (nota obrigatória, 4 estrelas = "Bom", gravado sem cliente/orçamento/data exata, avaliação + item privado no **mesmo envio**); editar (5 estrelas, anônima, "editada"); filtros (minhas, nota, área, nome, só com comentário, ordem) guardados no endereço e de volta ao recarregar; excluir (avaliação + item privado juntos; serviço volta para "Para avaliar"); `?prestador=` e `?avaliar=`; Serviços realizados com a nota ou "Avaliar"; perfil do prestador (média 4,3 e as 3 mais novas); prestador (resumo, barras, só as dele, responder, só sem resposta, apagar resposta); adm (vê todas, exclui); excluir a conta (cliente e prestador); 360/320/768/1920 px, claro e escuro.
+- **Achado e corrigido:** as barras do Resumo usavam `style` no HTML, bloqueado pela regra de segurança (CSP). Agora a largura é posta pelo JavaScript.
+- **Varredura:** 15 páginas × 5 contas × 2 telas = 150 aberturas: 0 erro de JS, 0 link quebrado, 0 rolagem lateral.
+- **NÃO testado:** as **regras do banco v0.9.1** (o emulador do Firestore não baixa neste ambiente) → testar com contas reais depois de publicar; Firefox e Safari/iPhone reais.
+- **Limite do anonimato:** com pouquíssimos clientes num mês, o prestador ainda pode adivinhar quem avaliou pelo mês e pelo comentário. O site reduz isso (sem nome, sem orçamento, sem dia), mas não elimina.
+
 ## v0.9.0 — busca finalizada (30/11/2026, Chromium + Firebase FALSO em memória)
 - **36 verificações, 0 falhas:** ordem do mais perto / do mais longe (sem ponto no mapa sempre no fim); "Minha região" pelo raio e pela cidade; até 5 km; Seg a Sex / Sáb e Dom conferindo a 2ª faixa; barra de horário (18:00–23:59, pontos não se cruzam, teclado e leitor de tela); emergência; nome sem acento; Limpar filtros; filtros e ordem guardados no endereço e de volta depois de abrir o perfil; cliente sem localização (ordem alfabética, filtro e botões de ordem desligados); prestador não abre a busca; `seus-servicos/` abre.
 - **Varredura:** 14 páginas × 5 contas (visitante, CPF, CNPJ, prestador, adm) × 2 telas (360 e 1280) = 140 aberturas: 0 erro de JS, 0 link quebrado, 0 rolagem lateral. Busca também em 320, 768 e 1920 px, claro e escuro.

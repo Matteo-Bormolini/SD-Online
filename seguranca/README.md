@@ -33,7 +33,7 @@ Define o que cada tipo de pessoa pode ver. Regra: **cada um vê só o que precis
 | Botões de privacidade (localização, contatos, dados do CPF) | ✅ Salvos no banco; a busca e os pedidos respeitam |
 | Fotos sem localização escondida (EXIF) | ✅ Redesenhadas antes de salvar · conferir no Ciclo 5 |
 | Pedidos encerrados apagados em 1 ano | ✅ O site apaga quando cliente ou prestador entra · apagar sem ninguém entrar = pago |
-| Avaliação anônima por padrão | ⬜ Ciclo 4 (junto com a página Avaliações) |
+| Avaliação anônima por padrão | 🟠 v0.9.1: sem quem avaliou, sem o orçamento e só o mês · falta teste real (regras v0.9.1) |
 | Ver, corrigir, baixar e apagar meus dados | 🟠 Ver, corrigir e apagar a conta ✅ · baixar ⬜ Ciclo 5 |
 | Política de privacidade e canal de contato | ⬜ Textos no Ciclo 4 ou 5 · revisão final no Ciclo 5 |
 | Plano de aviso de vazamento (ANPD) | ⬜ Ciclo 5 |

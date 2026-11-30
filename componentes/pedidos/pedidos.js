@@ -578,11 +578,15 @@
   }
 
   // Serviços confirmados → formato de componentes/servicos-realizados
+  // v0.9.1: "Sua Avaliação" = nota dada na página Avaliações (firebase/avaliacoes.js); sem nota → link "Avaliar"
   function realizados() {
+    const A = window.SDAvaliacoesDados;
     return D.lista().filter((o) => o.situacao === S.prestado).map((o) => ({
       data: new Date(D.ms(o.prestadoEm) || D.ms(o.atualizadoEm)).toISOString().slice(0, 10),
       servico: o.servico, prestador: o.prestadorNome, prestadorId: o.prestadorUid,
-      valor: o.orcamento ? o.orcamento.valorTotal : 0, estrelas: null, foto: null, fotos: []
+      valor: o.orcamento ? o.orcamento.valorTotal : 0, foto: null, fotos: [],
+      estrelas: A ? A.notaDoServico(o.id) : null,
+      avaliarUrl: A ? `${SD.urlPagina("avaliacoes")}?avaliar=${encodeURIComponent(o.id)}` : ""
     }));
   }
 

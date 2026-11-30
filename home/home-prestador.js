@@ -368,6 +368,7 @@
           <p>${esc(TEXTO.subtitulo)}</p>
           <div class="atalhos">
             <a class="btn" href="${esc(SD.urlPagina("seusServicos"))}">Seus Serviços</a>
+            <a class="btn" href="${esc(SD.urlPagina("avaliacoes"))}">Avaliações</a>
             <a class="btn" href="${esc(SD.urlPerfil())}">Meu perfil</a>
           </div>
         </section>`}

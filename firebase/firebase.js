@@ -56,7 +56,8 @@ const firebaseConfig = {
 // cadastrosPendentes = dados do cadastro esperando o e-mail ser confirmado (passo 1 de 2)
 const COLECAO = { usuarios: "usuarios", documentos: "documentos", configuracoes: "configuracoes", pendentes: "cadastrosPendentes", vitrine: "vitrine",
                   orcamentos: "orcamentos", avisos: "avisos", fotos: "fotos",
-                  divulgacoes: "divulgacoes" };   // v0.8.2: eventos, grupos e comunicados da Home do prestador
+                  divulgacoes: "divulgacoes",     // v0.8.2: eventos, grupos e comunicados da Home do prestador
+                  avaliacoes: "avaliacoes", avaliacoesFeitas: "avaliacoesFeitas" };   // v0.9.1: avaliações (firebase/avaliacoes.js)
 // Configurações gerais do site (configuracoes/site no banco; só o adm muda)
 // conferirDocumentos: true = confere CPF/CNPJ (dígitos + consulta do CNPJ do prestador)
 //                     false = MODO TESTE: aceita qualquer CPF/CNPJ com o tamanho certo
@@ -386,6 +387,11 @@ async function excluirConta() {
     const fotos = await getDocs(query(collection(db, COLECAO.fotos), where("dono", "==", u.uid)));
     fotos.docs.slice(0, 400).forEach((f) => lote.delete(f.ref));
   } catch (_) { /* sem fotos ou sem permissão: segue */ }
+  // v0.9.1: avaliações (cliente: as que fez · prestador: as que recebeu) somem no MESMO envio
+  try {
+    const av = await import("./avaliacoes.js");
+    await av.apagarDaConta(lote, u.uid, dados && dados.tipo);
+  } catch (_) { /* sem avaliações ou sem permissão: segue */ }
   // Confere antes se o login aceita ser apagado agora (pede login recente)
   if (Date.now() - new Date(u.metadata.lastSignInTime).getTime() > 5 * 60 * 1000) throw erro("auth/requires-recent-login");
   await lote.commit();
@@ -740,5 +746,10 @@ if (configurado) {
   const corpo = document.body;
   if (corpo && corpo.dataset.logado === "sim" && (corpo.dataset.pagina === "inicio" || corpo.dataset.recurso === "perfil-adm")) {
     import("./divulgacoes.js").catch((e) => console.warn("[S.D] divulgacoes.js:", e));
+  }
+  // v0.9.1: avaliações — página Avaliações e perfis (média, recentes e "Sua avaliação")
+  const PAGINAS_AVALIACOES = ["avaliacoes", "perfil-cliente-cpf", "perfil-cliente-cnpj", "perfil-prestador"];
+  if (corpo && corpo.dataset.logado === "sim" && PAGINAS_AVALIACOES.includes(corpo.dataset.recurso)) {
+    import("./avaliacoes.js").catch((e) => console.warn("[S.D] avaliacoes.js:", e));
   }
 }

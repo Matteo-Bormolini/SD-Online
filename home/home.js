@@ -93,7 +93,8 @@
 
     const atalhos = [
       `<a class="btn" href="${CAMINHOS.buscarPrestador}">Pedir orçamento</a>`,
-      !ehCliente && `<a class="btn" href="${CAMINHOS.seusServicos}">Seus Serviços</a>`
+      !ehCliente && `<a class="btn" href="${CAMINHOS.seusServicos}">Seus Serviços</a>`,
+      `<a class="btn" href="${esc(SD.urlPagina("avaliacoes"))}">Avaliações</a>`              // v0.9.1
     ].filter(Boolean).join("");
 
     alvo.innerHTML = `
@@ -208,6 +209,7 @@
         <h1 id="ola-titulo">Olá${nome}!</h1>
         <div class="atalhos">
           <a class="btn" href="${esc(SD.urlPagina("seusServicos"))}">Seus Serviços</a>
+          <a class="btn" href="${esc(SD.urlPagina("avaliacoes"))}">Avaliações</a>
           <a class="btn" href="${esc(SD.urlPerfil())}">Meu perfil</a>
         </div>
       </section>`;

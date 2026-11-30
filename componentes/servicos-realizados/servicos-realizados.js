@@ -16,7 +16,7 @@
      });
    Formato de cada serviço:
      { data: "AAAA-MM-DD", servico, prestador, prestadorId (para o link), valor (número em R$),
-       estrelas (1 a 5 ou null), foto (da empresa ou null),
+       estrelas (1 a 5 ou null), avaliarUrl (link "Avaliar" quando ainda não avaliou), foto (da empresa ou null),
        local (opcional — usado no CNPJ), fotos: [{ src, legenda }] }
    ===================================================================== */
 (function () {
@@ -68,6 +68,15 @@
     if (s.estrelas == null) {
       avaliacao.className = "sem-avaliacao";
       avaliacao.textContent = "Ainda não avaliado";
+      if (s.avaliarUrl) {                                   // v0.9.1: leva à página Avaliações com o formulário aberto
+        const link = document.createElement("a");
+        link.className = "link servico-avaliar";
+        link.href = s.avaliarUrl;
+        link.textContent = "Avaliar";
+        link.setAttribute("aria-label", `Avaliar ${s.servico} de ${s.prestador}`);
+        link.addEventListener("click", (e) => e.stopPropagation());   // não abre/fecha o item
+        avaliacao.append(" · ", link);
+      }
     } else {
       avaliacao.className = "estrelas";
       avaliacao.innerHTML = U.estrelasSVG(s.estrelas);

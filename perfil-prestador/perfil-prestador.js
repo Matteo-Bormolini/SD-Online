@@ -77,8 +77,11 @@
   };
   // Imagens já lidas das fotos de trabalho (id → src), fora do perfil para não ir ao banco
   const srcFotos = new Map();
-  // Avaliações reais chegam no próximo ciclo; contatos/orçamentos vêm de SDPedidos (v0.8.0).
-  const avaliacoes = [];
+  // Avaliações reais (v0.9.1): firebase/avaliacoes.js → SDAvaliacoesDados (média, total e as 3 mais novas)
+  let avaliacoes = [];
+  // Link para a página Avaliações (cliente: já filtrada por este prestador)
+  const idDaUrl = new URLSearchParams(location.search).get("id");
+  const hrefAvaliacoes = idDaUrl ? `${CONFIG.urlAvaliacoes}?prestador=${encodeURIComponent(idDaUrl)}` : CONFIG.urlAvaliacoes;
   let categoriaVisita = new URLSearchParams(location.search).get("categoria") || "";
   let horarioEditor = null, secundarias = null, cidades = null;
 
@@ -130,8 +133,8 @@
     renderizarChips($("#vitrine-especialidades"), perfil.especialidades, "Nenhuma atividade secundária informada");
     renderizarChips($("#lista-especialidades"), perfil.especialidades, "Nenhuma atividade secundária informada");
     renderizarChips($("#lista-certificacoes"), perfil.certificacoes, "Nenhum registro informado");
-    P.preencherLinkAvaliacoes($("#link-avaliacoes"), perfil.avaliacao, CONFIG.urlAvaliacoes);
-    $("#link-todas-avaliacoes").href = CONFIG.urlAvaliacoes;
+    P.preencherLinkAvaliacoes($("#link-avaliacoes"), perfil.avaliacao, hrefAvaliacoes);
+    $("#link-todas-avaliacoes").href = hrefAvaliacoes;
     renderizarNumeros();
 
     atualizarContatos();
@@ -386,6 +389,29 @@
   }
 
   /* ---------- 6. AVALIAÇÕES RECENTES (as 3 mais novas) ---------- */
+  // Data da avaliação = só o mês ("2026-11" → "novembro de 2026"): protege quem avaliou
+  const mesTexto = (m) => {
+    const [a, mes] = String(m || "").split("-").map(Number);
+    return a && mes ? new Date(Date.UTC(a, mes - 1, 15)).toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }) : "";
+  };
+  // Lê as avaliações do prestador (dono: as que recebeu · cliente/adm: as do ?id=) e atualiza média e lista
+  async function carregarAvaliacoes(idOutro) {
+    const D = window.SDAvaliacoesDados || await new Promise((ok) => {
+      const t = setTimeout(() => ok(window.SDAvaliacoesDados || null), 10000);
+      document.addEventListener("sd:avaliacoes-pronto", () => { clearTimeout(t); ok(window.SDAvaliacoesDados); }, { once: true });
+    });
+    if (!D) return;
+    try {
+      const lista = idOutro ? await D.doPrestador(idOutro) : await D.recebidas();
+      avaliacoes = lista.map((a) => ({ data: a.mes || "", nota: a.estrelas, texto: a.comentario || "Sem comentário.", nomeAutorizado: a.autor || "" }));
+      const r = D.resumo(lista);
+      perfil.avaliacao = { media: r.media, total: r.total };
+    } catch (e) { console.warn("[S.D] Avaliações do perfil:", e.code || e); return; }
+    P.preencherLinkAvaliacoes($("#link-avaliacoes"), perfil.avaliacao, hrefAvaliacoes);
+    $("#link-todas-avaliacoes").href = hrefAvaliacoes;
+    renderizarNumeros();
+    renderizarAvaliacoes();
+  }
   function renderizarAvaliacoes() {
     const lista = $("#lista-avaliacoes");
     lista.innerHTML = "";
@@ -401,7 +427,7 @@
       nota.textContent = `${a.nota} de 5`;
       est.append(nota);
       const data = document.createElement("time");
-      data.dateTime = a.data; data.textContent = U.formatarData(a.data);
+      data.dateTime = a.data; data.textContent = mesTexto(a.data);
       topo.append(est, data);
       const p = document.createElement("p"); p.textContent = a.texto;
       const autor = document.createElement("span"); autor.className = "avaliacao-autor";
@@ -678,6 +704,7 @@
     iniciarInterruptores();
     iniciarVisao();
     if (idOutro) iniciarContatoCliente();
+    carregarAvaliacoes(idOutro);                         // v0.9.1: média e avaliações reais (sem esperar)
     if (real && SD.tipoUsuario() === "prestador") {                    // serviços concluídos
       contarPrestados = true;
       renderizarNumeros();

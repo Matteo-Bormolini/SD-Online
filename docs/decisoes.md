@@ -4,6 +4,17 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 
 ## 1. Registro datado
 
+### 30/11/2026 — v0.9.1 · página Avaliações (sugestão do Claude; o Matteo pode mudar depois)
+- **Página própria** (não é um filtro da busca). A busca ganha o **filtro por avaliação** logo depois.
+- **Separada por área do serviço** (os mesmos tipos da busca), em blocos dentro de blocos: **Área → Prestador → Avaliação**. Áreas abrem e fecham; cada prestador mostra 3 e "Ver mais".
+- **Filtros:** área, prestador (nome), nota, ordem (mais recentes, maior/menor nota), só com comentário, só as minhas (cliente), só sem resposta (prestador).
+- **Cada conta vê uma página:** cliente = "Para avaliar" + todas; prestador = Resumo + só as que recebeu, com **Responder**; adm = todas + **Excluir** (moderação: ofensa, dado pessoal, propaganda).
+- **Regras:** só quem teve o serviço **confirmado** avalia, **1 vez por serviço**; estrelas 1–5 + comentário opcional (500 letras); quem avaliou pode **editar** ou **excluir**; prestador responde 1 vez (edita ou apaga).
+- **Anonimato:** a avaliação **não guarda** quem avaliou nem o orçamento, e a data é **só o mês**. A ligação avaliação ↔ serviço fica num documento **privado** do cliente (`avaliacoesFeitas`). O nome só aparece se o cliente marcar.
+- **Média:** calculada na tela com as avaliações lidas (sem gravar). O campo antigo `usuarios.avaliacao` deixa de ser usado.
+- **Excluir a conta** apaga as avaliações feitas (cliente) ou recebidas (prestador).
+- **Onde abrir:** botão **Avaliações** na Home do cliente e do prestador; "Ver todas" no perfil do prestador; link **Avaliar** em Serviços realizados. O menu do topo continua com 5 itens.
+
 ### 30/11/2026 — v0.9.0 · busca finalizada (pedidos do Matteo)
 - **Filtros da busca** (substituem os de 18/11): **nome** · **Localização** (até 5/10/20/50 km ou **Minha região**) · **Dias** (Seg a Sex / Sáb e Dom) · **Horário de atendimento** (barra com início e fim, de 00:00 a 23:59, como o filtro de preço das lojas) · **Atende emergência**. Dias e horário conferem **todas** as faixas de horário do prestador.
 - **Filtro de preço da visita retirado.** O preço continua no cartão, no perfil e no aviso de cobrança.

@@ -30,6 +30,7 @@ O cliente encontra, chama, compara orçamentos e combina tudo **direto com o pre
 3. **Orçar:** o prestador responde **"Fez orçamento?"** e preenche um resumo informativo (valor, validade, visita, materiais, prazo) para colocar na sua planilha de acompanhamento.
 4. **Comparar e decidir:** o cliente vê os orçamentos lado a lado e marca **"Fechei com este"** ou **"Não fechei com nenhum"** para atualizar no sistema do cliente e do prestador.
 5. **Finalizar:** o prestador marca **Concluído** e o cliente confirma → **Serviços realizados**.
+6. **Avaliar:** só quem teve o serviço confirmado avalia (estrelas + comentário), **anônimo** por padrão. A página **Avaliações** mostra tudo separado por área do serviço; o prestador pode responder.
 
 Também: **sino de avisos**, página **Seus Serviços** (quadro do prestador), **Suporte** com perguntas frequentes, perfil completo de cada tipo de conta, **Home do prestador** (comunicados, divulgações, eventos e grupos da área dele), **Home do cliente** (comunicados e anúncios) e, para o adm, **comandos do site**, **divulgações** e a barra **"Ver como"** (mostra o site como cada conta vê).
 
@@ -82,7 +83,7 @@ Lista completa: [`docs/backlog.md`](docs/backlog.md). **Regra do MVP: nada pago.
 | [`perfil-cliente-cpf/`](perfil-cliente-cpf/) · [`perfil-cliente-cnpj/`](perfil-cliente-cnpj/) · [`perfil-prestador/`](perfil-prestador/) · [`perfil-adm/`](perfil-adm/) | Perfis |
 | [`localizar-prestador/`](localizar-prestador/) | Cliente encontra prestadores |
 | [`seus-servicos/`](seus-servicos/) | Seus Serviços: quadro de contatos e orçamentos do prestador |
-| [`avaliacoes/`](avaliacoes/) | Avaliações (Ciclo 4) |
+| [`avaliacoes/`](avaliacoes/) | Avaliações por área do serviço: avaliar, ver, responder |
 | [`suporte/`](suporte/) | Dúvidas, sugestões, perguntas frequentes e dicas |
 | [`politica-privacidade/`](politica-privacidade/) | Termos de uso e Privacidade (textos no Ciclo 4 ou 5) |
 | [`fotos/`](fotos/) · [`modelo-pagina/`](modelo-pagina/) · [`chaves-api/`](chaves-api/) | Imagens, modelo de página nova e modelo de chaves |

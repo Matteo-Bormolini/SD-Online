@@ -6,23 +6,115 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tiles.openfreemap.org https://www.google.com; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://viacep.com.br https://brasilapi.com.br https://open.cnpja.com https://publica.cnpj.ws https://servicodados.ibge.gov.br https://nominatim.openstreetmap.org https://tiles.openfreemap.org https://cdn.jsdelivr.net; worker-src 'self' blob:; child-src blob:; frame-src https://plataforma-sdonline.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Avaliações — S.D Serviços Digitais</title>
+<meta name="robots" content="noindex">
 <!-- Padrão do site (mesma ordem em todas as páginas) -->
 <link rel="stylesheet" href="../configuracoes/base.css">
 <link rel="stylesheet" href="../navbar/navbar.css">
 <link rel="stylesheet" href="../rodape/rodape.css">
+<link rel="stylesheet" href="../componentes/formulario/formulario.css">
+<link rel="stylesheet" href="avaliacoes.css">
 <script src="../seguranca/acesso.js" defer></script>
 <script src="../configuracoes/config.js" defer></script>
 <script src="../navbar/navbar.js" defer></script>
 <script src="../rodape/rodape.js" defer></script>
+<script src="../componentes/utilidades/utilidades.js" defer></script>
+<script src="../componentes/confirmacao/confirmacao.js" defer></script>
+<script src="avaliacoes.js" defer></script>
 <!-- Firebase (login e banco). Sempre o ÚLTIMO script, com type="module" -->
 <script type="module" src="../firebase/firebase.js"></script>
 </head>
-<body data-pagina="" data-logado="nao" data-tipo="" data-recurso="avaliacoes" data-raiz="../">
+<!-- Quem tem conta abre (data-recurso="avaliacoes"). Cada tipo de conta vê blocos diferentes (avaliacoes.js).
+     Abre filtrado: ?prestador=id · ?area=eletrica · ?avaliar=idDoOrçamento (abre o formulário do serviço) -->
+<body data-pagina="avaliacoes" data-logado="nao" data-tipo="" data-recurso="avaliacoes" data-raiz="../">
 <header id="sd-navbar"></header>
-<main class="pagina-construcao" id="conteudo">
-  <div class="cartao">
+<main class="pagina avaliacoes" id="conteudo">
+
+  <!-- ===== CABEÇALHO ===== -->
+  <header class="av-cabecalho">
     <h1>Avaliações</h1>
-    <p>Esta página ainda está em desenvolvimento.</p>
+    <p id="av-subtitulo">Avaliações de quem já realizou um serviço com o prestador.</p>
+  </header>
+  <div class="mensagem" id="msg-geral" role="status" aria-live="polite"></div>
+  <!-- Carregando / erro -->
+  <p class="av-estado" id="av-estado" role="status">Carregando avaliações…</p>
+
+  <div class="av-blocos" id="av-blocos" hidden>
+
+    <!-- ===== BLOCO 1 (cliente): PARA AVALIAR — serviços confirmados ainda sem avaliação ===== -->
+    <section class="av-bloco av-bloco-destaque" id="bloco-para-avaliar" aria-labelledby="av-t-para" hidden>
+      <div class="av-bloco-topo">
+        <h2 id="av-t-para">Para avaliar</h2>
+        <span class="av-total" id="para-total"></span>
+      </div>
+      <p class="av-dica">Serviços que você confirmou como realizados. A avaliação é anônima: o prestador não sabe quem avaliou, a não ser que você mostre o nome.</p>
+      <ul class="av-pendentes" id="lista-para-avaliar"></ul>
+    </section>
+
+    <!-- ===== BLOCO 1 (prestador): RESUMO — média, total e quantas de cada nota ===== -->
+    <section class="av-bloco" id="bloco-resumo" aria-labelledby="av-t-resumo" hidden>
+      <div class="av-bloco-topo">
+        <h2 id="av-t-resumo">Resumo</h2>
+        <span class="av-total" id="resumo-total"></span>
+      </div>
+      <div class="av-resumo" id="av-resumo"></div>
+    </section>
+
+    <!-- ===== BLOCO 2: FILTROS (funcionam na tela, sem novas leituras do banco) ===== -->
+    <section class="av-bloco" aria-labelledby="av-t-filtros">
+      <div class="av-bloco-topo">
+        <h2 id="av-t-filtros">Buscar avaliações</h2>
+      </div>
+      <form class="av-filtros" id="av-filtros" role="search" aria-label="Filtrar avaliações" novalidate>
+        <div class="av-filtro">
+          <label for="f-area">Área do serviço</label>
+          <select id="f-area"><option value="">Todas as áreas</option></select>
+        </div>
+        <div class="av-filtro" id="campo-nome">
+          <label for="f-nome">Prestador</label>
+          <input type="search" id="f-nome" autocomplete="off" placeholder="Nome da empresa" maxlength="60">
+        </div>
+        <div class="av-filtro">
+          <label for="f-nota">Nota</label>
+          <select id="f-nota">
+            <option value="">Todas</option>
+            <option value="5">5 estrelas</option>
+            <option value="4+">4 ou mais</option>
+            <option value="3+">3 ou mais</option>
+            <option value="2-">2 ou menos</option>
+          </select>
+        </div>
+        <div class="av-filtro">
+          <label for="f-ordem">Ordem</label>
+          <select id="f-ordem">
+            <option value="recentes">Mais recentes</option>
+            <option value="maior">Maior nota</option>
+            <option value="menor">Menor nota</option>
+          </select>
+        </div>
+        <div class="av-marcas">
+          <label class="av-marcar"><input type="checkbox" id="f-comentario"> Só com comentário</label>
+          <!-- Cliente: só as que ele fez · Prestador: só as que ainda não respondeu -->
+          <label class="av-marcar" id="marcar-minhas" hidden><input type="checkbox" id="f-minhas"> Só as minhas</label>
+          <label class="av-marcar" id="marcar-sem-resposta" hidden><input type="checkbox" id="f-sem-resposta"> Só sem resposta</label>
+        </div>
+        <!-- Aberto pelo perfil de um prestador (?prestador=id) -->
+        <p class="av-filtro-prestador" id="filtro-prestador" hidden>
+          <span>Prestador: <strong id="filtro-prestador-nome"></strong></span>
+          <button type="button" class="link-botao" id="filtro-prestador-limpar">Ver todos</button>
+        </p>
+        <div class="av-filtros-rodape">
+          <button type="reset" class="btn btn-pequeno" id="f-limpar">Limpar filtros</button>
+          <p class="nota av-contagem" id="av-contagem" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== BLOCO 3: AVALIAÇÕES POR ÁREA (Área → Prestador → Avaliação) ===== -->
+    <section class="av-lista-areas" aria-labelledby="av-t-areas">
+      <h2 class="av-titulo-areas" id="av-t-areas">Avaliações por área</h2>
+      <div class="av-areas" id="av-areas"></div>
+      <p class="av-vazio" id="av-vazio" hidden></p>
+    </section>
   </div>
 </main>
 <footer id="sd-rodape"></footer>

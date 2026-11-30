@@ -225,6 +225,7 @@ Aqui ficam os detalhes para quem mexe no código ou nas regras (antes no README 
 | 60 Avisos | só quem participa do contato avisa o outro lado; só o dono lê, marca como lido e apaga |
 | 70 Fotos | 1 foto = 1 documento (até 900.000 caracteres, WebP/JPEG, até 1080 px); trabalho: clientes leem; pedido: só o prestador daquele contato |
 | 80 Divulgacoes_Home | **v0.8.2** só o adm grava; prestador lê só `publicado` e do público dele (geral ou uma das atividades dele). **v0.8.5:** cliente CPF/CNPJ lê só `publicado` com `publico` = `clientes` (avisos e anúncios); anúncio sempre `clientes` e com imagem ou descrição; evento e grupo nunca `clientes`. Visitantes não leem. Interruptor `SEGMENTAR_PUBLICO()` (plano B) |
+| 90 Avaliacoes | **v0.9.1** `avaliacoes`: clientes e adm leem todas, o prestador só as dele; cria só o cliente com orçamento `prestado`, junto com o item privado em `avaliacoesFeitas` (1 por serviço); sem cliente/orçamento e só o mês (`mesOk`: este mês ou o anterior); nome = `clienteNome` do orçamento ou vazio; prestador muda só `resposta`/`respondidoEm`; apaga: quem avaliou, adm, prestador ao excluir a conta |
 
 Ao mudar um limite, mude também na tela para a pessoa não digitar mais do que o banco aceita:
 
@@ -244,6 +245,7 @@ Ao mudar um limite, mude também na tela para a pessoa não digitar mais do que 
 | fotos (coleção) | 900.000 caracteres · 1080 px | `firebase/fotos.js` (FOTOS) |
 | orçamento | descrição 300 · observação 500 · valores até R$ 10 milhões · validade 1–365 dias | `firebase/pedidos.js` (limparOrcamento) |
 | Pedir contato | mensagem 10–500 · até 6 fotos | `firebase/pedidos.js` (REGRAS) |
+| avaliação | estrelas 1–5 · comentário 500 · resposta 500 | `firebase/avaliacoes.js` (LIMITES) |
 | telefones | 5 (1 + 4) | `componentes/perfil-base/perfil-base.js` (CONFIG) |
 | endereço: rua 150 · número 10 · complemento 60 · bairro 80 · cidade 80 | | `componentes/endereco/endereco.js` |
 | e-mail | 254 | todas as telas (norma do e-mail) |

@@ -384,6 +384,10 @@
   function ligarPedidos() {
     const ligar = () => { renderizarServicos(); document.addEventListener("sd:pedidos-mudou", renderizarServicos); };
     if (window.SDPedidos) ligar(); else document.addEventListener("sd:pedidos-pronto", ligar, { once: true });
+    // v0.9.1: "Sua Avaliação" (nota dada na página Avaliações) — lê as avaliações do cliente e redesenha
+    const notas = () => window.SDAvaliacoesDados.minhas().then(renderizarServicos).catch(() => null);
+    if (window.SDAvaliacoesDados) notas(); else document.addEventListener("sd:avaliacoes-pronto", notas, { once: true });
+    document.addEventListener("sd:avaliacoes-mudou", renderizarServicos);
   }
 
   /* ---------- 6. INÍCIO ---------- */

@@ -1,0 +1,211 @@
+/* =====================================================================
+   S.D — AVALIAÇÕES (avaliacoes/avaliacoes.css) · v0.9.1
+   Blocos dentro de blocos: Área (abre e fecha) → Prestador → Avaliação.
+   Só tokens do base.css. Estrelas: vinho (claro) e cor de atenção (escuro).
+   ===================================================================== */
+
+/* ---------- 1. CABEÇALHO E ESTADO ---------- */
+.av-cabecalho { margin-bottom: 1.25rem; }
+.av-cabecalho h1 { margin: 0 0 .25rem; font-size: 1.75rem; font-weight: 700; }
+.av-cabecalho p { margin: 0; max-width: 46rem; font-size: .9375rem; color: var(--cor-texto-secundario); }
+.avaliacoes > .mensagem:empty { display: none; }
+.avaliacoes > .mensagem { margin-bottom: 1rem; }
+.av-estado {
+  margin: 0; padding: 1.5rem; text-align: center; color: var(--cor-texto-secundario);
+  background: var(--cor-superficie); border: 1px dashed var(--cor-divisoria); border-radius: var(--raio-cartao);
+}
+.av-estado[hidden] { display: none; }
+
+/* ---------- 2. BLOCOS (mesmo visual de Seus Serviços) ---------- */
+.av-blocos { display: grid; gap: 1.25rem; min-width: 0; }
+.av-blocos[hidden] { display: none; }
+.av-bloco {
+  min-width: 0; padding: 1.25rem 1.5rem;
+  background: var(--cor-superficie); border: 1px solid var(--cor-contorno); border-radius: var(--raio-cartao);
+}
+.av-bloco[hidden] { display: none; }
+.av-bloco-destaque { box-shadow: inset 4px 0 0 var(--cor-vinho); }
+[data-tema="escuro"] .av-bloco-destaque { box-shadow: inset 4px 0 0 #F2C4C4; }
+.av-bloco-topo { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; margin-bottom: .75rem; }
+.av-bloco-topo h2 { margin: 0; font-size: 1.25rem; font-weight: 600; }
+.av-total { font-size: .8125rem; color: var(--cor-texto-secundario); }
+.av-dica { margin: -.25rem 0 1rem; font-size: .8125rem; color: var(--cor-texto-secundario); }
+
+/* Estrelas (mesmo desenho do site: componentes/utilidades → estrelasSVG) */
+.avaliacoes .estrelas { display: inline-flex; align-items: center; color: var(--cor-vinho); }
+.avaliacoes .estrelas-icones { display: inline-flex; gap: .0625rem; }
+.avaliacoes .estrelas svg { width: 1rem; height: 1rem; }
+[data-tema="escuro"] .avaliacoes .estrelas { color: var(--cor-atencao); }
+
+/* Botão principal da página (vinho cheio) */
+.av-btn-principal { background: var(--cor-vinho); color: #FFFFFF; border-color: var(--cor-vinho); }
+.av-btn-principal:hover { background: var(--cor-vinho-escuro); }
+
+/* ---------- 3. PARA AVALIAR (cliente) ---------- */
+.av-pendentes { display: grid; gap: .75rem; list-style: none; margin: 0; padding: 0; }
+.av-pendente { padding: .875rem 1rem; background: var(--cor-superficie-2); border: 1px solid var(--cor-divisoria); border-radius: var(--raio-cartao); }
+.av-pendente-topo { display: flex; align-items: center; gap: .75rem; }
+.av-pendente-icone { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; color: var(--cor-vinho); background: var(--cor-superficie); border: 1px solid var(--cor-divisoria); }
+.av-pendente-icone svg { width: 1.25rem; height: 1.25rem; }
+[data-tema="escuro"] .av-pendente-icone { color: #F2C4C4; }
+.av-pendente-texto { display: flex; flex-direction: column; gap: .125rem; min-width: 0; flex: 1; }
+.av-pendente-texto strong { font-size: .9375rem; }
+.av-pendente-texto span { font-size: .8125rem; color: var(--cor-texto-secundario); }
+.av-pendente-topo .btn { flex: none; }
+.av-pendente-topo .btn[hidden] { display: none; }
+
+/* ---------- 4. RESUMO (prestador) ---------- */
+.av-resumo { display: grid; gap: 1.25rem; align-items: center; }
+@media (min-width: 40rem) { .av-resumo { grid-template-columns: minmax(10rem, auto) 1fr; gap: 2rem; } }
+.av-resumo-media { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; }
+.av-resumo-numero { font-size: 2.5rem; line-height: 1; font-weight: 700; }
+.av-estrelas-grandes svg { width: 1.375rem; height: 1.375rem; }
+.av-resumo-vazio { margin: 0; }
+.av-barras { display: grid; gap: .375rem; list-style: none; margin: 0; padding: 0; max-width: 30rem; }
+.av-barras li { display: grid; grid-template-columns: 5.5rem 1fr 2rem; align-items: center; gap: .625rem; font-size: .8125rem; }
+.av-barra { height: .5rem; background: var(--cor-superficie-2); border: 1px solid var(--cor-divisoria); border-radius: 999px; overflow: hidden; }
+.av-barra span { display: block; height: 100%; background: var(--cor-vinho); border-radius: 999px; }
+[data-tema="escuro"] .av-barra span { background: var(--cor-atencao); }
+.av-barra-qtd { text-align: right; font-variant-numeric: tabular-nums; color: var(--cor-texto-secundario); }
+
+/* ---------- 5. FILTROS ---------- */
+.av-filtros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1rem; align-items: end; }
+@media (min-width: 62rem) {
+  .av-filtros { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .av-filtros.av-sem-nome { grid-template-columns: repeat(3, minmax(0, 1fr)); }   /* prestador: sem busca por nome */
+}
+.av-filtro { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+.av-filtro[hidden] { display: none; }
+.av-filtro label { font-size: .8125rem; font-weight: 600; }
+.av-filtro input, .av-filtro select {
+  width: 100%; min-height: 2.75rem; padding: .5rem .7rem; font: inherit; font-size: 1rem;
+  color: var(--cor-texto); background: var(--cor-superficie); border: 1px solid var(--cor-campo-borda); border-radius: var(--raio-botao);
+}
+.av-filtro input:focus-visible, .av-filtro select:focus-visible { outline: 3px solid var(--cor-vinho); outline-offset: 1px; }
+.av-marcas { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+.av-marcar { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; font-size: .9375rem; font-weight: 600; cursor: pointer; }
+.av-marcar[hidden] { display: none; }
+.av-marcar input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--cor-vinho); cursor: pointer; flex: none; }
+.av-marcar input:disabled { cursor: not-allowed; }
+.av-marcar input:focus-visible { outline: 3px solid var(--cor-vinho); outline-offset: 2px; }
+[data-tema="escuro"] .av-marcar input { accent-color: #F2C4C4; }
+.av-filtro-prestador {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; margin: 0;
+  padding: .5rem .75rem; font-size: .875rem; background: var(--cor-superficie-2); border: 1px solid var(--cor-divisoria); border-radius: var(--raio-botao);
+}
+.av-filtro-prestador[hidden] { display: none; }
+.av-filtros-rodape { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.av-contagem { margin: 0; font-size: .8125rem; }
+.link-botao { font: inherit; font-weight: 600; color: var(--cor-vinho); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+[data-tema="escuro"] .link-botao { color: #F29A9A; }
+
+/* ---------- 6. ÁREAS (abre e fecha) ---------- */
+.av-titulo-areas { margin: .25rem 0 .75rem; font-size: 1.25rem; font-weight: 600; }
+.av-areas { display: grid; gap: .875rem; }
+.av-area { background: var(--cor-superficie); border: 1px solid var(--cor-contorno); border-radius: var(--raio-cartao); overflow: hidden; }
+.av-area-topo {
+  display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: .75rem;
+  padding: .875rem 1.25rem; cursor: pointer; list-style: none;
+}
+.av-area-topo::-webkit-details-marker { display: none; }
+.av-area-topo:hover { background: var(--cor-superficie-2); }
+.av-area-topo:focus-visible { outline: 3px solid var(--cor-vinho); outline-offset: -3px; }
+[data-tema="escuro"] .av-area-topo:focus-visible { outline-color: #FFFFFF; }
+.av-area-icone { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; color: #FFFFFF; background: var(--cor-vinho); }
+.av-area-icone svg { width: 1.25rem; height: 1.25rem; }
+.av-area-titulo { display: flex; flex-direction: column; gap: .125rem; min-width: 0; }
+.av-area-titulo h3 { margin: 0; font-size: 1.0625rem; line-height: 1.25; }
+.av-area-sub { font-size: .8125rem; color: var(--cor-texto-secundario); }
+.av-area-media { display: inline-flex; align-items: center; gap: .375rem; font-size: .9375rem; }
+.av-seta { width: 1.25rem; height: 1.25rem; transition: transform .2s ease; }
+.av-area[open] > .av-area-topo .av-seta { transform: rotate(180deg); }
+.av-area[open] > .av-area-topo { border-bottom: 1px solid var(--cor-divisoria); }
+.av-area-corpo { padding: 1rem 1.25rem 1.25rem; background: var(--cor-superficie-2); }
+
+/* ---------- 7. PRESTADORES (dentro da área) ---------- */
+.av-prestadores { display: grid; gap: 1rem; }
+@media (min-width: 62rem) { .av-prestadores { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.av-prestador { min-width: 0; padding: 1rem; background: var(--cor-superficie); border: 1px solid var(--cor-divisoria); border-radius: var(--raio-cartao); }
+.av-prestador-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .75rem; margin-bottom: .75rem; }
+.av-prestador-nome { margin: 0; font-size: 1rem; }
+.av-prestador-media { display: inline-flex; align-items: center; gap: .375rem; font-size: .875rem; }
+.av-prestador-media .nota { font-size: .8125rem; }
+.av-ver-mais { margin-top: .75rem; font-size: .875rem; }
+
+/* ---------- 8. AVALIAÇÃO (dentro do prestador) ---------- */
+.av-itens { display: grid; gap: .625rem; list-style: none; margin: 0; padding: 0; }
+.av-itens-soltos { gap: .875rem; }
+@media (min-width: 62rem) { .av-itens-soltos { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.av-item {
+  display: flex; flex-direction: column; gap: .375rem; padding: .75rem .875rem;
+  background: var(--cor-superficie); border: 1px solid var(--cor-divisoria); border-radius: var(--raio-botao);
+}
+.av-prestador .av-item { background: var(--cor-superficie-2); }
+.av-item-minha { box-shadow: inset 4px 0 0 var(--cor-vinho); }
+[data-tema="escuro"] .av-item-minha { box-shadow: inset 4px 0 0 #F2C4C4; }
+.av-item-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .75rem; }
+.av-item-nota { display: inline-flex; align-items: center; gap: .5rem; }
+.av-nota-texto { font-size: .8125rem; font-weight: 700; }
+.av-mes { font-size: .75rem; color: var(--cor-texto-secundario); }
+.av-tag-minha {
+  align-self: flex-start; padding: .0625rem .5rem; font-size: .75rem; font-weight: 700;
+  color: var(--cor-vinho); border: 1px solid var(--cor-vinho); border-radius: 999px;
+}
+[data-tema="escuro"] .av-tag-minha { color: #F2C4C4; border-color: #F2C4C4; }
+.av-servico { margin: 0; font-size: .8125rem; color: var(--cor-texto-secundario); }
+.av-comentario { margin: 0; font-size: .9375rem; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.av-sem-texto { font-style: italic; color: var(--cor-texto-secundario); font-size: .875rem; }
+.av-autor { margin: 0; font-size: .8125rem; color: var(--cor-texto-secundario); }
+.av-resposta {
+  margin-top: .25rem; padding: .625rem .75rem; font-size: .875rem;
+  background: var(--cor-superficie); border-left: 3px solid var(--cor-vinho); border-radius: 0 var(--raio-botao) var(--raio-botao) 0;
+}
+.av-prestador .av-resposta { background: var(--cor-superficie); }
+.av-itens-soltos .av-resposta { background: var(--cor-superficie-2); }
+[data-tema="escuro"] .av-resposta { border-left-color: #F2C4C4; }
+.av-resposta strong { display: block; margin-bottom: .125rem; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--cor-texto-secundario); }
+.av-resposta p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.av-acoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .25rem; }
+.av-vazio {
+  margin: 0; padding: 1.25rem; text-align: center; color: var(--cor-texto-secundario);
+  background: var(--cor-superficie); border: 1px dashed var(--cor-campo-borda); border-radius: var(--raio-cartao);
+}
+.av-vazio[hidden] { display: none; }
+
+/* ---------- 9. FORMULÁRIO (avaliar, editar, responder) ---------- */
+.av-form-lugar:empty { display: none; }
+.av-form { display: grid; gap: .75rem; margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--cor-divisoria); }
+.av-escolha { margin: 0; padding: 0; border: 0; min-width: 0; }
+.av-escolha legend { padding: 0; margin-bottom: .25rem; font-size: .875rem; font-weight: 600; }
+.av-escolha-estrelas { display: flex; flex-wrap: wrap; align-items: center; gap: .125rem; }
+.av-escolha-estrelas label {
+  display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: var(--raio-botao);
+  color: var(--cor-vinho); cursor: pointer;
+}
+.av-escolha-estrelas label svg { width: 2rem; height: 2rem; fill: none; transition: transform .1s ease; }
+.av-escolha-estrelas label.acesa svg { fill: currentColor; }
+.av-escolha-estrelas label:hover svg { transform: scale(1.1); }
+.av-escolha-estrelas input:focus-visible + label { outline: 3px solid var(--cor-vinho); outline-offset: -2px; }
+[data-tema="escuro"] .av-escolha-estrelas label { color: var(--cor-atencao); }
+[data-tema="escuro"] .av-escolha-estrelas input:focus-visible + label { outline-color: #FFFFFF; }
+.av-escolha-texto { margin-left: .5rem; font-size: .875rem; font-weight: 700; }
+.av-contador { align-self: flex-end; font-size: .75rem; }
+.av-form-nota { margin: -.375rem 0 0; font-size: .8125rem; }
+.av-form-botoes { display: flex; flex-wrap: wrap; gap: .5rem; }
+@media (prefers-reduced-motion: reduce) { .av-seta, .av-escolha-estrelas label svg { transition: none; } }
+
+/* ---------- 10. CELULAR ---------- */
+@media (max-width: 47.99rem) {
+  .av-bloco { padding: 1rem; }
+  .av-cabecalho h1 { font-size: 1.5rem; }
+  .av-area-topo { grid-template-columns: auto 1fr auto; padding: .75rem 1rem; gap: .5rem .75rem; }
+  .av-area-media { grid-column: 2; grid-row: 2; }                 /* média embaixo do nome */
+  .av-seta { grid-column: 3; grid-row: 1 / span 2; }
+  .av-area-corpo { padding: .75rem; }
+  .av-prestador { padding: .75rem; }
+  .av-pendente-topo { flex-wrap: wrap; }
+  .av-pendente-topo .btn { width: 100%; }
+}
+/* Celular: área e prestador na linha toda (nomes longos); nota e ordem lado a lado */
+@media (max-width: 35.99rem) { .av-filtro:nth-child(1), .av-filtro:nth-child(2) { grid-column: 1 / -1; } }
+@media (max-width: 22.49rem) { .av-filtros { grid-template-columns: 1fr; } }

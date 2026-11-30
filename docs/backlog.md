@@ -75,7 +75,8 @@ Hoje (30/11/2026): **Ciclos 1, 2 e 3 concluídos (v0.6.0 a v0.8.7). Ciclo 4 come
 ### 🟠 Ciclo 4 · Avaliar e finalizar (v0.9.x)
 - [x] **v0.9.0 · Busca finalizada** (30/11): filtros nome, localização (distância ou "Minha região"), dias (Seg a Sex / Sáb e Dom), horário de atendimento (barra início–fim, 00:00 a 23:59) e emergência; botões Limpar filtros · Do mais perto · Do mais longe; etiqueta "Atende sua região"; filtros guardados no endereço (US12, US20).
 - [x] Seus Serviços na pasta certa (`seus-servicos/`); página "localizar condomínios" e mapa dos clientes retirados (30/11).
-- [ ] **v0.9.1 · Página Avaliações:** avaliação só de quem realizou o serviço, anônima por padrão (US26).
+- [x] **v0.9.1 · Página Avaliações** (30/11): separada por área (Área → Prestador → Avaliação), filtros, "Para avaliar", resposta do prestador, moderação do adm; avaliação só de quem teve o serviço confirmado, 1 por serviço, anônima por padrão (US26). Perfil do prestador com média real e "Sua Avaliação" em Serviços realizados.
+- [ ] Matteo: publicar as regras **v0.9.1** e testar com contas reais (cliente avalia, prestador responde, adm exclui).
 - [ ] **Filtro por avaliação** na busca, logo depois da página Avaliações (US12).
 - [ ] Fotos do serviço finalizado + avaliação (US54, US25).
 - [ ] Textos legais (US28) — Ciclo 4 ou 5.
@@ -171,7 +172,7 @@ Prioridade: **M** obrigatória no MVP · **S** importante · **C** desejável.
 | US22 | Contato do prestador: à mostra (WhatsApp) ou enviado junto com o orçamento (Pedir contato); cliente é avisado. | M | 3 | ✅ (v0.8.0) |
 | US23 | Prestador vê a região aproximada do cliente (cidade; bairro só se o cliente autorizou). | S | 3 | ✅ (v0.8.0) |
 | US25 | Cliente vê os serviços já feitos, com fotos. | S | 4 | 🟠 Lista real (v0.8.0); fotos do serviço finalizado no Ciclo 4 |
-| US26 | Avaliar com estrelas e comentário (anônimo por padrão) **só quem realizou o serviço** (contato registrado + confirmado); prestador pode responder. | S | 4 | ⬜ |
+| US26 | Avaliar com estrelas e comentário (anônimo por padrão) **só quem realizou o serviço** (contato registrado + confirmado); prestador pode responder. | S | 4 | 🟠 Página pronta (v0.9.1); falta teste real |
 | US54 | Prestador marca concluído → cliente confirma → Prestados; depois: 2 a 6 fotos + avaliação. | M | 4 | 🟠 Concluir/confirmar pronto (v0.8.0); fotos + avaliação no Ciclo 4 |
 
 ### Ajuda e confiança

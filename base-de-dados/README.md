@@ -1,6 +1,6 @@
-# Banco de dados (Firestore · v0.8.5)
+# Banco de dados (Firestore)
 
-Banco **Firestore** (Firebase, plano grátis). Só a pasta `firebase/` fala com ele. Regras: `firebase/firestore.rules` (áreas 00–80).
+Banco **Firestore** (Firebase, plano grátis). Só a pasta `firebase/` fala com ele. Regras: `firebase/firestore.rules` (áreas 00–90).
 Senha: só no **Firebase Authentication** (com hash). Ninguém vê, nem o adm.
 
 ## Mapa das coleções
@@ -15,6 +15,8 @@ Senha: só no **Firebase Authentication** (com hash). Ninguém vê, nem o adm.
 | `avisos` | `<orcamentoId>_<tipo>` | Sino: 1 aviso de cada tipo por orçamento | quem recebe | quem participa do orçamento (tipo = situação real) | quem recebe |
 | `fotos` | aleatório | 1 foto compactada (texto) por documento | dono, adm, clientes (trabalho), prestador do contato (pedido) | dono | dono, adm |
 | `divulgacoes` | aleatório | Comunicados, anúncios, eventos e grupos da Home | por público (área 80), adm | adm | adm |
+| `avaliacoes` | aleatório (20) | 1 avaliação **pública e anônima**: prestador, área, serviço, estrelas, comentário, nome (só se o cliente marcar), **mês**, resposta | clientes, adm, o prestador (só as dele) | cliente que teve o serviço confirmado (área 90); prestador só a resposta | quem avaliou, adm, prestador ao excluir a conta |
+| `avaliacoesFeitas` | uid do cliente | **Privado:** `itens` { idDaAvaliação: idDoOrçamento } → 1 avaliação por serviço | dono, adm | dono (junto com a avaliação) | dono (vazio ou ao excluir a conta), adm |
 
 ## Relações (quem aponta para quem)
 ```
@@ -25,6 +27,8 @@ orcamentos.pedidoId  = agrupa os prestadores chamados no MESMO pedido (mesmo cli
 orcamentos.fotos[]   ──► fotos/{id}   (fotos.ref = id do orçamento)
 avisos.orcamentoId   ──► orcamentos/{id}
 usuarios.fotosTrabalho[] / fotosLocal[] ──► fotos/{id}
+avaliacoes.prestadorUid ──► usuarios/{uid} (prestador)      — SEM ligação com o cliente ou o orçamento
+avaliacoesFeitas/{clienteUid}.itens ──► avaliacoes/{id} e orcamentos/{id}   (só o cliente e o adm leem)
 ```
 
 ## Campos de `usuarios`
@@ -50,5 +54,5 @@ Só 1 é usado: `divulgacoes` · `situacao` (Crescente) + `publico` (Crescente).
 
 ## Pontos em aberto
 - **Destaque pago:** o adm liga `interruptores.destaque` no perfil, mas a `vitrine` não leva essa marca → hoje nenhum destaque aparece na busca (a legenda só aparece quando houver).
-- **Avaliações:** chegam no Ciclo 4 (coleção nova).
+- **Média do prestador:** calculada na tela com as avaliações lidas (não fica gravada). O campo antigo `usuarios.avaliacao` não é mais usado.
 - `cadastrosPendentes` abandonado (pessoa nunca confirmou o e-mail) fica no banco; o adm pode apagar pelo console.

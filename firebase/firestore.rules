@@ -1,8 +1,8 @@
 rules_version = '2';
-// S.D — REGRAS DO BANCO v0.8.6 (25/11/2026) · tudo que não está liberado aqui é PROIBIDO · 1 CPF/CNPJ = 1 conta
+// S.D — REGRAS DO BANCO v0.9.1 (30/11/2026) · tudo que não está liberado aqui é PROIBIDO · 1 CPF/CNPJ = 1 conta
 // Limite do Firebase: 1.000 cálculos por pedido → cada área confere só os SEUS campos e, ao editar, só os que mudaram.
 // Áreas: 00-05 Geral · 10-13 Cadastro · 20-24 Perfil · 25 Vitrine · 30 Reserva CPF/CNPJ · 40 Comandos do site
-//        50 Contatos/Orçamentos · 60 Avisos (sino) · 70 Fotos · 80 Divulgações (Home)
+//        50 Contatos/Orçamentos · 60 Avisos (sino) · 70 Fotos · 80 Divulgações (Home) · 90 Avaliações
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -515,6 +515,83 @@ service cloud.firestore {
           && dataOk(d, k, 'data') && dataOk(d, k, 'dataFim') && horaOk(d, k, 'horaInicio') && horaOk(d, k, 'horaFim')
           && linkOk(d, k, 'link') && imagemOk(d, k) && redesOk(d, k)
           && (!('criadoEm' in k) || d.criadoEm is timestamp) && (!('atualizadoEm' in k) || d.atualizadoEm is timestamp);
+      }
+    }
+
+    // ===== 90 · Avaliações (v0.9.1): só quem teve o serviço CONFIRMADO ("prestado") avalia, 1 vez por serviço =====
+    // avaliacoes/{id}: clientes e adm leem todas; o prestador lê só as dele (outro prestador NÃO: concorrência).
+    //   Não guarda QUEM avaliou nem o orçamento, e a data é só o MÊS → o prestador não descobre quem foi.
+    //   O nome aparece só se o cliente marcar (e tem que ser o mesmo nome do orçamento).
+    // avaliacoesFeitas/{clienteUid}: PRIVADA (só o cliente e o adm) · itens = { idDaAvaliação: idDoOrçamento }
+    //   É o que liga a avaliação ao serviço e impede avaliar o mesmo serviço 2 vezes.
+    function mesOk(m) {                                   // "AAAA-MM": este mês ou o anterior (relógio do aparelho)
+      let agora = request.time.year() * 12 + request.time.month();
+      return m is string && m.matches('20[0-9]{2}-(0[1-9]|1[0-2])')
+        && int(m[0:4]) * 12 + int(m[5]) * 10 + int(m[6]) >= agora - 1
+        && int(m[0:4]) * 12 + int(m[5]) * 10 + int(m[6]) <= agora;
+    }
+    // Estrelas 1 a 5 · comentário e resposta até 500 letras ← MUDE AQUI (igual a firebase/avaliacoes.js → LIMITES)
+    function notaOk(d) {
+      return d.estrelas is int && d.estrelas >= 1 && d.estrelas <= 5
+        && d.comentario is string && d.comentario.size() <= 500 && d.get('editado', true) == true;
+    }
+    function feita(id) {                                  // esta avaliação é da pessoa logada?
+      let f = caminho('avaliacoesFeitas', request.auth.uid);
+      return exists(f) && id in get(f).data.itens;
+    }
+
+    match /avaliacoes/{id} {
+      allow read: if emailOk() && (tipoLogado() in ['cliente-cpf', 'cliente-cnpj', 'adm'] || resource.data.prestadorUid == request.auth.uid);
+      // Avaliacoes_Cliente: Criar (junto com o item novo em avaliacoesFeitas, no mesmo envio)
+      allow create: if emailOk() && tipoLogado() in ['cliente-cpf', 'cliente-cnpj']
+        && avNova(novo(), get(caminho('orcamentos', getAfter(caminho('avaliacoesFeitas', request.auth.uid)).data.itens[id])).data);
+      // Avaliacoes_Cliente: Editar · Avaliacoes_Prestador: Responder
+      allow update: if logado() && (avEditar(id, novo(), novo().diff(resource.data).affectedKeys())
+                                 || avResponder(novo(), novo().diff(resource.data).affectedKeys()));
+      // Apagar: quem avaliou (LGPD), o adm (moderação) ou o prestador ao excluir a própria conta
+      allow delete: if logado() && (ehAdm() || feita(id)
+        || (resource.data.prestadorUid == request.auth.uid && !existsAfter(caminho('usuarios', request.auth.uid))));
+
+      function avNova(d, o) {
+        return d.keys().hasAll(['prestadorUid', 'prestadorNome', 'categoria', 'servico', 'estrelas', 'comentario', 'autor', 'mes'])
+          && d.keys().hasOnly(['prestadorUid', 'prestadorNome', 'categoria', 'servico', 'estrelas', 'comentario', 'autor', 'mes'])
+          && o.clienteUid == request.auth.uid && o.situacao == 'prestado'
+          && d.prestadorUid == o.prestadorUid && d.prestadorNome == o.prestadorNome
+          && d.categoria == o.categoria && d.servico == o.servico
+          && notaOk(d) && (d.autor == '' || d.autor == o.clienteNome) && mesOk(d.mes);
+      }
+      function avEditar(id, d, k) {
+        return feita(id) && k.hasOnly(['estrelas', 'comentario', 'autor', 'editado']) && notaOk(d)
+          && (!('autor' in k) || d.autor == ''
+              || d.autor == get(caminho('orcamentos', get(caminho('avaliacoesFeitas', request.auth.uid)).data.itens[id])).data.clienteNome);
+      }
+      function avResponder(d, k) {
+        return resource.data.prestadorUid == request.auth.uid && emailOk() && k.hasOnly(['resposta', 'respondidoEm'])
+          && d.resposta is string && d.resposta.size() <= 500 && d.respondidoEm == request.time;
+      }
+    }
+
+    match /avaliacoesFeitas/{uid} {
+      allow read: if eDono(uid) || ehAdm();
+      allow create: if eDono(uid) && emailOk() && feitaNova(novo(), {});
+      allow update: if eDono(uid) && (feitaRetirada(novo(), resource.data.itens) || feitaNova(novo(), resource.data.itens));
+      // Apagar o documento: vazio, ao excluir a conta ou o adm
+      allow delete: if ehAdm() || (eDono(uid) && (resource.data.itens.size() == 0 || !existsAfter(caminho('usuarios', uid))));
+      // Entra 1 item (a avaliação nova = "ultima"): orçamento "prestado" do próprio cliente, ainda não avaliado
+      function feitaNova(f, antes) {
+        let o = get(caminho('orcamentos', f.itens[f.ultima])).data;
+        return f.keys().hasOnly(['itens', 'ultima']) && f.itens is map && f.itens.size() <= 2000
+          && f.ultima is string && f.ultima.matches('[A-Za-z0-9]{20}') && !(f.ultima in antes)
+          && f.itens.diff(antes).affectedKeys().hasOnly([f.ultima])
+          && f.itens[f.ultima] is string && !(f.itens[f.ultima] in antes.values())
+          && o.clienteUid == request.auth.uid && o.situacao == 'prestado'
+          && existsAfter(caminho('avaliacoes', f.ultima));
+      }
+      // Sai 1 item: só junto com a avaliação apagada
+      function feitaRetirada(f, antes) {
+        return f.keys().hasOnly(['itens', 'ultima']) && f.ultima is string && f.ultima in antes && !(f.ultima in f.itens)
+          && f.itens.diff(antes).affectedKeys().hasOnly([f.ultima])
+          && !existsAfter(caminho('avaliacoes', f.ultima));
       }
     }
   }

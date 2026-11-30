@@ -13,7 +13,8 @@ A "vitrine" do prestador: empresa, fotos e avaliações.
 - **Região:** distância + cidades da lista oficial do IBGE (até 20).
 - **Avisos no topo:** "Finalize seu cadastro" (esquerda) e "Urgente: logo" (direita). Somem quando não há pendência.
 - O cartão público (**vitrine**) é atualizado sozinho ao abrir/salvar o perfil.
-- Fotos de trabalhos (opcional, até 12) **salvas de graça** no banco (v0.8.0) e avaliações (sempre anônimas, salvo autorização).
+- Fotos de trabalhos (opcional, até 12) **salvas de graça** no banco (v0.8.0).
+- **Avaliações (v0.9.1):** média real, as 3 mais novas (só o mês, anônimas salvo autorização) e "Ver todas", que abre a página **Avaliações** já filtrada por este prestador.
 - **Visita técnica (aviso de preço)** em Editar perfil: não informar / não cobro / cobro + valor. O cliente vê antes de chamar no WhatsApp (v0.8.0).
 - **Barra do perfil (à direita):** botões **Mostrar meus contatos** e **Localização**.
   - *Mostrar meus contatos* (começa ligado): o cliente vê telefone e e-mail, e os botões **WhatsApp** e **Ligar** funcionam (o WhatsApp passa pelo aviso de cobrança e registra o contato). Desligado: o cliente usa **Pedir contato**; seu WhatsApp vai junto com o orçamento.
