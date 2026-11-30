@@ -15,3 +15,12 @@ Carregado **sozinho** por `firebase/pedidos.js` para quem tem conta completa (n�
 - Prazos (10 dias, 7 dias, 1 ano, lembretes) e **fotos obrigatórias** (US13): bloco `1. CONFIGURAÇÃO` de `firebase/pedidos.js` (+ área 00 das regras do banco).
 
 Arquivos: `pedidos.js`, `pedidos.css` (prefixo `pd-`).
+
+## Situação
+✅ pronto · ⬜ a fazer · ⏸️ pago (depois do MVP)
+
+- ✅ Fluxo completo testado no site publicado com contas reais (25/11/2026): 3 e 4 orçamentos, prestador muda o valor, "Fechei com este", concluído → cliente confirma, "Não fechei com nenhum", chamar de novo depois de "Não fiz" e aviso que não repete em 7 dias.
+- ✅ Segurança testada no site publicado (25 e 26/11): 24 tentativas de mexer em dados de outra pessoa negadas, avisos falsos negados e valor acima do limite mostra erro sem salvar.
+- ⬜ Fotos do serviço finalizado e avaliação — **Ciclo 4** (US54, US26).
+- ⬜ Decidir: hoje o cliente pode marcar "Fechei com este" antes de o prestador mandar o orçamento.
+- ⏸️ Fotos do "Pedir contato" obrigatórias (3) — só com o Storage (pago).

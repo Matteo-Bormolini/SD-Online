@@ -1,6 +1,11 @@
 # Testes e segurança
 
 
+## v0.9.0 — busca finalizada (30/11/2026, Chromium + Firebase FALSO em memória)
+- **36 verificações, 0 falhas:** ordem do mais perto / do mais longe (sem ponto no mapa sempre no fim); "Minha região" pelo raio e pela cidade; até 5 km; Seg a Sex / Sáb e Dom conferindo a 2ª faixa; barra de horário (18:00–23:59, pontos não se cruzam, teclado e leitor de tela); emergência; nome sem acento; Limpar filtros; filtros e ordem guardados no endereço e de volta depois de abrir o perfil; cliente sem localização (ordem alfabética, filtro e botões de ordem desligados); prestador não abre a busca; `seus-servicos/` abre.
+- **Varredura:** 14 páginas × 5 contas (visitante, CPF, CNPJ, prestador, adm) × 2 telas (360 e 1280) = 140 aberturas: 0 erro de JS, 0 link quebrado, 0 rolagem lateral. Busca também em 320, 768 e 1920 px, claro e escuro.
+- **NÃO testado:** contas reais no site publicado; Firefox e Safari/iPhone reais (a barra de horário usa o visual próprio de cada navegador).
+
 ## v0.8.0 — Ciclo 3 (18/11/2026, Chromium + Firebase FALSO em memória)
 - **70 verificações de ponta a ponta, 0 falhas, 0 erros de JS:** filtros (nome sem acento, horário, emergência, distância, preço da visita), aviso de cobrança, WhatsApp aberto dentro do clique, registro mínimo (LGPD: primeiro nome, só cidade sem autorização, sem CPF/telefone), anti-spam de 7 dias, Pedir contato com 2 fotos, "Você fez orçamento?" (Sim/Não/Depois), formulário com validação, expiração de 10 dias, bloco "Em orçamento", "Fechei com este" (outros → não escolhido), concluir → confirmar → Serviços realizados/Prestados, aviso sutil de 10 dias, sino, visita no perfil e na vitrine, fotos de trabalho e do local salvas.
 - **Varredura:** 14 páginas × 3 telas (360, 1366, 1920) × 2 temas × 2 tipos de conta = 168 aberturas: 0 erro de JS, 0 rolagem lateral, 0 bloqueio de CSP.
@@ -123,7 +128,7 @@ Chromium (Playwright) + Firebase FALSO em memória que imita a área 80 das regr
 |---|---|---|---|
 | Alguém se passa por adm ou por outro usuário | Médio | ✅ Login do Firebase + regras do banco conferem o tipo em toda consulta; demonstração desligada. ⏸️ Cookie HttpOnly: pausado (precisa de servidor pago). | Feito no Ciclo 2 |
 | Alguém quer dados de outras pessoas | Alto | Servidor só envia o que o tipo de conta pode ver (`permissoes.json`); prestador recebe só região aproximada; nada de CPF/telefone de cliente no navegador. | Ciclos 2 e 4 |
-| Prestador falso para descobrir endereço de condomínios | Alto | ✅ CNPJ consultado na Receita no cadastro (inativo não entra) + selo dado pelo adm. Falta: só mostrar região aproximada. | Ciclo 2 (consulta) · Ciclo 4 |
+| Prestador falso para descobrir endereço de condomínios | Alto | ✅ CNPJ consultado na Receita no cadastro (inativo não entra) + selo dado pelo adm. ✅ Prestador vê só a cidade do cliente (bairro só com autorização) e **não existe mapa de clientes** (decisão de 30/11). | Ciclos 2 e 3 |
 | Robô copiando a lista de prestadores | Médio | Lista só para clientes logados (já é assim); limite de consultas por conta e por IP. | Ciclo 5 |
 | Derrubar o site (muitos acessos de uma vez) | Médio | Páginas estáticas em CDN aguentam bem. No servidor: proteção grátis da Cloudflare, limite de tentativas e verificação anti-robô grátis (Cloudflare Turnstile) em login, cadastro e Suporte. | Ciclos 2 e 5 |
 | Gastar a cota grátis do banco (ex.: 100 mil gravações/dia) com pedidos falsos | Médio | Limite de pedidos por conta/dia e anti-robô. Isso também protege a regra "tudo grátis". | Ciclo 5 |

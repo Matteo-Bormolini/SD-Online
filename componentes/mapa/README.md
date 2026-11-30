@@ -18,4 +18,8 @@ Mapa grátis, sem chave e sem cadastro: **MapLibre GL** (biblioteca) + **OpenFre
 - Os créditos do mapa no canto **não podem ser removidos** (exigência da licença).
 
 ## Situação
-- 🟡 Funciona na demonstração. O desenho real do mapa ainda não foi testado fora do computador de testes.
+✅ pronto · ⬜ a fazer
+
+- ✅ Mapa desenhado de verdade no site publicado (27/11/2026): biblioteca e mapas carregaram em menos de 3 segundos, com os pontos Você, prestador e destaque e os créditos no canto.
+- ✅ Usado com prestadores reais em **Encontrar prestadores** (v0.7.9).
+- ⬜ Proteção extra da biblioteca do mapa (conferir se o arquivo baixado não foi trocado) — **Ciclo 5**.

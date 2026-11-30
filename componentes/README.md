@@ -16,7 +16,7 @@ Peças prontas usadas por várias páginas. Mude aqui e todas as páginas mudam 
 | `pedidos/` | **v0.8.0** Aviso de cobrança, Pedir contato, "Você fez orçamento?", formulário do orçamento, bloco "Em orçamento". Carregado sozinho por `firebase/pedidos.js`. | Todas (logado) |
 | `avisos/` | **v0.8.0** Sino de avisos na NavBar. Carregado sozinho por `firebase/pedidos.js`. | Todas (logado) |
 | `servicos-realizados/` | Histórico de serviços do cliente, com fotos. | Perfis CPF e CNPJ |
-| `datahora/` | Campo de data/hora: digitar, rodinhas (relógio) ou calendário; horários da semana. | Perfis CNPJ e Prestador |
+| `datahora/` | Campo de data/hora: digitar, rodinhas (relógio) ou calendário; horários da semana; **v0.9.0** barra de horário com início e fim (filtro). | Perfis CNPJ e Prestador · Localizar prestador |
 | `lista-escolha/` | Escolher vários itens de uma lista (sem repetir), com "×" para remover. | Perfil do prestador |
 | `mapa/` | Mapa grátis (MapLibre + OpenFreeMap). | Localizar prestador |
 | `ver-como/` | **v0.8.5** Barra do adm: ver a página como Visitante, Cliente CPF, Cliente CNPJ ou Prestador. | Início |

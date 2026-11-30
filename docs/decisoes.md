@@ -4,8 +4,19 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 
 ## 1. Registro datado
 
+### 30/11/2026 — v0.9.0 · busca finalizada (pedidos do Matteo)
+- **Filtros da busca** (substituem os de 18/11): **nome** · **Localização** (até 5/10/20/50 km ou **Minha região**) · **Dias** (Seg a Sex / Sáb e Dom) · **Horário de atendimento** (barra com início e fim, de 00:00 a 23:59, como o filtro de preço das lojas) · **Atende emergência**. Dias e horário conferem **todas** as faixas de horário do prestador.
+- **Filtro de preço da visita retirado.** O preço continua no cartão, no perfil e no aviso de cobrança.
+- **Botões:** Limpar filtros · Do mais perto · Do mais longe. Sem a localização do cliente: ordem alfabética.
+- **"Atende sua região"** (etiqueta + filtro): o cliente está dentro do raio de atendimento do prestador ou a cidade do perfil do cliente está nas cidades que ele atende.
+- **Filtros e ordem ficam no endereço da página** (US20): voltar do perfil do prestador não perde nada. Sem botão "Voltar à busca" no perfil.
+- **Página "localizar condomínios" não existe mais** e o **mapa dos clientes em Seus Serviços (US45) foi retirado**: expõe quem não precisa. O prestador nunca vê mapa de clientes.
+- **Exemplos ilustrativos** (aba Divulgações) e imagens `fotos/divulgacoes/exemplo-*.webp`: apagar **na última versão antes do MVP**.
+- **Versões do Ciclo 4:** v0.9.0 = busca finalizada · v0.9.1 = página Avaliações.
+- Backlog sem as histórias que não serão mais usadas (US19, US21, US36, US45).
+
 ### 27/11/2026 — v0.8.7 · verificação das páginas (pedidos do Matteo)
-- **Pasta renomeada:** `localizar-condominios/` → `seus-servicos/` (mesmo nome do menu). A ideia de ver onde ficam os clientes continua como o mapa de Seus Serviços (US45, depois do MVP).
+- **Pasta renomeada:** `localizar-condominios/` → `seus-servicos/` (mesmo nome do menu).
 - **Filtro por avaliação** na busca volta (retirado em 18/11): entra **logo depois da página Avaliações**, no Ciclo 4.
 - **Segurança e LGPD terminam no Ciclo 5:** textos legais (Ciclo 4 ou 5), revisão final e canal de contato no Ciclo 5. O Ciclo 6 fica só com o lançamento.
 - **`CONTEXTO-PARA-IA.md` retirado** do GitHub: o objetivo foi para o README principal e as regras técnicas para `docs/guia-tecnico.md`.

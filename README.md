@@ -25,7 +25,7 @@ O cliente encontra, chama, compara orçamentos e combina tudo **direto com o pre
 
 ## O que faz
 
-1. **Encontrar:** o cliente escolhe o tipo de serviço, filtra (nome, horário, distância, preço da visita) e vê os prestadores do mais perto ao mais longe, na lista e no mapa.
+1. **Encontrar:** o cliente escolhe o tipo de serviço, filtra (nome, localização, dias, horário de atendimento, emergência) e vê os prestadores do mais perto ao mais longe (ou do mais longe ao mais perto), na lista e no mapa, com a etiqueta **"Atende sua região"**.
 2. **Chamar:** antes de abrir o WhatsApp, o site mostra se o prestador cobra visita e que a S.D não participa do pagamento. Prestador com contatos escondidos recebe um **"Pedir contato"**.
 3. **Orçar:** o prestador responde **"Fez orçamento?"** e preenche um resumo informativo (valor, validade, visita, materiais, prazo) para colocar na sua planilha de acompanhamento.
 4. **Comparar e decidir:** o cliente vê os orçamentos lado a lado e marca **"Fechei com este"** ou **"Não fechei com nenhum"** para atualizar no sistema do cliente e do prestador.
@@ -60,9 +60,9 @@ Detalhes de cada versão: [`docs/versoes.md`](docs/versoes.md).
 
 | Ciclo | Objetivo | Versão |
 |---|---|---|
-| 4 | Avaliar e finalizar (avaliação só de quem realizou, fotos do serviço finalizado, filtro por avaliação na busca); textos legais no Ciclo 4 ou 5 | v0.9.0 |
+| 4 | Avaliar e finalizar: busca finalizada (v0.9.0), página Avaliações só de quem realizou (v0.9.1), filtro por avaliação na busca, fotos do serviço finalizado; textos legais no Ciclo 4 ou 5 | v0.9.x |
 | 5 | Segurança e LGPD (revisão completa, textos legais revisados, canal de contato, "baixar meus dados") | v0.10.0 |
-| 6 | Lançamento fechado (domínio, poucos usuários reais) | v1.0.0 |
+| 6 | Lançamento fechado (domínio, poucos usuários reais). Na última versão antes do MVP: apagar os exemplos ilustrativos | v1.0.0 |
 
 Lista completa: [`docs/backlog.md`](docs/backlog.md). **Regra do MVP: nada pago.**
 

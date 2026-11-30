@@ -7,11 +7,12 @@
    Regras aprovadas (05/11/2026):
      - Destaque pago (tag "destaque"): contorno vermelho e etiqueta, mas
        NÃO muda a posição na lista (ordem só por distância).
-     - Prestador com localização desativada no perfil: não aparece.
+     - Prestador com localização desativada no perfil (v0.8.4): continua na lista,
+       no fim e sem distância; não aparece no mapa.
      - Cliente com localização desativada: lista em ordem alfabética,
        sem distância, com aviso para ativar no perfil.
-     - WhatsApp só aparece se o prestador ativar "Mostrar meu WhatsApp
-       na busca"; se não, botão cinza "liberado após o orçamento".
+     - WhatsApp só aparece se o prestador deixar "Mostrar meus contatos"
+       ligado; se não, botão "Pedir contato" (v0.8.0).
      - Sem botões de rota (Maps/Waze): o mapa basta.
    DADOS REAIS (v0.7.9, sem fictícios): a lista vem da VITRINE dos prestadores
    (firebase.js → listarPrestadores). O ponto do cliente vem do PERFIL (endereço)
@@ -19,11 +20,18 @@
    (pede permissão; o GPS NÃO é salvo em lugar nenhum). A distância é em linha reta.
    O ponto público do prestador é aproximado (~110 m), protegendo quem trabalha em casa.
    v0.8.0 (Ciclo 3):
-     - FILTROS na tela (sem novas leituras do banco): nome, horário (1º horário = principal:
-       dias de semana / fim de semana; "Atende emergência"), distância e preço da visita
-       (quem não cobra = R$ 0; quem não informou só aparece em "Todos" (preço)).
+     - FILTROS na tela, sem novas leituras do banco (refeitos na v0.9.0, ver abaixo).
      - WhatsApp passa pelo AVISO DE COBRANÇA e registra o contato (componentes/pedidos).
      - Prestador sem contatos à mostra: botão "Pedir contato".
+   v0.9.0 (página finalizada, 30/11/2026):
+     - FILTROS: nome · Localização (até X km ou "Atende minha região") · Dias (semana /
+       fim de semana) · Horário de atendimento (barra início–fim, 00:00 a 23:59) ·
+       Atende emergência. Dias e horário conferem TODAS as faixas do prestador.
+       Filtro de preço da visita RETIRADO (o preço continua no cartão e no aviso).
+     - Botões: Limpar filtros · Do mais perto · Do mais longe.
+     - "Atende sua região": você está dentro do raio de atendimento do prestador
+       ou a sua cidade (do perfil) está nas cidades que ele atende.
+     - Filtros e ordem ficam no endereço da página (US20): voltar do perfil não perde nada.
    ===================================================================== */
 (function () {
   "use strict";
@@ -53,6 +61,7 @@
     const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
     return 6371 * 2 * Math.asin(Math.sqrt(h));
   }
+  const semAcento = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const km = (n) => `${Number(n).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`;
 
   /* ---------- 4. DADOS REAIS ----------
@@ -63,7 +72,7 @@
     const ligada = !(eu && eu.interruptores && eu.interruptores.localizacao === false);
     if (!eu || !ligada) return { localizacaoAtiva: false, motivo: "desligada" };
     if (!eu.local) return { localizacaoAtiva: false, motivo: "sem-ponto" };
-    return { localizacaoAtiva: true, lat: eu.local.lat, lng: eu.local.lng, origem: "perfil" };
+    return { localizacaoAtiva: true, lat: eu.local.lat, lng: eu.local.lng, origem: "perfil", cidade: eu.cidade || "", uf: eu.uf || "" };
   }
 
   async function buscarPrestadores(categoria, cliente) {
@@ -85,19 +94,42 @@
         tags: Array.isArray(p.tags) ? p.tags : [],                              // destaque (firebase.js tira se o comando "Mostrar destaques" estiver desligado)
         whatsapp: p.whatsapp || null,                                           // só vem de quem liberou
         distancia: comLocal && !p.semPonto ? distanciaKm(cliente, p) : null,
-        // v0.8.0: dados dos filtros e do aviso de cobrança
+        // Filtros (v0.9.0): emergência + TODAS as faixas de horário (até 3)
         emergencia: !!p.emergencia,
-        faixaPrincipal: p.horarioAtendimento && Array.isArray(p.horarioAtendimento.faixas) ? p.horarioAtendimento.faixas[0] || null : null,
+        faixas: p.horarioAtendimento && Array.isArray(p.horarioAtendimento.faixas) ? p.horarioAtendimento.faixas.filter((f) => f && Array.isArray(f.dias)) : [],
+        // Aviso de cobrança e cartão (o filtro de preço foi retirado na v0.9.0)
         cobraVisita: typeof p.cobraVisita === "boolean" ? p.cobraVisita : undefined,
-        valorVisita: Number(p.valorVisita) || 0
-      }));
-    // Ordem: distância (com localização) ou alfabética (sem). Destaque NÃO muda a ordem.
-    // Prestador sem ponto no mapa vai para o FIM da lista (em ordem alfabética).
-    const alfabetica = (a, b) => a.nome.localeCompare(b.nome, "pt-BR");
-    lista.sort(comLocal
-      ? (a, b) => (a.semPonto - b.semPonto) || (a.semPonto ? alfabetica(a, b) : a.distancia - b.distancia)
-      : alfabetica);
+        valorVisita: Number(p.valorVisita) || 0,
+        // Região que o prestador atende (perfil dele): raio em km + cidades do estado dele
+        raioKm: Number(p.raioKm) || 0,
+        cidades: Array.isArray(p.cidadesAtendidas) ? p.cidadesAtendidas.map(semAcento) : [],
+        uf: p.uf || ""
+      }))
+      .map((p) => ({ ...p, atendeRegiao: atendeRegiao(p, cliente) }));
     return lista;
+  }
+
+  /* ---------- 4b. "ATENDE SUA REGIÃO" (v0.9.0) ----------
+     Sim quando: você está dentro do raio de atendimento do prestador (km, do endereço dele)
+     OU a sua cidade (endereço do perfil) está nas "cidades atendidas" dele (mesmo estado).
+     Com a localização desligada: não dá para saber (null). Com o GPS: vale só o raio. */
+  function atendeRegiao(p, cliente) {
+    if (!cliente.localizacaoAtiva) return null;
+    const pelaDistancia = p.distancia != null && p.raioKm > 0 && p.distancia <= p.raioKm;
+    const pelaCidade = cliente.origem === "perfil" && !!cliente.cidade && p.uf === cliente.uf
+      && p.cidades.includes(semAcento(cliente.cidade));
+    return pelaDistancia || pelaCidade;
+  }
+
+  /* ---------- 4c. ORDEM DA LISTA ----------
+     Com localização: do mais perto (padrão) ou do mais longe. Sem: ordem alfabética.
+     Destaque NÃO muda a ordem. Sem ponto no mapa: sempre no FIM (ordem alfabética). */
+  const alfabetica = (a, b) => a.nome.localeCompare(b.nome, "pt-BR");
+  function ordenar(lista, comLocal, ordem) {
+    const sinal = ordem === "longe" ? -1 : 1;
+    return lista.slice().sort(comLocal
+      ? (a, b) => (a.semPonto - b.semPonto) || (a.semPonto ? alfabetica(a, b) : sinal * (a.distancia - b.distancia))
+      : alfabetica);
   }
 
   /* ---------- 5. ESTADO DA PÁGINA ---------- */
@@ -118,77 +150,138 @@
     gps: document.getElementById("btn-gps"),
     gpsMsg: document.getElementById("msg-gps")
   };
-  const estado = { cliente: { localizacaoAtiva: false }, categoria: null, lista: [], visiveis: [], selecionado: null, mapa: null, mapaPromessa: null };
+  const TEXTO_LISTA_VAZIA = el.vazia.textContent;
+  const estado = { cliente: { localizacaoAtiva: false }, categoria: null, lista: [], visiveis: [], selecionado: null, ordem: "perto", mapa: null, mapaPromessa: null };
 
-  /* ---------- 5b. FILTROS (v0.8.0) ← MUDE AQUI as opções no index.html ---------- */
+  /* ---------- 5b. FILTROS (v0.9.0) ← MUDE AQUI as opções no index.html ---------- */
   const filtro = {
     form: document.getElementById("filtros"),
     nome: document.getElementById("filtro-nome"),
-    horario: document.getElementById("filtro-horario"),
-    distancia: document.getElementById("filtro-distancia"),
-    visita: document.getElementById("filtro-visita"),
+    local: document.getElementById("filtro-local"),
+    dias: document.getElementById("filtro-dias"),
+    horas: null,                                            // barra início–fim (SDDataHora.faixaHoras)
+    emergencia: document.getElementById("filtro-emergencia"),
     limpar: document.getElementById("filtro-limpar"),
     limpar2: document.getElementById("filtro-limpar-2"),
+    ordem: [...document.querySelectorAll(".filtro-ordem [data-ordem]")],
     dica: document.getElementById("filtro-dica"),
     vazia: document.getElementById("lista-filtrada-vazia")
   };
-  const semAcento = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const DIAS_SEMANA = [1, 2, 3, 4, 5], FIM_DE_SEMANA = [0, 6];          // 0 = domingo (componentes/datahora)
+  const DIAS_FILTRO = { semana: [1, 2, 3, 4, 5], fimdesemana: [0, 6] };   // 0 = domingo (componentes/datahora)
+  const horasLigadas = () => !!(filtro.horas && filtro.horas.ativo);
+
+  // Dias + horário: precisa de UMA faixa do prestador que tenha o dia pedido E cruze o horário pedido.
+  // Cruza = o prestador atende em algum momento entre o início e o fim escolhidos.
+  function passaHorario(p) {
+    const dias = DIAS_FILTRO[filtro.dias.value] || null;
+    const horas = horasLigadas() ? filtro.horas.valor : null;
+    if (!dias && !horas) return true;
+    return p.faixas.some((f) =>
+      (!dias || f.dias.some((d) => dias.includes(d))) &&
+      (!horas || (f.inicio < horas.ate && f.fim > horas.de)));       // "HH:MM" compara como texto
+  }
   function passaFiltros(p) {
-    const nome = semAcento(filtro.nome.value.trim());
+    const nome = semAcento(filtro.nome.value);
     if (nome && !semAcento(p.nome).includes(nome)) return false;
-    const h = filtro.horario.value, dias = (p.faixaPrincipal && p.faixaPrincipal.dias) || [];
-    if (h === "semana" && !dias.some((d) => DIAS_SEMANA.includes(d))) return false;
-    if (h === "fimdesemana" && !dias.some((d) => FIM_DE_SEMANA.includes(d))) return false;
-    if (h === "emergencia" && !p.emergencia) return false;
-    const km = filtro.distancia.value;
-    if (km && (p.distancia == null || p.distancia > Number(km))) return false;   // sem ponto: não dá para saber a distância
-    const visita = filtro.visita.value;
-    if (visita !== "") {
-      if (p.cobraVisita === undefined) return false;                     // não informou: só em "Todos" (preço)
-      const preco = p.cobraVisita ? p.valorVisita : 0;                   // não cobra = R$ 0
-      if (preco > Number(visita)) return false;
-    }
+    const local = filtro.local.value;
+    if (local === "regiao" && !p.atendeRegiao) return false;
+    if (local && local !== "regiao" && (p.distancia == null || p.distancia > Number(local))) return false;  // sem ponto: distância desconhecida
+    if (!passaHorario(p)) return false;                                   // sem horário informado: some com Dias/Horário
+    if (filtro.emergencia.checked && !p.emergencia) return false;
     return true;
   }
-  const filtrosAtivos = () => [filtro.nome.value.trim(), filtro.horario.value, filtro.distancia.value, filtro.visita.value].filter(Boolean).length;
+  const filtrosAtivos = () => [filtro.nome.value.trim(), filtro.local.value, filtro.dias.value, horasLigadas(), filtro.emergencia.checked].filter(Boolean).length;
+
   function aplicarFiltros() {
-    estado.visiveis = estado.lista.filter(passaFiltros);
+    estado.visiveis = ordenar(estado.lista.filter(passaFiltros), estado.cliente.localizacaoAtiva, estado.ordem);
     const ativos = filtrosAtivos();
-    filtro.limpar.hidden = !ativos;
+    filtro.limpar.disabled = !ativos;
     filtro.dica.textContent = ativos ? `Mostrando ${estado.visiveis.length} de ${estado.lista.length}.` : "";
     filtro.vazia.hidden = !(ativos && estado.lista.length && !estado.visiveis.length);
+    el.dica.textContent = textoOrdem();
     renderizarLista();
-    if (estado.selecionado && !estado.visiveis.some((p) => p.id === estado.selecionado)) { estado.selecionado = null; renderizarCartao(null); salvarNaUrl(); }
+    if (estado.selecionado && !estado.visiveis.some((p) => p.id === estado.selecionado)) { estado.selecionado = null; renderizarCartao(null); }
     else if (estado.selecionado) el.lista.querySelectorAll(".item-prestador").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === estado.selecionado)));
     if (estado.mapa) {
       estado.mapa.definirPontos(pontosDoMapa(),
         { aoClicar: aoClicarNoMapa });
       if (estado.selecionado) estado.mapa.selecionar(estado.selecionado);
     }
+    salvarNaUrl();
   }
+
+  // Frase acima da lista: qual é a ordem
+  function textoOrdem() {
+    const c = estado.cliente;
+    if (!c.localizacaoAtiva) return "Em ordem alfabética (sem a sua localização). Toque em um prestador para ver no mapa.";
+    const de = c.origem === "gps" ? "da sua localização atual" : "do endereço do seu perfil";
+    return `${estado.ordem === "longe" ? "Do mais longe ao mais perto" : "Do mais perto ao mais longe"} (${de}). Toque em um prestador para ver no mapa.`;
+  }
+  // Botões "Do mais perto" / "Do mais longe"
+  function definirOrdem(ordem) {
+    estado.ordem = ordem === "longe" ? "longe" : "perto";
+    filtro.ordem.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ordem === estado.ordem)));
+  }
+  function limparFiltros() {
+    filtro.form.reset();                                   // nome, localização, dias e emergência
+    if (filtro.horas) filtro.horas.limpar();               // barra volta para 00:00–23:59
+  }
+
   function iniciarFiltros() {
+    // Barra de horário (componente datahora). Sem o componente, o resto continua funcionando.
+    if (window.SDDataHora && window.SDDataHora.faixaHoras) {
+      filtro.horas = window.SDDataHora.faixaHoras(document.getElementById("filtro-horas"), { id: "filtro-horas", aoMudar: aplicarFiltros });
+    } else document.querySelector(".filtro-horas").hidden = true;
     let espera = null;
     filtro.nome.addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplicarFiltros, 200); });
-    [filtro.horario, filtro.distancia, filtro.visita].forEach((c) => c.addEventListener("change", aplicarFiltros));
+    [filtro.local, filtro.dias, filtro.emergencia].forEach((c) => c.addEventListener("change", aplicarFiltros));
     filtro.form.addEventListener("submit", (e) => { e.preventDefault(); aplicarFiltros(); });
-    filtro.form.addEventListener("reset", () => setTimeout(aplicarFiltros, 0));
-    filtro.limpar2.addEventListener("click", () => { filtro.form.reset(); filtro.nome.focus(); });
+    filtro.form.addEventListener("reset", () => setTimeout(() => { if (filtro.horas) filtro.horas.limpar(); aplicarFiltros(); }, 0));
+    filtro.limpar2.addEventListener("click", () => { limparFiltros(); aplicarFiltros(); filtro.nome.focus(); });
+    filtro.ordem.forEach((b) => b.addEventListener("click", () => { definirOrdem(b.dataset.ordem); aplicarFiltros(); }));
   }
-  // Sem a localização do cliente, o filtro de distância não funciona
-  function atualizarFiltroDistancia() {
-    filtro.distancia.disabled = !estado.cliente.localizacaoAtiva;
-    if (filtro.distancia.disabled) filtro.distancia.value = "";
-    filtro.distancia.title = filtro.distancia.disabled ? "Ative a localização no perfil ou use a localização atual" : "";
+  // Sem a localização do cliente: sem distância, sem "atende minha região" e sem ordem por distância
+  function atualizarFiltroLocal() {
+    const sem = !estado.cliente.localizacaoAtiva;
+    filtro.local.disabled = sem;
+    if (sem) filtro.local.value = "";
+    filtro.local.title = sem ? "Ative a localização no perfil ou use a localização atual" : "";
+    filtro.ordem.forEach((b) => {
+      b.disabled = sem;
+      b.title = sem ? "Sem a sua localização a lista fica em ordem alfabética" : "";
+    });
   }
   const suave = () => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
-  // Guarda a escolha no endereço da página (ao voltar do perfil, tudo continua igual)
+  // Guarda a escolha no endereço da página (ao voltar do perfil, tudo continua igual) — US20.
+  // Espera um pouco antes de gravar (o Safari limita quantas vezes o endereço pode mudar seguidas).
+  const PARAMETROS = ["categoria", "prestador", "nome", "local", "dias", "de", "ate", "emergencia", "ordem"];
+  let esperaUrl = null;
   function salvarNaUrl() {
-    const url = new URL(location.href);
-    estado.categoria ? url.searchParams.set("categoria", estado.categoria) : url.searchParams.delete("categoria");
-    estado.selecionado ? url.searchParams.set("prestador", estado.selecionado) : url.searchParams.delete("prestador");
-    history.replaceState(null, "", url.href);
+    clearTimeout(esperaUrl);
+    esperaUrl = setTimeout(() => {
+      const url = new URL(location.href);
+      PARAMETROS.forEach((k) => url.searchParams.delete(k));
+      const horas = horasLigadas() ? filtro.horas.valor : null;
+      const valores = {
+        categoria: estado.categoria, prestador: estado.selecionado,
+        nome: filtro.nome.value.trim(), local: filtro.local.value, dias: filtro.dias.value,
+        de: horas && horas.de, ate: horas && horas.ate,
+        emergencia: filtro.emergencia.checked ? "1" : "", ordem: estado.ordem === "longe" ? "longe" : ""
+      };
+      Object.entries(valores).forEach(([k, v]) => { if (v) url.searchParams.set(k, v); });
+      if (url.href !== location.href) history.replaceState(null, "", url.href);
+    }, 300);
+  }
+  // Lê os filtros do endereço (ao voltar do perfil ou abrir um link salvo)
+  function lerFiltrosDaUrl(params) {
+    filtro.nome.value = (params.get("nome") || "").slice(0, 60);
+    const escolher = (campo, valor) => { if ([...campo.options].some((o) => o.value === valor)) campo.value = valor; };
+    escolher(filtro.local, params.get("local") || "");
+    escolher(filtro.dias, params.get("dias") || "");
+    filtro.emergencia.checked = params.get("emergencia") === "1";
+    if (filtro.horas) filtro.horas.definir({ de: params.get("de"), ate: params.get("ate") });
+    definirOrdem(params.get("ordem"));
   }
 
   /* ---------- 6. CAIXAS DOS TIPOS DE SERVIÇO ---------- */
@@ -226,25 +319,35 @@
     el.setores.querySelectorAll(".setor").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.categoria === id)));
     recolherSetores(true);
 
-    try { estado.lista = await buscarPrestadores(id, estado.cliente); }
-    catch (_) { estado.lista = []; el.vazia.textContent = "Não foi possível carregar a lista agora. Confira a internet e tente de novo."; }
-    const n = estado.lista.length;
-    el.titulo.textContent = `${categoria.nome} · ${n} ${n === 1 ? "prestador" : "prestadores"}`;
-    el.dica.textContent = estado.cliente.localizacaoAtiva
-      ? `Do mais perto ao mais longe (${estado.cliente.origem === "gps" ? "da sua localização atual" : "do endereço do seu perfil"}). Toque em um prestador para ver no mapa.`
-      : "Em ordem alfabética (sem a sua localização). Toque em um prestador para ver no mapa.";
-    estado.visiveis = estado.lista.filter(passaFiltros);
-    aplicarFiltros();
+    // v0.9.0: a área abre na hora com "Carregando prestadores…" (antes a tela ficava parada)
+    el.resultados.setAttribute("aria-busy", "true");
+    el.titulo.textContent = categoria.nome;
+    el.dica.textContent = "Carregando prestadores…";
+    el.lista.innerHTML = "";
+    el.vazia.hidden = true;
+    filtro.vazia.hidden = true;
+    filtro.dica.textContent = "";
+    el.vazia.textContent = TEXTO_LISTA_VAZIA;                // volta ao texto normal (depois de um erro)
     renderizarCartao(null);
-
-    el.resultados.hidden = false;
-    el.resultados.classList.remove("abrindo");
-    void el.resultados.offsetWidth;                   // reinicia a animação de "descer"
-    el.resultados.classList.add("abrindo");
+    if (el.resultados.hidden) {
+      el.resultados.hidden = false;
+      el.resultados.classList.remove("abrindo");
+      void el.resultados.offsetWidth;                         // reinicia a animação de "descer"
+      el.resultados.classList.add("abrindo");
+    }
     if (rolar) {
       el.resultados.scrollIntoView({ behavior: suave(), block: "start" });
       el.titulo.focus({ preventScroll: true });
     }
+
+    try { estado.lista = await buscarPrestadores(id, estado.cliente); }
+    catch (_) { estado.lista = []; el.vazia.textContent = "Não foi possível carregar a lista agora. Confira a internet e tente de novo."; }
+    if (estado.categoria !== id) return;                     // trocou de tipo enquanto carregava
+    el.resultados.removeAttribute("aria-busy");
+    const n = estado.lista.length;
+    el.titulo.textContent = `${categoria.nome} · ${n} ${n === 1 ? "prestador" : "prestadores"}`;
+    aplicarFiltros();
+
     await atualizarMapa();
     if (prestador && estado.visiveis.some((p) => p.id === prestador)) selecionar(prestador, { rolar: false });
     salvarNaUrl();
@@ -257,6 +360,8 @@
     : `<span class="${classe}" aria-hidden="true">${esc(iniciais(p.nome))}</span>`;
   const atributoDestaque = (p) => (SD.ehDestaque(p) ? ` data-tag="${esc(C.destaque.tag)}"` : "");
   const etiquetaDestaque = (p) => (SD.ehDestaque(p) ? `<span class="tag-destaque">${esc(C.destaque.rotulo)}</span>` : "");
+  // v0.9.0: "Atende sua região" (raio de atendimento ou cidade atendida)
+  const etiquetaRegiao = (p) => (p.atendeRegiao ? '<span class="tag-regiao">Atende sua região</span>' : "");
 
   function renderizarLista() {
     const leg = document.getElementById("legenda-destaque");                 // legenda só quando há destaque na lista
@@ -268,7 +373,7 @@
         <span class="item-texto">
           <strong class="item-nome">${esc(p.nome)}</strong>
           <span class="item-local">${esc(p.bairro)}${p.distancia != null ? ` · ${km(p.distancia)}` : ""}${p.semPonto ? " · sem localização no mapa" : ""}</span>
-          ${etiquetaDestaque(p)}
+          ${p.atendeRegiao || SD.ehDestaque(p) ? `<span class="item-etiquetas">${etiquetaRegiao(p)}${etiquetaDestaque(p)}</span>` : ""}
         </span>
       </button></li>`).join("");
   }
@@ -315,7 +420,7 @@
         ${logo(p, "cartao-logo")}
         <div>
           <h3 class="cartao-nome">${esc(p.nome)}</h3>
-          ${etiquetaDestaque(p)}
+          ${p.atendeRegiao || SD.ehDestaque(p) ? `<span class="item-etiquetas">${etiquetaRegiao(p)}${etiquetaDestaque(p)}</span>` : ""}
         </div>
       </div>
       <h4 class="cartao-rotulo">Serviços</h4>
@@ -412,7 +517,7 @@
       el.gps.disabled = false;
       el.gpsMsg.textContent = "Usando sua localização atual (não fica salva).";
       mostrarAvisoLocal();
-      atualizarFiltroDistancia();
+      atualizarFiltroLocal();
       if (estado.mapa) estado.mapa.marcarUsuario(estado.cliente);
       if (estado.categoria) await escolherCategoria(estado.categoria, { prestador: estado.selecionado });
     }, (erro) => {
@@ -428,11 +533,13 @@
     montarSetores();
     el.gps.addEventListener("click", usarGps);
     iniciarFiltros();
+    // Filtros guardados no endereço (voltando do perfil do prestador) — US20
+    const params = new URLSearchParams(location.search);
+    lerFiltrosDaUrl(params);
     estado.cliente = await lerCliente();
     mostrarAvisoLocal();
-    atualizarFiltroDistancia();
+    atualizarFiltroLocal();
     // Chegou com um tipo escolhido (Home ou voltando do perfil do prestador)
-    const params = new URLSearchParams(location.search);
     const categoria = params.get("categoria");
     if (categoria) escolherCategoria(categoria, { prestador: params.get("prestador") });
   }

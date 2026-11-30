@@ -9,26 +9,41 @@ O cliente escolhe o tipo de serviço e vê os prestadores daquela área, do mais
 ## Como funciona
 1. Caixas com os tipos de serviço (a mesma lista da Home).
 2. Ao clicar: lista de prestadores + mapa (no celular, abaixo).
-3. **Filtros** (v0.8.0): nome, horário (1º horário: dias de semana / fim de semana; Atende emergência), distância e preço da visita (não cobra = R$ 0; não informado só em "Qualquer preço").
-4. Ao escolher um prestador: cartão com logo, nome, serviços, **visita técnica**, WhatsApp (ou **Pedir contato**) e **Ver perfil**.
-5. Destaque: contorno vermelho e etiqueta. **Não** sobe na lista.
+3. **Filtros:**
+   - **Nome** da pessoa ou empresa (sem precisar de acento).
+   - **Localização:** até 5, 10, 20 ou 50 km, ou **Minha região** (quem atende você).
+   - **Dias:** Seg a Sex ou Sáb e Dom.
+   - **Horário de atendimento:** barra com início e fim, de 00:00 a 23:59 (como o filtro de preço das lojas). Aparece quem atende em algum momento desse horário.
+   - **Atende emergência.**
+4. **Botões:** Limpar filtros · Do mais perto · Do mais longe.
+5. Ao escolher um prestador: cartão com logo, nome, serviços, **visita técnica**, WhatsApp (ou **Pedir contato**) e **Ver perfil**.
+6. Destaque: contorno vermelho e etiqueta. **Não** sobe na lista.
 
 ## Regras
-- Dados reais (v0.7.9): prestadores da **vitrine** (cartão público). Ponto do cliente = endereço do perfil ou **Usar minha localização atual** (GPS, pede permissão, não é salvo).
-- Prestador com o botão **Localização** desligado (v0.8.4): continua na lista, no fim e sem distância, com "sem localização no mapa". Não aparece no mapa; ao clicar nele o mapa volta para o cliente. Some quando o cliente filtra por distância.
-- Cliente com o botão **Localização** desligado: lista em ordem alfabética, com aviso.
-- WhatsApp só aparece se o prestador deixar **Mostrar meus contatos** ligado; antes de abrir, **aviso de cobrança** e o contato é **registrado** (v0.8.0). Senão, botão **Pedir contato**.
+- Dados reais: prestadores da **vitrine** (cartão público). Ponto do cliente = endereço do perfil ou **Usar minha localização atual** (GPS, pede permissão, não é salvo).
+- **Atende sua região** (etiqueta verde): o cliente está dentro do raio de atendimento do prestador ou a cidade do perfil do cliente está nas cidades que ele atende. Com o GPS vale só o raio.
+- Dias e horário conferem **todas** as faixas de horário do prestador. Quem não informou o horário some quando esses filtros estão em uso.
+- Prestador com o botão **Localização** desligado: continua na lista, no fim e sem distância, com "sem localização no mapa". Não aparece no mapa. Some quando o cliente filtra por distância.
+- Cliente com o botão **Localização** desligado: lista em ordem alfabética, com aviso; filtro de localização e botões de ordem ficam desligados.
+- Filtros e ordem ficam **guardados no endereço da página**: ao voltar do perfil do prestador, tudo continua igual.
+- WhatsApp só aparece se o prestador deixar **Mostrar meus contatos** ligado; antes de abrir, **aviso de cobrança** e o contato é **registrado**. Senão, botão **Pedir contato**.
+- Os filtros funcionam na tela: **não** fazem novas leituras do banco.
+
+## Onde mudar
+- Opções dos filtros (km, textos): `index.html`, bloco `<form class="filtros">`.
+- Passo da barra de horário (30 min): `componentes/datahora/datahora.js` → `passoFaixaHoras`.
 
 ## Arquivos
 | Arquivo | Para que serve |
 |---|---|
 | `index.html` / `localizar-prestador.css` / `localizar-prestador.js` | Página, visual e regras (dados reais). |
+| `componentes/datahora/` | Barra de horário do filtro (`faixaHoras`). |
+| `componentes/mapa/` | Mapa (MapLibre + OpenFreeMap, grátis). |
 
 ## Situação
-✅ pronto · ⬜ a fazer
+✅ pronto · 🟠 pronto, falta teste real · ⬜ a fazer
 
-- ✅ Tela pronta (US11) com dados reais e GPS (v0.7.9).
-- ✅ Filtros (nome, horário, distância, preço da visita), aviso de cobrança, contato registrado e Pedir contato (v0.8.0). Contato registrado testado no site publicado em 25/11/2026.
-- ✅ Mapa desenhado de verdade no site publicado (27/11/2026).
+- ✅ Tela com dados reais, GPS e mapa (testado no site publicado em 27/11/2026).
+- ✅ Contato registrado e Pedir contato (testado no site publicado em 25/11/2026).
+- 🟠 Filtros, ordem, "Atende sua região" e voltar sem perder os filtros (v0.9.0) — falta testar com contas reais.
 - ⬜ Filtro por **avaliação** — logo depois da página Avaliações (**Ciclo 4**).
-- ⬜ Voltar à lista sem perder os filtros — **Ciclo 4** (US20; hoje o tipo e o prestador já ficam guardados).

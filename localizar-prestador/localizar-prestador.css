@@ -153,10 +153,34 @@
 }
 .filtro input:focus-visible, .filtro select:focus-visible { outline: 3px solid var(--cor-vinho); outline-offset: 1px; }
 .filtro select:disabled { opacity: .55; }
-.filtro-limpar { justify-self: start; }
 .filtro-dica { grid-column: 1 / -1; margin: 0; font-size: .8125rem; }
 .filtro-dica:empty { display: none; }
 @media (max-width: 22.49rem) { .filtros { grid-template-columns: 1fr; } }
+
+/* ---------- v0.9.0: HORÁRIO (barra início–fim), EMERGÊNCIA, BOTÕES E ETIQUETA DE REGIÃO ---------- */
+.filtro-horas { grid-column: 1 / -1; margin: 0; padding: 0; border: 0; }
+.filtro-horas legend { padding: 0; margin-bottom: .25rem; font-size: .8125rem; font-weight: 600; }
+.filtro-horas[hidden] { display: none; }
+.filtro-marcar {
+  grid-column: 1 / -1; display: inline-flex; align-items: center; gap: .5rem; justify-self: start;
+  min-height: 2.75rem; font-size: .9375rem; font-weight: 600; cursor: pointer;
+}
+.filtro-marcar input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--cor-vinho); cursor: pointer; }
+.filtro-marcar input:focus-visible { outline: 3px solid var(--cor-vinho); outline-offset: 2px; }
+[data-tema="escuro"] .filtro-marcar input { accent-color: #F2C4C4; }
+.filtro-botoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.filtro-ordem { display: inline-flex; flex-wrap: wrap; gap: .375rem; }
+/* Ordem escolhida: botão cheio (vinho) */
+.filtro-ordem .btn[aria-pressed="true"] { background: var(--cor-vinho); color: #FFFFFF; border-color: var(--cor-vinho); }
+.filtro-ordem .btn[aria-pressed="true"]:disabled { background: var(--cor-superficie-2); color: var(--cor-texto-secundario); border-color: var(--cor-campo-borda); }
+
+.item-etiquetas { display: flex; flex-wrap: wrap; gap: .25rem .375rem; margin-top: .25rem; }
+.item-texto .item-etiquetas .tag-destaque { margin-top: 0; }
+.cartao-topo .item-etiquetas { margin-top: 0; }
+.tag-regiao {
+  display: inline-flex; align-items: center; padding: .125rem .5rem; font-size: .75rem; font-weight: 700; line-height: 1.4;
+  color: var(--cor-sucesso); background: var(--cor-sucesso-fundo); border: 1px solid var(--cor-sucesso); border-radius: 999px;
+}
 .link-botao { font: inherit; font-weight: 600; color: var(--cor-vinho); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 [data-tema="escuro"] .link-botao { color: #F29A9A; }
 .cartao-visita { margin: .75rem 0 0; font-size: .9375rem; font-weight: 600; }

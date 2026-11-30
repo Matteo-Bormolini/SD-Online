@@ -114,3 +114,51 @@
   .dh-calendario { width: min(20rem, 100%); }
 }
 @media (prefers-reduced-motion: reduce) { .dh-roda { scroll-behavior: auto; } }
+
+/* ---------- FAIXA DE HORAS (filtro com 2 pontos) · v0.9.0 ----------
+   Dois <input type="range"> um em cima do outro: só as bolinhas recebem o toque.
+   --dh-de / --dh-ate (posição dos pontos) vêm do datahora.js e pintam o trecho escolhido. */
+.dh-faixa-horas { --dh-de: 0%; --dh-ate: 100%; --dh-bola: 1.75rem; display: flex; flex-direction: column; gap: .125rem; }
+.dh-fh-texto { margin: 0; font-size: .9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dh-fh-barra { position: relative; height: 2.75rem; }                 /* área de toque de 44 px */
+.dh-fh-barra::before {                                                 /* trilho + trecho escolhido (vinho) */
+  content: ""; position: absolute; top: 50%; left: calc(var(--dh-bola) / 2); right: calc(var(--dh-bola) / 2);
+  height: .375rem; transform: translateY(-50%); border-radius: 999px;
+  background: linear-gradient(to right,
+    var(--cor-divisoria) var(--dh-de), var(--cor-vinho) var(--dh-de),
+    var(--cor-vinho) var(--dh-ate), var(--cor-divisoria) var(--dh-ate));
+}
+[data-tema="escuro"] .dh-fh-barra::before {
+  background: linear-gradient(to right,
+    var(--cor-divisoria) var(--dh-de), #F2C4C4 var(--dh-de),
+    #F2C4C4 var(--dh-ate), var(--cor-divisoria) var(--dh-ate));
+}
+.dh-fh-barra input[type="range"] {
+  position: absolute; top: 50%; left: 0; width: 100%; height: var(--dh-bola); min-height: 0; margin: 0; padding: 0;
+  transform: translateY(-50%); background: transparent; border: 0; border-radius: 0; pointer-events: none; z-index: 2;
+  -webkit-appearance: none; appearance: none;
+}
+.dh-fh-barra input[type="range"].dh-fh-frente { z-index: 3; }
+.dh-fh-barra input[type="range"]:focus { outline: none; }
+/* Chrome, Edge, Opera, Safari */
+.dh-fh-barra input[type="range"]::-webkit-slider-runnable-track { height: var(--dh-bola); background: transparent; border: 0; }
+.dh-fh-barra input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; pointer-events: auto; cursor: grab;
+  width: var(--dh-bola); height: var(--dh-bola); border-radius: 50%;
+  background: var(--cor-superficie); border: 3px solid var(--cor-vinho); box-shadow: 0 1px 4px rgba(0, 0, 0, .3);
+}
+/* Firefox */
+.dh-fh-barra input[type="range"]::-moz-range-track { height: var(--dh-bola); background: transparent; border: 0; }
+.dh-fh-barra input[type="range"]::-moz-range-thumb {
+  pointer-events: auto; cursor: grab; box-sizing: border-box;
+  width: var(--dh-bola); height: var(--dh-bola); border-radius: 50%;
+  background: var(--cor-superficie); border: 3px solid var(--cor-vinho); box-shadow: 0 1px 4px rgba(0, 0, 0, .3);
+}
+.dh-fh-barra input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; }
+.dh-fh-barra input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--cor-vinho); outline-offset: 2px; }
+.dh-fh-barra input[type="range"]:focus-visible::-moz-range-thumb { outline: 3px solid var(--cor-vinho); outline-offset: 2px; }
+[data-tema="escuro"] .dh-fh-barra input[type="range"]::-webkit-slider-thumb { border-color: #F2C4C4; }
+[data-tema="escuro"] .dh-fh-barra input[type="range"]::-moz-range-thumb { border-color: #F2C4C4; }
+[data-tema="escuro"] .dh-fh-barra input[type="range"]:focus-visible::-webkit-slider-thumb { outline-color: #FFFFFF; }
+[data-tema="escuro"] .dh-fh-barra input[type="range"]:focus-visible::-moz-range-thumb { outline-color: #FFFFFF; }
+.dh-fh-limites { display: flex; justify-content: space-between; font-size: .75rem; color: var(--cor-texto-secundario); }

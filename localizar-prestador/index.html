@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="../navbar/navbar.css">
 <link rel="stylesheet" href="../rodape/rodape.css">
 <link rel="stylesheet" href="../componentes/mapa/mapa.css">
+<link rel="stylesheet" href="../componentes/datahora/datahora.css">
 <link rel="stylesheet" href="localizar-prestador.css">
 <script src="../seguranca/acesso.js" defer></script>
 <script src="../configuracoes/config.js" defer></script>
@@ -18,6 +19,7 @@
 <script src="../navbar/navbar.js" defer></script>
 <script src="../rodape/rodape.js" defer></script>
 <script src="../componentes/mapa/mapa.js" defer></script>
+<script src="../componentes/datahora/datahora.js" defer></script>
 <script src="localizar-prestador.js" defer></script>
 <!-- Firebase (login e banco). Sempre o ÚLTIMO script, com type="module" -->
 <script type="module" src="../firebase/firebase.js"></script>
@@ -65,25 +67,18 @@
     <div class="resultados-grade">
 
       <div class="coluna-lista">
-        <!-- v0.8.0: filtros (funcionam na tela, sem novas leituras do banco). O tipo de serviço já é o filtro principal. -->
+        <!-- v0.9.0: filtros (funcionam na tela, sem novas leituras do banco) e ordem da lista.
+             Ficam guardados no endereço da página: voltar do perfil do prestador não perde nada. -->
         <form class="filtros" id="filtros" role="search" aria-label="Filtrar prestadores" novalidate>
           <div class="filtro filtro-nome">
             <label for="filtro-nome">Nome da pessoa ou empresa</label>
-            <input type="search" id="filtro-nome" autocomplete="off" placeholder="Digite um nome">
+            <input type="search" id="filtro-nome" autocomplete="off" placeholder="Digite um nome" maxlength="60">
           </div>
           <div class="filtro">
-            <label for="filtro-horario">Horário</label>
-            <select id="filtro-horario">
-              <option value="">Todos</option>
-              <option value="semana">Dias de semana</option>
-              <option value="fimdesemana">Fim de semana</option>
-              <option value="emergencia">Atende emergência</option>
-            </select>
-          </div>
-          <div class="filtro">
-            <label for="filtro-distancia">Distância</label>
-            <select id="filtro-distancia">
-              <option value="">Todas</option>
+            <label for="filtro-local">Localização</label>
+            <select id="filtro-local">
+              <option value="">Qualquer</option>
+              <option value="regiao">Minha região</option>
               <option value="5">Até 5 km</option>
               <option value="10">Até 10 km</option>
               <option value="20">Até 20 km</option>
@@ -91,16 +86,28 @@
             </select>
           </div>
           <div class="filtro">
-            <label for="filtro-visita">Preço da visita</label>
-            <select id="filtro-visita">
+            <label for="filtro-dias">Dias</label>  <!-- Seg a Sex = dias de semana · Sáb e Dom = fim de semana (textos curtos para caber no celular) -->
+            <select id="filtro-dias">
               <option value="">Todos</option>
-              <option value="0">Não cobra visita</option>
-              <option value="50">Até R$ 50</option>
-              <option value="100">Até R$ 100</option>
-              <option value="200">Até R$ 200</option>
+              <option value="semana">Seg a Sex</option>
+              <option value="fimdesemana">Sáb e Dom</option>
             </select>
           </div>
-          <button type="reset" class="btn btn-pequeno filtro-limpar" id="filtro-limpar" hidden>Limpar filtros</button>
+          <!-- Horário de atendimento: barra com início e fim (componentes/datahora → faixaHoras) -->
+          <fieldset class="filtro filtro-horas">
+            <legend>Horário de atendimento</legend>
+            <div id="filtro-horas"></div>
+          </fieldset>
+          <label class="filtro-marcar" for="filtro-emergencia">
+            <input type="checkbox" id="filtro-emergencia"> Atende emergência
+          </label>
+          <div class="filtro-botoes">
+            <button type="reset" class="btn btn-pequeno" id="filtro-limpar">Limpar filtros</button>
+            <div class="filtro-ordem" role="group" aria-label="Ordem da lista">
+              <button type="button" class="btn btn-pequeno" id="ordem-perto" data-ordem="perto" aria-pressed="true">Do mais perto</button>
+              <button type="button" class="btn btn-pequeno" id="ordem-longe" data-ordem="longe" aria-pressed="false">Do mais longe</button>
+            </div>
+          </div>
           <p class="nota filtro-dica" id="filtro-dica" role="status" aria-live="polite"></p>
         </form>
         <p class="resultados-dica" id="resultados-dica"></p>

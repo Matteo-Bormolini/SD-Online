@@ -18,6 +18,11 @@
       Horários por dia da semana (até 3 faixas): [Seg Ter … Dom] das 08:00 às 17:00.
       Usado em "Horário para visitas" (CNPJ) e "Horário de atendimento" (Prestador).
       Valor: { faixas: [{ dias: [1..5], inicio: "08:00", fim: "17:00" }], obs } ou null (não informado)
+
+   3) FAIXA DE HORAS → SDDataHora.faixaHoras(alvo, opções)  (v0.9.0)
+      Filtro com 2 pontos numa barra de 00:00 a 23:59 (início e fim).
+      Opções: { id, de, ate, passoMinutos (30), aoMudar }
+      Valor: { de: "HH:MM", ate: "HH:MM" } · .ativo = false quando é o dia todo
    ===================================================================== */
 (function () {
   "use strict";
@@ -26,7 +31,8 @@
   const CONFIG = {
     passoMinutos: 5,               // rodinha dos minutos: 00, 05, 10 … 55
     pixelsPorPasso: 40,            // trackpad: quanto rolar para andar 1 número
-    maxFaixas: 3                   // faixas de horário na semana
+    maxFaixas: 3,                  // faixas de horário na semana
+    passoFaixaHoras: 30            // filtro de horário (2 pontos): anda de 30 em 30 minutos
   };
   const DIAS = [                   // ordem na tela: segunda → domingo (0 = domingo, igual ao JavaScript)
     { n: 1, curto: "Seg", nome: "Segunda" }, { n: 2, curto: "Ter", nome: "Terça" }, { n: 3, curto: "Qua", nome: "Quarta" },
@@ -461,5 +467,65 @@
     return controle;
   }
 
-  window.SDDataHora = Object.freeze({ criar, semana, textoSemana, textoDias, horaValida, dataValida, CONFIG });
+  /* ---------- 7. FAIXA DE HORAS (filtro com 2 pontos) · v0.9.0 ----------
+     Barra de 00:00 a 23:59 com um ponto de INÍCIO e um de FIM, igual ao
+     filtro de preço das lojas. Arrasta com o dedo/mouse ou usa o teclado
+     (setas, PageUp/PageDown, Home/End). Os pontos não se cruzam.
+     Usado no filtro "Horário de atendimento" (localizar-prestador). */
+  function faixaHoras(alvo, opcoes = {}) {
+    const passo = opcoes.passoMinutos || CONFIG.passoFaixaHoras;
+    const max = Math.ceil(1440 / passo);                 // 48 passos de 30 min; o último = 23:59
+    const base = opcoes.id || novoId("faixa-horas");
+    const paraHora = (i) => (i >= max ? "23:59" : `${dois(Math.floor((i * passo) / 60))}:${dois((i * passo) % 60)}`);
+    const paraPasso = (h, padrao) => {
+      if (!horaValida(h)) return padrao;
+      if (h === "23:59") return max;
+      const [hh, mm] = h.split(":").map(Number);
+      return Math.min(max, Math.round((hh * 60 + mm) / passo));
+    };
+    const raiz = document.createElement("div");
+    raiz.className = "dh-faixa-horas";
+    raiz.innerHTML = `
+      <p class="dh-fh-texto" id="${base}-texto"></p>
+      <div class="dh-fh-barra">
+        <input type="range" id="${base}-de" min="0" max="${max}" step="1" value="0" aria-label="Horário inicial">
+        <input type="range" id="${base}-ate" min="0" max="${max}" step="1" value="${max}" aria-label="Horário final">
+      </div>
+      <div class="dh-fh-limites" aria-hidden="true"><span>00:00</span><span>23:59</span></div>`;
+    alvo.append(raiz);
+    const de = raiz.querySelector(`#${base}-de`), ate = raiz.querySelector(`#${base}-ate`), texto = raiz.querySelector(`#${base}-texto`);
+
+    function mostrar() {
+      const a = Number(de.value), b = Number(ate.value);
+      raiz.style.setProperty("--dh-de", `${(a / max) * 100}%`);
+      raiz.style.setProperty("--dh-ate", `${(b / max) * 100}%`);
+      texto.textContent = `Das ${paraHora(a)} às ${paraHora(b)}`;
+      de.setAttribute("aria-valuetext", paraHora(a));
+      ate.setAttribute("aria-valuetext", paraHora(b));
+      // Quando os pontos se encostam, o de cima é o que ainda pode andar
+      de.classList.toggle("dh-fh-frente", a > max / 2);
+    }
+    // Os pontos não se cruzam (fica sempre pelo menos 1 passo entre eles)
+    de.addEventListener("input", () => { if (Number(de.value) >= Number(ate.value)) de.value = Number(ate.value) - 1; mostrar(); if (opcoes.aoMudar) opcoes.aoMudar(); });
+    ate.addEventListener("input", () => { if (Number(ate.value) <= Number(de.value)) ate.value = Number(de.value) + 1; mostrar(); if (opcoes.aoMudar) opcoes.aoMudar(); });
+
+    const controle = {
+      elemento: raiz,
+      // { de: "HH:MM", ate: "HH:MM" }
+      get valor() { return { de: paraHora(Number(de.value)), ate: paraHora(Number(ate.value)) }; },
+      // false = o dia todo (00:00 às 23:59), ou seja, filtro desligado
+      get ativo() { return Number(de.value) > 0 || Number(ate.value) < max; },
+      definir(v) {
+        let a = paraPasso(v && v.de, 0), b = paraPasso(v && v.ate, max);
+        if (b <= a) { a = 0; b = max; }
+        de.value = a; ate.value = b;
+        mostrar();
+      },
+      limpar() { controle.definir(null); }
+    };
+    controle.definir({ de: opcoes.de, ate: opcoes.ate });
+    return controle;
+  }
+
+  window.SDDataHora = Object.freeze({ criar, semana, faixaHoras, textoSemana, textoDias, horaValida, dataValida, CONFIG });
 })();

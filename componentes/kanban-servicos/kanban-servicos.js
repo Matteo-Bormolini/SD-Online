@@ -1,6 +1,6 @@
 /* =====================================================================
    S.D — QUADRO DE SERVIÇOS DO PRESTADOR (componentes/kanban-servicos/kanban-servicos.js)
-   Usado na página "Seus Serviços" (localizar-condominios/) desde a v0.8.7.
+   Usado na página "Seus Serviços" (seus-servicos/) desde a v0.8.7.
    v0.8.0 — fluxo "Contato registrado" (18/11/2026). Etapas (colunas):
      Contatos → Orçado → A realizar → Prestados   + área ENCERRADOS embaixo.
    Os cartões MUDAM DE ETAPA PELAS AÇÕES (não há mais arrastar):

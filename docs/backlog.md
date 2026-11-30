@@ -3,7 +3,7 @@
 Tudo o que a S.D precisa ter, em uma lista só.
 Resumo no [README principal](../README.md). Decisões em [`decisoes.md`](decisoes.md).
 
-**Legenda:** ✅ pronto · 🟠 tela pronta (falta ligar ao banco ou terminar) · 🟡 **PAGO** (sugestão) = só termina pagando · ⬜ a fazer · ➖ não é mais necessária
+**Legenda:** ✅ pronto · 🟠 tela pronta (falta ligar ao banco ou terminar) · 🟡 **PAGO** (sugestão) = só termina pagando · ⬜ a fazer
 
 ---
 
@@ -11,7 +11,7 @@ Resumo no [README principal](../README.md). Decisões em [`decisoes.md`](decisoe
 
 > **Um cliente real e um prestador real conseguem cadastrar → encontrar → pedir orçamento → receber → aceitar → liberar contato, com dados reais e seguros, e o site publicado.**
 
-Hoje (19/11/2026): **Ciclos 1 e 2 concluídos; Ciclo 3 entregue na v0.8.0 (falta o teste do Matteo com contas reais). Home do prestador na v0.8.2.** Contas reais pelo Firebase grátis. Fluxo **"Contato registrado"**: filtros, aviso de cobrança, WhatsApp/Pedir contato, orçamento informativo, quadro do prestador, bloco "Em orçamento" do cliente, sino de avisos e fotos salvas de graça.
+Hoje (30/11/2026): **Ciclos 1, 2 e 3 concluídos (v0.6.0 a v0.8.7). Ciclo 4 começou na v0.9.0 com a busca finalizada.** Contas reais pelo Firebase grátis. Fluxo **"Contato registrado"**: filtros, aviso de cobrança, WhatsApp/Pedir contato, orçamento informativo, quadro do prestador (Seus Serviços), bloco "Em orçamento" do cliente, sino de avisos e fotos salvas de graça.
 
 > **Regra do MVP: nada pago.** O que só funciona pagando fica **pausado** na lista "Pós-MVP · precisa pagar" (seção 2).
 
@@ -52,11 +52,11 @@ Hoje (19/11/2026): **Ciclos 1 e 2 concluídos; Ciclo 3 entregue na v0.8.0 (falta
 - [x] Regras do banco com menos cálculos (limite de 1.000 do Firebase) e organizadas por área (v0.7.7–v0.7.9, 17/11).
 - [x] Sem dados fictícios; perfis completos de verdade (foto salva, avisos, listas, horário); mapa com localização real (v0.7.9, 17/11).
 
-### 🟠 Ciclo 3 · Encontrar e pedir (v0.8.0) — entregue, falta o teste real
+### ✅ Ciclo 3 · Encontrar e pedir (v0.8.0 a v0.8.7)
 > Fluxo trocado em 18/11/2026 (decisão do Matteo): **"Contato registrado"** no lugar do orçamento feito dentro do site. Ver seção 3.
 - [x] Prestadores reais na busca e no mapa (vitrine) e na Home do cliente (v0.7.9).
 - [x] Ponto do cliente: endereço do perfil ou GPS (não salvo) (v0.7.9).
-- [x] **Filtros** em Localizar: nome, horário (1º horário + emergência), distância e preço da visita (US12, v0.8.0).
+- [x] **Filtros** em Localizar (US12, v0.8.0; refeitos na v0.9.0).
 - [x] **Aviso de preço** no perfil do prestador (visita técnica) e **aviso de cobrança** antes do WhatsApp (US61, v0.8.0).
 - [x] **Contato registrado** (WhatsApp) e **Pedir contato** (contatos escondidos), com anti-spam de 7 dias (US13, v0.8.0).
 - [x] Prestador: janela **"Você fez orçamento?"** ao entrar + **formulário do orçamento** (informativo) (US14, US15, v0.8.0).
@@ -70,14 +70,20 @@ Hoje (19/11/2026): **Ciclos 1 e 2 concluídos; Ciclo 3 entregue na v0.8.0 (falta
 - [x] **Home do prestador** (US46, v0.8.2, 19/11): comunicados, agenda de eventos (gerais e por atividade) e grupos/comunidades. Conteúdo cadastrado pelo adm no console (coleção `divulgacoes`).
 - [x] Aba **Divulgações** no Perfil do adm + exemplos ilustrativos (v0.8.3, 23/11).
 - [x] Matteo: publicar as regras **v0.8.3**, criar os 2 índices e testar com conta real (no teste de 23/11 o banco negou a leitura: regras da área 80 ainda não estavam valendo).
-- [ ] **Antes do lançamento:** apagar os exemplos ilustrativos (aba Divulgações) e as imagens `fotos/divulgacoes/exemplo-*.webp`.
 - [x] Revisão dos Ciclos 1, 2 e 3.
 
+### 🟠 Ciclo 4 · Avaliar e finalizar (v0.9.x)
+- [x] **v0.9.0 · Busca finalizada** (30/11): filtros nome, localização (distância ou "Minha região"), dias (Seg a Sex / Sáb e Dom), horário de atendimento (barra início–fim, 00:00 a 23:59) e emergência; botões Limpar filtros · Do mais perto · Do mais longe; etiqueta "Atende sua região"; filtros guardados no endereço (US12, US20).
+- [x] Seus Serviços na pasta certa (`seus-servicos/`); página "localizar condomínios" e mapa dos clientes retirados (30/11).
+- [ ] **v0.9.1 · Página Avaliações:** avaliação só de quem realizou o serviço, anônima por padrão (US26).
+- [ ] **Filtro por avaliação** na busca, logo depois da página Avaliações (US12).
+- [ ] Fotos do serviço finalizado + avaliação (US54, US25).
+- [ ] Textos legais (US28) — Ciclo 4 ou 5.
+
 ### ⬜ Depois (na ordem)
-- **Ciclo 4 · Avaliar e finalizar (v0.9.0):** US26 (avaliação só de quem realizou o serviço) e, logo depois, o **filtro por avaliação** na busca (US12, decisão de 27/11), US54 (fotos do serviço finalizado + avaliação), US20. *(US16, US17, US18, US22, US23 foram entregues na v0.8.0; US19 e US21 não são mais necessárias.)*
 - **Ciclo 5 · Segurança e LGPD (v0.10.0):** US32–US34 + correções de [`testes-e-seguranca.md`](testes-e-seguranca.md) + textos legais revisados e canal de contato (US28). **Segurança e LGPD terminam aqui** (decisão de 27/11).
-- **Ciclo 6 · Lançamento fechado (v1.0.0):** domínio, hospedagem de produção, marca registrada no INPI, poucos usuários reais.
-- **Depois do MVP:** Home do prestador paga/presença/capacitação (US64–US67), segunda verificação no login (US60), Sobre nós (US29), anúncios (US51), página de parceiros e ofertas (US55), destaque pago (US37), painel do adm (US35, US44, US47), mapa em Seus Serviços (US45), app nas lojas (US39) e as outras ideias da seção 4.
+- **Ciclo 6 · Lançamento fechado (v1.0.0):** domínio, hospedagem de produção, marca registrada no INPI, poucos usuários reais. **Na última versão antes do MVP:** apagar os exemplos ilustrativos (aba Divulgações) e as imagens `fotos/divulgacoes/exemplo-*.webp`.
+- **Depois do MVP:** Home do prestador paga/presença/capacitação (US64–US67), segunda verificação no login (US60), Sobre nós (US29), anúncios (US51), página de parceiros e ofertas (US55), destaque pago (US37), painel do adm (US35, US44, US47), app nas lojas (US39) e as outras ideias da seção 4.
 
 ### ⏸️ Pós-MVP · precisa pagar (pausado)
 > Regra do Matteo (11/11/2026): no MVP **nada pago** (nem plano com cartão "grátis até um limite", como o Blaze do Firebase). Cada item volta quando o projeto der resultado.
@@ -99,7 +105,7 @@ Hoje (19/11/2026): **Ciclos 1 e 2 concluídos; Ciclo 3 entregue na v0.8.0 (falta
 
 ## 3. O caminho do pedido — "Contato registrado" (aprovado em 18/11/2026)
 
-1. **Encontrar:** o cliente escolhe o tipo de serviço, usa os **filtros** (nome, horário, distância, preço da visita) e vê os prestadores do mais perto ao mais longe.
+1. **Encontrar:** o cliente escolhe o tipo de serviço, usa os **filtros** (nome, localização, dias, horário de atendimento, emergência) e vê os prestadores do mais perto ao mais longe (ou do mais longe ao mais perto).
 2. **Aviso de cobrança:** antes de abrir o WhatsApp aparece se o prestador **cobra visita** (e quanto), o aviso de **taxa extra** das atividades secundárias e que **a S.D não participa da negociação nem do pagamento**. O cliente clica em "Entendi". *(Aparece de novo só depois de 7 dias.)*
 3. **Registro mínimo:** o site grava 1 registro (cliente, prestador, serviço, datas) e avisa o prestador no **sino**. Prestador com os contatos escondidos: o cliente usa **"Pedir contato"** (descrição + fotos opcionais).
 4. **"Você fez orçamento?"** (ao prestador entrar no site): **Não** → Encerrados. **Sim** → **formulário** (valor total, visita, nº de visitas, materiais, mão de obra, funcionários, início, duração, validade, observações). Sem resposta em **10 dias** → "Sem resposta" (Encerrados) e o cliente vê um aviso sutil para chamar de novo ou procurar outro.
@@ -137,7 +143,7 @@ Prioridade: **M** obrigatória no MVP · **S** importante · **C** desejável.
 | US08 | Prestador com perfil completo. | M | — | ✅ Fotos de trabalhos salvas + aviso de preço da visita (v0.8.0) |
 | US09 | Prestador vê o perfil como o cliente vê. | S | — | ✅ |
 | US10 | Adm dá suporte sem nunca ver senhas. | S | — | ✅ No MVP pelo console do Firebase (painel do adm: US35/US47, depois) |
-| US42 | Ligar/desligar a **localização** no perfil (botão na linha das abas). | M | 3 | ✅ Salvo no banco; desligado = some da busca (v0.7.9) |
+| US42 | Ligar/desligar a **localização** no perfil (botão na linha das abas). | M | 3 | ✅ Salvo no banco; desligado = fica na busca sem ponto no mapa (v0.8.4) |
 | US43 | Prestador escolhe **Mostrar meus contatos** (padrão ligado, também no cadastro). Desligado: o cliente usa "Pedir contato". | S | 3 | ✅ (v0.7.9 + Pedir contato na v0.8.0) |
 | US52 | Todo botão de excluir ou editar pede confirmação. | M | — | ✅ Padrão (09/11) |
 | US53 | Uma lista única de todos os botões liga/desliga (padrão, o que faz, onde fica). | S | — | ✅ (09/11) |
@@ -146,12 +152,11 @@ Prioridade: **M** obrigatória no MVP · **S** importante · **C** desejável.
 | Nº | História | Prior. | Ciclo | Situação |
 |---|---|---|---|---|
 | US11 | Escolher a área e ver prestadores do mais perto ao mais longe, com mapa. | M | 3 | ✅ Dados reais (v0.7.9) |
-| US12 | Filtrar por nome, horário (1º horário / emergência), distância e preço da visita. *(Avaliação: retirada em 18/11; volta logo depois da página Avaliações — decisão de 27/11.)* | S | 3 · 4 | ✅ (v0.8.0) · avaliação ⬜ Ciclo 4 |
+| US12 | Filtrar por nome, localização (distância ou minha região), dias, horário de atendimento (início e fim) e emergência; ordem do mais perto ou do mais longe. *(Avaliação: logo depois da página Avaliações.)* | S | 3 · 4 | ✅ (v0.9.0) · avaliação ⬜ Ciclo 4 |
 | US13 | Registrar o contato (WhatsApp) ou **Pedir contato** (descrição + fotos); vários prestadores no mesmo pedido. | M | 3 | ✅ (v0.8.0) · fotos opcionais 🟡 **PAGO** (Storage): voltam a ser obrigatórias (3) |
 | US14 | Prestador recebe o contato em **Contatos**, é avisado no site (sino + janela "Fez orçamento?") e responde em 10 dias. | M | 3 | ✅ No site (v0.8.0) · por e-mail 🟡 **PAGO** (Cloud Functions/extensão de e-mail) |
 | US15 | Prestador preenche o orçamento (informativo): valor, visita, visitas, materiais, mão de obra, funcionários, início, duração, validade. | M | 3 | ✅ (v0.8.0) |
 | US24 | Quadro do prestador: Contatos, Orçado, A realizar, Prestados + Encerrados; sanfona no celular. | S | 3 | ✅ Dados reais (v0.8.0) |
-| US36 | ~~Informativo fixo de cobrança~~ → substituído pela US61 (aviso de preço da visita no perfil). | — | — | ➖ |
 | US61 | **Aviso de cobrança** antes do WhatsApp: visita técnica (sim + valor / não / não informado), taxa extra das secundárias e "a S.D não participa da negociação". | M | 3 | ✅ (v0.8.0) |
 | US62 | **Central de avisos** (sino) para cliente e prestador; apagados em 30 dias. | M | 3 | ✅ No site (v0.8.0) · e-mail/celular 🟡 **PAGO** (Cloud Functions / push) |
 | US63 | **Fotos salvas de graça**: compactadas no banco (WebP 0,80, até 1080 px; iPhone: JPEG), 1 documento por foto, campo `url` reservado. | M | 3 | ✅ (v0.8.0) · Storage + AVIF 🟡 **PAGO** (Storage) |
@@ -162,9 +167,7 @@ Prioridade: **M** obrigatória no MVP · **S** importante · **C** desejável.
 | US16 | Cliente vê os pedidos e os orçamentos lado a lado (bloco "Em orçamento" em Serviços). | M | 3 | ✅ (v0.8.0) |
 | US17 | "Fechei com este" (com confirmação) ou "Não fechei com nenhum". Negociação direto pelo WhatsApp. | M | 3 | ✅ (v0.8.0) |
 | US18 | Prestador vê contatos encerrados sem serviço em **Encerrados** (motivo), apagados em 1 ano, com lixeira. | S | 3 | ✅ Dados reais (v0.8.0) |
-| US19 | ~~Novo orçamento ao mesmo prestador~~ → o cliente chama de novo pelo WhatsApp (anti-spam de 7 dias). | — | — | ➖ |
-| US20 | Voltar à lista sem perder a escolha. | S | 4 | 🟠 Tipo e prestador ficam no endereço; filtros ainda não |
-| US21 | ~~Comparação automática dos orçamentos~~ → o bloco já mostra lado a lado. | — | — | ➖ |
+| US20 | Voltar à lista sem perder a escolha. | S | 4 | ✅ Tipo, prestador, filtros e ordem ficam no endereço (v0.9.0) |
 | US22 | Contato do prestador: à mostra (WhatsApp) ou enviado junto com o orçamento (Pedir contato); cliente é avisado. | M | 3 | ✅ (v0.8.0) |
 | US23 | Prestador vê a região aproximada do cliente (cidade; bairro só se o cliente autorizou). | S | 3 | ✅ (v0.8.0) |
 | US25 | Cliente vê os serviços já feitos, com fotos. | S | 4 | 🟠 Lista real (v0.8.0); fotos do serviço finalizado no Ciclo 4 |
@@ -199,7 +202,6 @@ Prioridade: **M** obrigatória no MVP · **S** importante · **C** desejável.
 | US40 | Assistente do Suporte com IA. | C |
 | US41 | Cadastro único CNPJ/MEI. | C |
 | US44 | Página do adm para ligar/desligar o destaque. | C |
-| US45 | Seus Serviços: mapa dos clientes do prestador (região aproximada). A página já existe com o quadro (v0.8.7). | S |
 | US46 | Home própria do prestador (comunidade e networking): comunicados, agenda de eventos e grupos. **✅ v0.8.2 (19/11), falta teste real.** | S |
 | US64 | **Eventos seletivos e divulgação comercial:** organizador contrata espaço e escolhe o público (todos, 1 atividade, várias atividades ou um segmento). Adm aprova e controla o período. Etiqueta "Patrocinado". Relatório só com números agregados (visualizações, se for medido). Nunca dados pessoais dos prestadores. | C |
 | US65 | **Divulgação paga de grupos:** o responsável cadastra o grupo e paga **por anúncio** (valor + período), com aprovação do adm, redes sociais, segmentação por atividade e etiqueta "Patrocinado". | C |

@@ -42,7 +42,7 @@ Contatos, orçamentos e serviços ficam em **Seus Serviços** (v0.8.7; botão no
 - ✅ Comunicados e anúncios da Home dos clientes: conferidos com contas reais de cliente (25/11/2026).
 - ✅ Home do prestador: testada no site publicado (26/11) — o adm cadastrou eventos pela aba Divulgações; o prestador de Elétrica viu o evento de Elétrica e não o de Marcenaria.
 - 🟠 Barra **Ver como** do adm: falta 1 conferência depois da correção de 25/11 (ver `componentes/ver-como/README.md`).
-- ⬜ Antes do lançamento: apagar pela aba Divulgações os **exemplos ilustrativos** e os eventos de teste ("TESTE Claude… (apagar)").
+- ⬜ Na última versão antes do MVP: apagar pela aba Divulgações os **exemplos ilustrativos** (e as imagens `fotos/divulgacoes/exemplo-*.webp`) e os eventos de teste ("TESTE Claude… (apagar)").
 - ⬜ Depois do MVP (US64–US67): divulgação paga, capacitação, "Confirmar que vou". Ver `docs/backlog.md`.
 
-**Para finalizar a página:** fazer a conferência do "Ver como" e, antes do lançamento, apagar os exemplos e os testes.
+**Para finalizar a página:** fazer a conferência do "Ver como" e, na última versão antes do MVP, apagar os exemplos e os testes.
