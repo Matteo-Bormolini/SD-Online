@@ -52,6 +52,6 @@ Detalhes técnicos (como entra nas páginas, configuração inicial, mapa das á
 - ✅ Bloqueio de tentativas do login testado no site publicado (27/11/2026).
 - ✅ Perfis reais, cartão público do prestador (vitrine), contatos/orçamentos, sino, fotos grátis, divulgações da Home e comandos do adm.
 - ✅ Regras v0.8.6 publicadas e testadas no site publicado (25 e 26/11/2026).
-- 🟠 Regras **v0.9.2**: Avaliações (área 90) e "Serviços concluídos" +1 quando o cliente confirma (área 25) — publicadas em 01/12/2026; falta testar com contas reais.
+- 🟠 Regras **v0.9.2**: Avaliações (área 90), "Serviços concluídos" +1 quando o cliente confirma (área 25) e fotos do serviço finalizado (áreas 00, 50 e 70) — publicar de novo (2ª parte) e testar com contas reais.
 - ⬜ Revisão de segurança e LGPD — **Ciclo 5**. Login por CPF/CNPJ — depois do MVP.
 - ⏸️ Fotos no Storage, aviso por e-mail/celular, prazos automáticos sem abrir o site, cookie HttpOnly, selo automático, limpeza automática de contas e cadastros pendentes, consulta do CNPJ no servidor.

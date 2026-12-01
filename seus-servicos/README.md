@@ -11,7 +11,7 @@ No menu: **Seus Serviços**.
 2. **Quadro:** **Contatos → Orçado → A realizar → Prestados**. Clique no serviço para ver detalhes e botões.
    - **Contatos:** *Fiz orçamento* (abre o formulário) ou *Não fiz*. Prazo de resposta: 10 dias.
    - **Orçado:** *Editar orçamento* ou *Encerrar*. O cliente decide.
-   - **A realizar:** *Marcar como concluído* → o cliente confirma → **Prestados**.
+   - **A realizar:** *Marcar como concluído* → o cliente confirma → **Prestados** (com as fotos do serviço finalizado, se o cliente enviou — v0.9.2).
    - **Celular:** uma etapa aberta por vez (toque no nome da etapa).
 3. **Encerrados** (fechado): terminaram sem serviço. Apagados em **1 ano**; a lixeira tira do quadro antes.
 

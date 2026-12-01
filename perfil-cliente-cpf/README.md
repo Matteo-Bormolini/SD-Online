@@ -26,7 +26,7 @@ Espaço de quem mora em casa ou apartamento: dados pessoais e serviços já feit
 - ✅ Perfil com dados reais: editar, telefones, endereço, foto, Localização, "Mostrar meus dados" e excluir conta (US06, US42).
 - ✅ Serviços: orçamentos recebidos e serviços realizados, testados no site publicado em 25/11/2026 (3 orçamentos, "Fechei com este", concluído → confirmado, "Não fechei com nenhum").
 - 🟠 **Sua Avaliação** em Serviços realizados: nota dada ou link **Avaliar** (abre a página Avaliações com o formulário) — v0.9.1, falta teste real.
-- ⬜ Fotos do serviço finalizado — **Ciclo 4** (US25, US54).
+- 🟠 Fotos do serviço finalizado (v0.9.2, US25/US54): até 6, ao confirmar o serviço ou depois em Serviços realizados ("Adicionar fotos") — falta teste real.
 - ⬜ "Baixar meus dados" (LGPD) — **Ciclo 5** (US32).
 
 **A página está pronta para a etapa atual (Ciclo 3).** O que falta já tem Ciclo marcado.

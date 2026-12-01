@@ -10,7 +10,9 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 - **9 arquivos antigos** saem do GitHub (não eram usados, mas ainda abriam no site): `localizar-condominios/` (4), `CONTEXTO-PARA-IA.md`, `home/sobre.html`, `politica-privacidade/responsabilidade.html`, `suporte/assistente.js`, `suporte/assistente-regras.md`.
 - **Eventos de teste** ("TESTE Claude… (apagar)") ficam no banco por enquanto. Saem junto com os exemplos ilustrativos, na última versão antes do MVP.
 - **Releases:** todos os títulos no padrão "vX.Y.Z — Nome" (travessão). A release da tag `v0.7.0` perde o "alpha": **v0.7.0 — Firebase ligado**. Versões sem release própria ficam anotadas em `versoes.md`. "Anterior · Próxima" de cada release aponta para a release que existe.
-- **Versões do Ciclo 4:** v0.9.2 = ajustes da auditoria · v0.9.3 = filtro por avaliação na busca.
+- **Mesma versão v0.9.2** (pedido do Matteo): ajustes da auditoria + filtro por avaliação + fotos do serviço finalizado.
+- **Filtro por avaliação** (busca): "Avaliação" = Qualquer · ★ 3 ou mais · ★ 4 ou mais · ★ 4,5 ou mais. A média do prestador usa **só as avaliações deste tipo de serviço** (média por área), lidas 1 vez ao escolher o tipo. Sem avaliação na área: "Sem avaliações" e some quando há nota mínima. Nota aparece na lista e no cartão.
+- **Fotos do serviço finalizado** (US54/US25): o **cliente** junta as fotos ao **confirmar** o serviço (ou depois, em Serviços realizados → "Adicionar fotos"). **Opcionais, até 6**, enquanto não houver Storage pago (mesma regra das fotos do pedido, 18/11); o interruptor `fotosServicoObrigatorias` / `FOTOS_SERVICO_OBRIGATORIAS()` passa a exigir **2**. O prestador vê as fotos no cartão do serviço em Prestados. Saem junto quando o cliente apaga o serviço ou a conta.
 
 ### 30/11/2026 — v0.9.1 · página Avaliações (sugestão do Claude; o Matteo pode mudar depois)
 - **Página própria** (não é um filtro da busca). A busca ganha o **filtro por avaliação** logo depois.

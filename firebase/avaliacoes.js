@@ -27,7 +27,8 @@ export const LIMITES = {
   comentario: 500,      // letras no comentário
   resposta: 500,        // letras na resposta do prestador
   lerTodas: 200,        // cliente/adm: quantas avaliações (as mais novas) a página lê de uma vez
-  lerDoPrestador: 300   // prestador (e perfil público): avaliações de um prestador
+  lerDoPrestador: 300,  // prestador (e perfil público): avaliações de um prestador
+  lerDaArea: 300        // busca de prestadores (v0.9.2): avaliações de 1 tipo de serviço, para a média por área
 };
 const C = { publica: COLECAO.avaliacoes, feitas: COLECAO.avaliacoesFeitas, orcamentos: COLECAO.orcamentos };
 
@@ -79,6 +80,13 @@ export async function todas() {
 export async function doPrestador(uid) {
   await pronto;
   const r = await getDocs(query(collection(db, C.publica), where("prestadorUid", "==", uid), limit(LIMITES.lerDoPrestador)));
+  return r.docs.map(doDoc);
+}
+// v0.9.2: avaliações de 1 tipo de serviço (busca de prestadores → filtro e nota "por área")
+export async function daArea(categoria) {
+  await pronto;
+  if (!categoria) return [];
+  const r = await getDocs(query(collection(db, C.publica), where("categoria", "==", String(categoria)), limit(LIMITES.lerDaArea)));
   return r.docs.map(doDoc);
 }
 // Prestador logado: as que ele recebeu
@@ -201,7 +209,7 @@ export async function apagarDaConta(lote, uid, tipo, maximo = 90) {
 
 /* ---------- 9. PARA AS TELAS ---------- */
 window.SDAvaliacoesDados = Object.freeze({
-  LIMITES, feitas, porOrcamento, todas, doPrestador, recebidas, minhas, notaDoServico, resumo,
+  LIMITES, feitas, porOrcamento, todas, doPrestador, daArea, recebidas, minhas, notaDoServico, resumo,
   avaliar, editar, excluir, responder, excluirComoAdm, mensagemErro
 });
 document.dispatchEvent(new CustomEvent("sd:avaliacoes-pronto"));

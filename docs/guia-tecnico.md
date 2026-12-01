@@ -210,7 +210,7 @@ Aqui ficam os detalhes para quem mexe no código ou nas regras (antes no README 
 
 | Área | O que faz |
 |---|---|
-| 00 Geral: Interruptores | `EXIGIR_EMAIL_CONFIRMADO`, `ANO_MINIMO` (1975), `DIAS_PARA_RESPONDER` (10), `FOTOS_PEDIDO_OBRIGATORIAS` (false até pagar o Storage) |
+| 00 Geral: Interruptores | `EXIGIR_EMAIL_CONFIRMADO`, `ANO_MINIMO` (1975), `DIAS_PARA_RESPONDER` (10), `FOTOS_PEDIDO_OBRIGATORIAS` e `FOTOS_SERVICO_OBRIGATORIAS` (false até pagar o Storage) |
 | 01 Geral: Funções de apoio | texto, lista, booleano… |
 | 02 Geral: Campos comuns | e-mail, telefones, botões, foto (até 60.000 caracteres), ponto no mapa, endereço |
 | 03 Geral: CPF e CNPJ | dígitos verificadores |
@@ -221,9 +221,9 @@ Aqui ficam os detalhes para quem mexe no código ou nas regras (antes no README 
 | 21–24 Perfil_CPF / CNPJ / Prestador / Adm: Editar | cada tipo edita só os SEUS campos; confere só o que mudou |
 | 25 Vitrine_Prestador / Vitrine_Cliente | cartão público: clientes e adm leem; só o dono publica · **v0.9.2:** "Serviços concluídos" só o cliente soma +1, no mesmo envio em que confirma o serviço (o prestador só repete o valor) |
 | 30 Reserva_Documento · 40 Config_Site | |
-| 50 Contatos_Orçamentos | cliente cria o contato; cada lado só muda o que é seu (situações: contato → orcado/nao-orcou/expirado → escolhido/nao-escolhido/cancelado/encerrado → concluido → prestado) |
+| 50 Contatos_Orçamentos | cliente cria o contato; cada lado só muda o que é seu (situações: contato → orcado/nao-orcou/expirado → escolhido/nao-escolhido/cancelado/encerrado → concluido → prestado) · **v0.9.2:** cliente junta `fotosServico` (até 6 ids) ao confirmar (`concluido` → `prestado`) ou depois (`prestado`) |
 | 60 Avisos | só quem participa do contato avisa o outro lado; só o dono lê, marca como lido e apaga |
-| 70 Fotos | 1 foto = 1 documento (até 900.000 caracteres, WebP/JPEG, até 1080 px); trabalho: clientes leem; pedido: só o prestador daquele contato |
+| 70 Fotos | 1 foto = 1 documento (até 900.000 caracteres, WebP/JPEG, até 1080 px); trabalho: clientes leem; pedido e **servico** (v0.9.2, serviço finalizado: só o cliente do contato envia, com o contato em `concluido`/`prestado`): só o prestador daquele contato |
 | 80 Divulgacoes_Home | **v0.8.2** só o adm grava; prestador lê só `publicado` e do público dele (geral ou uma das atividades dele). **v0.8.5:** cliente CPF/CNPJ lê só `publicado` com `publico` = `clientes` (avisos e anúncios); anúncio sempre `clientes` e com imagem ou descrição; evento e grupo nunca `clientes`. Visitantes não leem. Interruptor `SEGMENTAR_PUBLICO()` (plano B) |
 | 90 Avaliacoes | **v0.9.1** `avaliacoes`: clientes e adm leem todas, o prestador só as dele; cria só o cliente com orçamento `prestado`, junto com o item privado em `avaliacoesFeitas` (1 por serviço); sem cliente/orçamento e só o mês (`mesOk`: este mês ou o anterior); nome = `clienteNome` do orçamento ou vazio; prestador muda só `resposta`/`respondidoEm`; apaga: quem avaliou, adm, prestador ao excluir a conta |
 

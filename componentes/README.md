@@ -15,7 +15,7 @@ Peças prontas usadas por várias páginas. Mude aqui e todas as páginas mudam 
 | `kanban-servicos/` | Quadro do prestador: Contatos → Orçado → A realizar → Prestados + Encerrados (v0.8.0, ações por botão). | Seus Serviços (v0.8.7) |
 | `pedidos/` | **v0.8.0** Aviso de cobrança, Pedir contato, "Você fez orçamento?", formulário do orçamento, bloco "Em orçamento". Carregado sozinho por `firebase/pedidos.js`. | Todas (logado) |
 | `avisos/` | **v0.8.0** Sino de avisos na NavBar. Carregado sozinho por `firebase/pedidos.js`. | Todas (logado) |
-| `servicos-realizados/` | Histórico de serviços do cliente, com fotos. | Perfis CPF e CNPJ |
+| `servicos-realizados/` | Histórico de serviços do cliente, com as fotos do serviço finalizado (lidas ao abrir) e "Adicionar fotos". | Perfis CPF e CNPJ |
 | `datahora/` | Campo de data/hora: digitar, rodinhas (relógio) ou calendário; horários da semana; **v0.9.0** barra de horário com início e fim (filtro). | Perfis CNPJ e Prestador · Localizar prestador |
 | `lista-escolha/` | Escolher vários itens de uma lista (sem repetir), com "×" para remover. | Perfil do prestador |
 | `mapa/` | Mapa grátis (MapLibre + OpenFreeMap). | Localizar prestador |

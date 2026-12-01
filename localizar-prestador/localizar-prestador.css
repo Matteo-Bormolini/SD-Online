@@ -162,7 +162,7 @@
 .filtro-horas legend { padding: 0; margin-bottom: .25rem; font-size: .8125rem; font-weight: 600; }
 .filtro-horas[hidden] { display: none; }
 .filtro-marcar {
-  grid-column: 1 / -1; display: inline-flex; align-items: center; gap: .5rem; justify-self: start;
+  grid-column: auto; align-self: end; display: inline-flex; align-items: center; gap: .5rem; justify-self: start;
   min-height: 2.75rem; font-size: .9375rem; font-weight: 600; cursor: pointer;
 }
 .filtro-marcar input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--cor-vinho); cursor: pointer; }
@@ -185,3 +185,10 @@
 [data-tema="escuro"] .link-botao { color: #F29A9A; }
 .cartao-visita { margin: .75rem 0 0; font-size: .9375rem; font-weight: 600; }
 .btn-pedir-contato { background: var(--cor-superficie); color: var(--cor-texto); }
+
+/* ---------- v0.9.2: AVALIAÇÃO POR ÁREA (lista e cartão) ---------- */
+.item-nota { display: block; margin-top: .125rem; font-size: .8125rem; font-weight: 600; color: var(--cor-texto); }
+.item-nota-sem { font-weight: 400; color: var(--cor-texto-secundario); }
+.nota-estrela { color: var(--cor-vinho); }
+[data-tema="escuro"] .nota-estrela { color: #F2C4C4; }
+.cartao-nota { margin: .5rem 0 0; font-size: .875rem; }

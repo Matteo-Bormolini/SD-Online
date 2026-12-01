@@ -112,3 +112,7 @@
   .servico-fotos:not([hidden]) { animation: none; }
   .servico-seta, .servico-item { transition: none; }
 }
+
+/* v0.9.2: fotos do serviço finalizado (carregando + botão "Adicionar fotos") */
+.servico-carregando { margin: .5rem 0; font-size: .875rem; color: var(--cor-texto-secundario); }
+.servico-mais-fotos { margin-top: .625rem; }

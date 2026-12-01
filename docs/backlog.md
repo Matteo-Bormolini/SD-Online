@@ -11,7 +11,7 @@ Resumo no [README principal](../README.md). Decisões em [`decisoes.md`](decisoe
 
 > **Um cliente real e um prestador real conseguem cadastrar → encontrar → pedir orçamento → receber → aceitar → liberar contato, com dados reais e seguros, e o site publicado.**
 
-Hoje (01/12/2026): **Ciclos 1, 2 e 3 concluídos (v0.6.0 a v0.8.7). Ciclo 4 em andamento: busca finalizada (v0.9.0), página Avaliações (v0.9.1) e ajustes da auditoria (v0.9.2).** Contas reais pelo Firebase grátis. Fluxo **"Contato registrado"**: filtros, aviso de cobrança, WhatsApp/Pedir contato, orçamento informativo, quadro do prestador (Seus Serviços), bloco "Em orçamento" do cliente, sino de avisos e fotos salvas de graça.
+Hoje (01/12/2026): **Ciclos 1, 2 e 3 concluídos (v0.6.0 a v0.8.7). Ciclo 4 em andamento: busca finalizada (v0.9.0), página Avaliações (v0.9.1) e v0.9.2 (ajustes da auditoria, filtro por avaliação e fotos do serviço finalizado).** Contas reais pelo Firebase grátis. Fluxo **"Contato registrado"**: filtros, aviso de cobrança, WhatsApp/Pedir contato, orçamento informativo, quadro do prestador (Seus Serviços), bloco "Em orçamento" do cliente, sino de avisos e fotos salvas de graça.
 
 > **Regra do MVP: nada pago.** O que só funciona pagando fica **pausado** na lista "Pós-MVP · precisa pagar" (seção 2).
 
@@ -78,9 +78,10 @@ Hoje (01/12/2026): **Ciclos 1, 2 e 3 concluídos (v0.6.0 a v0.8.7). Ciclo 4 em a
 - [x] **v0.9.1 · Página Avaliações** (30/11): separada por área (Área → Prestador → Avaliação), filtros, "Para avaliar", resposta do prestador, moderação do adm; avaliação só de quem teve o serviço confirmado, 1 por serviço, anônima por padrão (US26). Perfil do prestador com média real e "Sua Avaliação" em Serviços realizados.
 - [x] **v0.9.2 · Ajustes da auditoria** (01/12): "Serviços concluídos" sobe quando o cliente confirma o serviço; docs e releases arrumados; "Fechei com este" vale antes do orçamento (anotação).
 - [x] Matteo: 9 arquivos antigos apagados do GitHub, regras **v0.9.2** publicadas e títulos das releases arrumados (01/12).
+- [x] **v0.9.2 · Filtro por avaliação** na busca (01/12): ★ 3, 4 ou 4,5 ou mais, média só no tipo de serviço; nota na lista e no cartão (US12).
+- [x] **v0.9.2 · Fotos do serviço finalizado** (01/12): cliente junta até 6 fotos ao confirmar ou depois em Serviços realizados; prestador vê em Prestados (US54, US25).
+- [ ] Matteo: publicar as regras v0.9.2 de novo (áreas 00, 50 e 70: fotos do serviço).
 - [ ] Matteo: testar com contas reais (cliente avalia, prestador responde, adm exclui; cliente confirma serviço → "Serviços concluídos" sobe).
-- [ ] **Filtro por avaliação** na busca, logo depois da página Avaliações (US12) — **v0.9.3**.
-- [ ] Fotos do serviço finalizado + avaliação (US54, US25).
 - [ ] Textos legais (US28) — Ciclo 4 ou 5.
 
 ### ⬜ Depois (na ordem)
@@ -97,6 +98,7 @@ Hoje (01/12/2026): **Ciclos 1, 2 e 3 concluídos (v0.6.0 a v0.8.7). Ciclo 4 em a
 | Selo de CNPJ **automático** e fila de aprovação no servidor | Cloud Functions (Blaze) | Consulta no navegador + selo dado pelo adm no console |
 | Apagar sozinho contas que nunca confirmaram o e-mail | Cloud Functions (Blaze) | Adm apaga no console; cadastro parado é limpo quando a pessoa tenta de novo |
 | Fotos no Cloud Storage (+ AVIF convertido no servidor) | Storage exige Blaze (desde 03/02/2026) | **Fotos compactadas no próprio banco** (v0.8.0). O campo `url` já está reservado para a mudança |
+| Fotos do serviço finalizado **obrigatórias** (2) — US54 | Fica viável com o Storage | Opcionais (até 6). Interruptor pronto: `fotosServicoObrigatorias` (firebase/pedidos.js) e `FOTOS_SERVICO_OBRIGATORIAS()` (regras) |
 | Fotos do pedido **obrigatórias** (3) — US13 | Fica viável com o Storage | Opcionais (até 6). Interruptor pronto: `fotosPedidoObrigatorias` (firebase/pedidos.js) e `FOTOS_PEDIDO_OBRIGATORIAS()` (regras) |
 | E-mail de aviso (novo contato, orçamento, concluído) | Cloud Functions ou extensão de e-mail (Blaze) | Sino de avisos dentro do site |
 | Notificação no celular (push) | Precisa de servidor para enviar | Sino de avisos dentro do site |
@@ -108,13 +110,13 @@ Hoje (01/12/2026): **Ciclos 1, 2 e 3 concluídos (v0.6.0 a v0.8.7). Ciclo 4 em a
 
 ## 3. O caminho do pedido — "Contato registrado" (aprovado em 18/11/2026)
 
-1. **Encontrar:** o cliente escolhe o tipo de serviço, usa os **filtros** (nome, localização, dias, horário de atendimento, emergência) e vê os prestadores do mais perto ao mais longe (ou do mais longe ao mais perto).
+1. **Encontrar:** o cliente escolhe o tipo de serviço, usa os **filtros** (nome, localização, dias, horário de atendimento, emergência, avaliação) e vê os prestadores do mais perto ao mais longe (ou do mais longe ao mais perto).
 2. **Aviso de cobrança:** antes de abrir o WhatsApp aparece se o prestador **cobra visita** (e quanto), o aviso de **taxa extra** das atividades secundárias e que **a S.D não participa da negociação nem do pagamento**. O cliente clica em "Entendi". *(Aparece de novo só depois de 7 dias.)*
 3. **Registro mínimo:** o site grava 1 registro (cliente, prestador, serviço, datas) e avisa o prestador no **sino**. Prestador com os contatos escondidos: o cliente usa **"Pedir contato"** (descrição + fotos opcionais).
 4. **"Você fez orçamento?"** (ao prestador entrar no site): **Não** → Encerrados. **Sim** → **formulário** (valor total, visita, nº de visitas, materiais, mão de obra, funcionários, início, duração, validade, observações). Sem resposta em **10 dias** → "Sem resposta" (Encerrados) e o cliente vê um aviso sutil para chamar de novo ou procurar outro.
 5. **Comparar:** no perfil do cliente, em **Serviços**, cada pedido vira um bloco **"Em orçamento — ainda não realizado"** com um cartão por prestador (resumo; "Ver detalhes" abre tudo). Lembretes no 3º, 7º e 15º dia.
 6. **Decidir:** **"Fechei com este"** (com confirmação). Os outros vão para Encerrados do prestador ("Cliente escolheu outro"). Ou **"Não fechei com nenhum"**.
-7. **Finalizar:** o prestador marca **"Concluído"** → o cliente **confirma** → vai para **Serviços realizados** (cliente) e **Prestados** (prestador). *(Fotos do serviço finalizado e avaliação: Ciclo 4.)*
+7. **Finalizar:** o prestador marca **"Concluído"** → o cliente **confirma** → vai para **Serviços realizados** (cliente) e **Prestados** (prestador). Ao confirmar, o cliente pode juntar até 6 **fotos do serviço finalizado** (v0.9.2) e depois **avaliar** (v0.9.1).
 8. **Encerrados:** ficam guardados até **1 ano** e são apagados; a lixeira do prestador tira do quadro antes.
 
 > **A S.D não mexe com o dinheiro do serviço.** O orçamento no site é **informativo**; cliente e prestador negociam e pagam entre eles.
@@ -155,7 +157,7 @@ Prioridade: **M** obrigatória no MVP · **S** importante · **C** desejável.
 | Nº | História | Prior. | Ciclo | Situação |
 |---|---|---|---|---|
 | US11 | Escolher a área e ver prestadores do mais perto ao mais longe, com mapa. | M | 3 | ✅ Dados reais (v0.7.9) |
-| US12 | Filtrar por nome, localização (distância ou minha região), dias, horário de atendimento (início e fim) e emergência; ordem do mais perto ou do mais longe. *(Avaliação: logo depois da página Avaliações.)* | S | 3 · 4 | ✅ (v0.9.0) · avaliação ⬜ Ciclo 4 |
+| US12 | Filtrar por nome, localização (distância ou minha região), dias, horário de atendimento (início e fim), emergência e avaliação (média na área); ordem do mais perto ou do mais longe. | S | 3 · 4 | ✅ (v0.9.0) · avaliação 🟠 (v0.9.2, falta teste real) |
 | US13 | Registrar o contato (WhatsApp) ou **Pedir contato** (descrição + fotos); vários prestadores no mesmo pedido. | M | 3 | ✅ (v0.8.0) · fotos opcionais 🟡 **PAGO** (Storage): voltam a ser obrigatórias (3) |
 | US14 | Prestador recebe o contato em **Contatos**, é avisado no site (sino + janela "Fez orçamento?") e responde em 10 dias. | M | 3 | ✅ No site (v0.8.0) · por e-mail 🟡 **PAGO** (Cloud Functions/extensão de e-mail) |
 | US15 | Prestador preenche o orçamento (informativo): valor, visita, visitas, materiais, mão de obra, funcionários, início, duração, validade. | M | 3 | ✅ (v0.8.0) |
@@ -173,9 +175,9 @@ Prioridade: **M** obrigatória no MVP · **S** importante · **C** desejável.
 | US20 | Voltar à lista sem perder a escolha. | S | 4 | ✅ Tipo, prestador, filtros e ordem ficam no endereço (v0.9.0) |
 | US22 | Contato do prestador: à mostra (WhatsApp) ou enviado junto com o orçamento (Pedir contato); cliente é avisado. | M | 3 | ✅ (v0.8.0) |
 | US23 | Prestador vê a região aproximada do cliente (cidade; bairro só se o cliente autorizou). | S | 3 | ✅ (v0.8.0) |
-| US25 | Cliente vê os serviços já feitos, com fotos. | S | 4 | 🟠 Lista real (v0.8.0); fotos do serviço finalizado no Ciclo 4 |
+| US25 | Cliente vê os serviços já feitos, com fotos. | S | 4 | 🟠 Lista real (v0.8.0) · fotos do serviço finalizado (v0.9.2); falta teste real |
 | US26 | Avaliar com estrelas e comentário (anônimo por padrão) **só quem realizou o serviço** (contato registrado + confirmado); prestador pode responder. | S | 4 | 🟠 Página pronta (v0.9.1); falta teste real |
-| US54 | Prestador marca concluído → cliente confirma → Prestados ("Serviços concluídos" +1); depois: 2 a 6 fotos + avaliação. | M | 4 | 🟠 Concluir/confirmar (v0.8.0) · avaliação (v0.9.1) · Serviços concluídos (v0.9.2); fotos no Ciclo 4 |
+| US54 | Prestador marca concluído → cliente confirma → Prestados ("Serviços concluídos" +1); depois: 2 a 6 fotos + avaliação. | M | 4 | 🟠 Concluir/confirmar (v0.8.0) · avaliação (v0.9.1) · Serviços concluídos e fotos (opcionais até 6) (v0.9.2); falta teste real · fotos obrigatórias ⏸️ pago (Storage) |
 
 ### Ajuda e confiança
 | Nº | História | Prior. | Ciclo | Situação |

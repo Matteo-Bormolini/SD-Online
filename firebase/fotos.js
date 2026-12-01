@@ -14,7 +14,8 @@
    Organização do documento fotos/{id} (fácil de conferir no console):
      dono      uid de quem enviou
      tipo      "trabalho" (prestador) · "local" (cliente CNPJ) · "pedido" (Pedir contato)
-     ref       pedido: id do contato/orçamento · demais: ""
+               · "servico" (v0.9.2: serviço finalizado, enviadas pelo cliente)
+     ref       pedido e servico: id do contato/orçamento · demais: ""
      legenda   legenda (trabalho) ou área do local (CNPJ), até 80 caracteres
      formato   "webp" | "jpeg" · largura, altura (px)
      dados     a imagem em texto (data:image/webp;base64,...)
@@ -37,7 +38,7 @@ export const FOTOS = {
   qualidade: 0.8,            // WebP/JPEG
   qualidadeMinima: 0.64,     // abaixo disso, reduz o tamanho em vez da qualidade
   maxCaracteres: 900000,     // ≈ 650 KB de imagem (o documento do Firestore aceita até 1 MiB)
-  tipos: ["trabalho", "local", "pedido"]
+  tipos: ["trabalho", "local", "pedido", "servico"]
 };
 
 /* ---------- 2. COMPACTAR (no aparelho, antes de enviar) ---------- */

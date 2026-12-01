@@ -13,7 +13,7 @@ Senha: só no **Firebase Authentication** (com hash). Ninguém vê, nem o adm.
 | `configuracoes` | `site` | Comandos do site: `conferirDocumentos`, `mostrarDestaques` | todos | adm | — |
 | `orcamentos` | `<pedidoId>_<prestadorUid>` | 1 contato/orçamento por prestador em cada pedido | cliente e prestador dele, adm | cada lado só o que é seu (área 50) | cliente, prestador (se terminou), adm |
 | `avisos` | `<orcamentoId>_<tipo>` | Sino: 1 aviso de cada tipo por orçamento | quem recebe | quem participa do orçamento (tipo = situação real) | quem recebe |
-| `fotos` | aleatório | 1 foto compactada (texto) por documento | dono, adm, clientes (trabalho), prestador do contato (pedido) | dono | dono, adm |
+| `fotos` | aleatório | 1 foto compactada (texto) por documento | dono, adm, clientes (trabalho), prestador do contato (pedido e servico) | dono | dono, adm |
 | `divulgacoes` | aleatório | Comunicados, anúncios, eventos e grupos da Home | por público (área 80), adm | adm | adm |
 | `avaliacoes` | aleatório (20) | 1 avaliação **pública e anônima**: prestador, área, serviço, estrelas, comentário, nome (só se o cliente marcar), **mês**, resposta | clientes, adm, o prestador (só as dele) | cliente que teve o serviço confirmado (área 90); prestador só a resposta | quem avaliou, adm, prestador ao excluir a conta |
 | `avaliacoesFeitas` | uid do cliente | **Privado:** `itens` { idDaAvaliação: idDoOrçamento } → 1 avaliação por serviço | dono, adm | dono (junto com a avaliação) | dono (vazio ou ao excluir a conta), adm |
@@ -24,7 +24,7 @@ usuarios/{uid} ──1:1── vitrine/{uid}            (só prestador)
 usuarios/{uid} ──1:1── documentos/{cpf|cnpj-…}  (chave = usuarios.documentoChave)
 orcamentos.clienteUid / prestadorUid ──► usuarios/{uid}
 orcamentos.pedidoId  = agrupa os prestadores chamados no MESMO pedido (mesmo cliente + mesmo serviço)
-orcamentos.fotos[]   ──► fotos/{id}   (fotos.ref = id do orçamento)
+orcamentos.fotos[] / fotosServico[] ──► fotos/{id}   (fotos.ref = id do orçamento)
 avisos.orcamentoId   ──► orcamentos/{id}
 usuarios.fotosTrabalho[] / fotosLocal[] ──► fotos/{id}
 avaliacoes.prestadorUid ──► usuarios/{uid} (prestador)      — SEM ligação com o cliente ou o orçamento
@@ -40,14 +40,14 @@ avaliacoesFeitas/{clienteUid}.itens ──► avaliacoes/{id} e orcamentos/{id} 
 - **Adm:** `nome` + comuns.
 
 ## Campos de `orcamentos`
-`pedidoId`, `clienteUid`, `prestadorUid`, `situacao`, `origem` (whatsapp · pedido), `categoria`, `servico`, `clienteNome`, `clienteTipo`, `clienteRegiao`, `prestadorNome` · datas `contatoEm`, `ultimoContatoEm`, `respondidoEm`, `decididoEm`, `concluidoEm`, `prestadoEm`, `atualizadoEm`, `apagarEm` (+1 ano) · `orcamento` { descricao, valorTotal, validadeDias, … } · `mensagem`, `fotos`, `whatsapp` (só "Pedir contato") · `arquivadoPrestador`.
+`pedidoId`, `clienteUid`, `prestadorUid`, `situacao`, `origem` (whatsapp · pedido), `categoria`, `servico`, `clienteNome`, `clienteTipo`, `clienteRegiao`, `prestadorNome` · datas `contatoEm`, `ultimoContatoEm`, `respondidoEm`, `decididoEm`, `concluidoEm`, `prestadoEm`, `atualizadoEm`, `apagarEm` (+1 ano) · `orcamento` { descricao, valorTotal, validadeDias, … } · `mensagem`, `fotos`, `whatsapp` (só "Pedir contato") · `fotosServico` (v0.9.2: até 6 fotos do serviço finalizado, do cliente) · `arquivadoPrestador`.
 Situações: `contato` → `orcado` | `nao-orcou` | `expirado` → `escolhido` | `nao-escolhido` | `cancelado` | `encerrado` → `concluido` → `prestado`.
 
 ## Limpeza automática (sem servidor: feita quando a pessoa abre o site)
 - Contato sem resposta há 10 dias → `expirado`.
 - Orçamento com mais de 1 ano → apagado (o cliente apaga também as fotos do "Pedir contato").
 - Aviso com mais de 30 dias → apagado.
-- Cliente apaga um contato → as fotos dele saem junto.
+- Cliente apaga um contato → as fotos dele (pedido e serviço finalizado) saem junto.
 
 ## Índices (Firestore → Índices → Compostos)
 Só 1 é usado: `divulgacoes` · `situacao` (Crescente) + `publico` (Crescente). O índice antigo `situacao` + `atividades` não é mais usado (pode apagar).

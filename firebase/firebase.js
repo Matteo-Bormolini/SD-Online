@@ -751,8 +751,8 @@ if (configurado) {
   if (corpo && corpo.dataset.logado === "sim" && (corpo.dataset.pagina === "inicio" || corpo.dataset.recurso === "perfil-adm")) {
     import("./divulgacoes.js").catch((e) => console.warn("[S.D] divulgacoes.js:", e));
   }
-  // v0.9.1: avaliações — página Avaliações e perfis (média, recentes e "Sua avaliação")
-  const PAGINAS_AVALIACOES = ["avaliacoes", "perfil-cliente-cpf", "perfil-cliente-cnpj", "perfil-prestador"];
+  // v0.9.1: avaliações — página Avaliações e perfis (média, recentes e "Sua avaliação") · v0.9.2: busca (filtro por avaliação)
+  const PAGINAS_AVALIACOES = ["avaliacoes", "perfil-cliente-cpf", "perfil-cliente-cnpj", "perfil-prestador", "clientes"];
   if (corpo && corpo.dataset.logado === "sim" && PAGINAS_AVALIACOES.includes(corpo.dataset.recurso)) {
     import("./avaliacoes.js").catch((e) => console.warn("[S.D] avaliacoes.js:", e));
   }

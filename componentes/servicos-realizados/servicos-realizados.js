@@ -18,6 +18,9 @@
      { data: "AAAA-MM-DD", servico, prestador, prestadorId (para o link), valor (número em R$),
        estrelas (1 a 5 ou null), avaliarUrl (link "Avaliar" quando ainda não avaliou), foto (da empresa ou null),
        local (opcional — usado no CNPJ), fotos: [{ src, legenda }] }
+     v0.9.2 (fotos do serviço finalizado): em vez de "fotos", pode vir
+       totalFotos (número), carregarFotos() → Promessa com [{ src, legenda }] (lidas só ao abrir)
+       e adicionarFotos() → abre a janela para juntar mais fotos (botão dentro do item).
    ===================================================================== */
 (function () {
   "use strict";
@@ -108,8 +111,9 @@
     botao.className = "servico-expandir";
     botao.setAttribute("aria-expanded", "false");
     botao.setAttribute("aria-controls", idFotos);
-    const textoBotao = (aberto) => fotos.length
-      ? `${aberto ? "Ocultar" : "Ver"} fotos do serviço (${fotos.length})`
+    const qtdFotos = s.carregarFotos || s.totalFotos != null ? Number(s.totalFotos) || 0 : fotos.length;
+    const textoBotao = (aberto) => qtdFotos
+      ? `${aberto ? "Ocultar" : "Ver"} fotos do serviço (${qtdFotos})`
       : `${aberto ? "Ocultar" : "Ver"} fotos do serviço`;
     botao.innerHTML = `<span></span>${SETA}`;
     botao.firstChild.textContent = textoBotao(false);
@@ -119,7 +123,34 @@
     area.className = "servico-fotos";
     area.id = idFotos;
     area.hidden = true;
-    let carrossel = null;
+    let carrossel = null, montando = false;
+
+    // Carrossel montado só na 1ª abertura (v0.9.2: fotos lidas do banco só agora)
+    async function montarFotos() {
+      if (carrossel || montando || !window.SDCarrossel) return;
+      montando = true;
+      let lista = fotos;
+      if (s.carregarFotos) {
+        area.innerHTML = '<p class="servico-carregando">Carregando fotos…</p>';
+        try { lista = await s.carregarFotos(); } catch (_) { lista = []; }
+        area.innerHTML = "";
+      }
+      carrossel = window.SDCarrossel.criar({
+        alvo: area,
+        rotulo: "Fotos do serviço: " + s.servico,
+        fotos: lista.map((f, i) => ({ src: f.src, legenda: f.legenda, alt: f.legenda || `Foto ${i + 1} do serviço ${s.servico}` })),
+        vazio: "Nenhuma foto foi registrada para este serviço."
+      });
+      if (s.adicionarFotos) {                                // v0.9.2: cliente junta fotos do serviço finalizado
+        const mais = document.createElement("button");
+        mais.type = "button";
+        mais.className = "btn btn-pequeno servico-mais-fotos";
+        mais.textContent = lista.length ? "Adicionar mais fotos" : "Adicionar fotos do serviço";
+        mais.addEventListener("click", (e) => { e.stopPropagation(); s.adicionarFotos(); });
+        area.append(mais);
+      }
+      montando = false;
+    }
 
     function alternar() {
       const abrir = area.hidden;
@@ -127,14 +158,7 @@
       item.classList.toggle("expandido", abrir);
       botao.setAttribute("aria-expanded", String(abrir));
       botao.firstChild.textContent = textoBotao(abrir);
-      if (abrir && !carrossel && window.SDCarrossel) {
-        carrossel = window.SDCarrossel.criar({
-          alvo: area,
-          rotulo: "Fotos do serviço: " + s.servico,
-          fotos: fotos.map((f, i) => ({ src: f.src, legenda: f.legenda, alt: f.legenda || `Foto ${i + 1} do serviço ${s.servico}` })),
-          vazio: "Nenhuma foto foi registrada para este serviço."
-        });
-      }
+      if (abrir) montarFotos();
     }
 
     botao.addEventListener("click", (e) => { e.stopPropagation(); alternar(); });

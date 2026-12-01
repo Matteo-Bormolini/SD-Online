@@ -38,6 +38,11 @@ export const REGRAS = {
   fotosPedidoObrigatorias: false,
   minFotosPedido: 3,
   maxFotosPedido: 6,
+  // v0.9.2 — fotos do serviço finalizado (cliente, ao confirmar ou depois em Serviços realizados).
+  // OPCIONAIS enquanto não houver Storage pago; true = exige 2 (as regras têm o mesmo interruptor).
+  fotosServicoObrigatorias: false,
+  minFotosServico: 2,
+  maxFotosServico: 6,
   maxMensagem: 500
 };
 const DIA = 24 * 60 * 60 * 1000;
@@ -364,9 +369,10 @@ export async function cancelarPedido(pedidoId) {
   for (const o of abertos) await avisarPrestador(o, AVISO.cancelado);
   avisarMudanca();
 }
-// Fotos do "Pedir contato" saem junto com o contato (só o cliente, dono das fotos, consegue apagar)
+// Fotos do "Pedir contato" e do serviço finalizado saem junto com o contato (só o cliente, dono das fotos, consegue apagar)
+const apagarIds = (ids) => { if (window.SDFotos) ids.forEach((f) => window.SDFotos.apagar(f).catch(() => null)); };
 function apagarFotos(o) {
-  if (estado.papel === "cliente" && window.SDFotos) (o.fotos || []).forEach((f) => window.SDFotos.apagar(f).catch(() => null));
+  if (estado.papel === "cliente") apagarIds([...(o.fotos || []), ...(o.fotosServico || [])]);
 }
 // Cliente apaga um contato da lista dele (LGPD: pode apagar quando quiser)
 export async function excluir(id) {
@@ -376,10 +382,36 @@ export async function excluir(id) {
   estado.lista = (estado.lista || []).filter((o) => o.id !== id);
   avisarMudanca();
 }
-// Cliente confirma o serviço → "Serviços concluídos" do prestador sobe +1 (v0.9.2; as regras conferem: área 25)
-export const confirmarConclusao = (id) =>
-  mudar(id, { situacao: SITUACAO.prestado, prestadoEm: serverTimestamp() }, (o) => avisarPrestador(o, AVISO.prestado),
-    (lote, o) => lote.update(doc(db, COLECAO.vitrine, o.prestadorUid), { servicosConcluidos: increment(1), ultimoPrestado: id }));
+// v0.9.2: fotos do serviço finalizado (tipo "servico", ref = id do orçamento). Se uma falhar, apaga as já enviadas.
+async function enviarFotosServico(id, arquivos, max) {
+  const ids = [];
+  if (!arquivos || !arquivos.length || max <= 0) return ids;
+  if (!window.SDFotos) throw new Error("FOTOS_INDISPONIVEIS");
+  try { for (const arq of arquivos.slice(0, max)) ids.push((await window.SDFotos.salvar(arq, { tipo: "servico", ref: id })).id); }
+  catch (e) { apagarIds(ids); throw e; }
+  return ids;
+}
+// Cliente confirma o serviço (+ fotos do serviço finalizado, opcionais) → "Serviços concluídos" do
+// prestador sobe +1 no MESMO envio (v0.9.2; as regras conferem: áreas 25 e 50)
+export async function confirmarConclusao(id, arquivos = []) {
+  const fotos = await enviarFotosServico(id, arquivos, REGRAS.maxFotosServico);
+  const campos = { situacao: SITUACAO.prestado, prestadoEm: serverTimestamp() };
+  if (fotos.length) campos.fotosServico = fotos;
+  try {
+    await mudar(id, campos, (o) => avisarPrestador(o, AVISO.prestado),
+      (lote, o) => lote.update(doc(db, COLECAO.vitrine, o.prestadorUid), { servicosConcluidos: increment(1), ultimoPrestado: id }));
+  } catch (e) { apagarIds(fotos); throw e; }
+}
+// Serviço já confirmado: o cliente junta mais fotos (até o limite)
+export async function adicionarFotosServico(id, arquivos = []) {
+  const o = pegar(id);
+  const atuais = Array.isArray(o.fotosServico) ? o.fotosServico : [];
+  const novas = await enviarFotosServico(id, arquivos, REGRAS.maxFotosServico - atuais.length);
+  if (!novas.length) return atuais;
+  try { await mudar(id, { fotosServico: [...atuais, ...novas] }); }
+  catch (e) { apagarIds(novas); throw e; }
+  return [...atuais, ...novas];
+}
 
 /* ---------- 8. LEMBRETES DO CLIENTE (calculados na tela, não gravados) ----------
    Pedido com orçamento recebido e sem "Fechei com este": lembra no 3º, 7º e 15º dia. */
@@ -407,7 +439,7 @@ window.SDPedidosDados = Object.freeze({
   carregar, lista, papel: () => estado.papel, diasDesde, ms,
   grupoAberto, contatoRecente, registrarContato, doPedido,
   responderNao, salvarOrcamento, concluir, encerrarPeloPrestador, arquivar,
-  escolher, cancelarPedido, confirmarConclusao, excluir, lembretesCliente,
+  escolher, cancelarPedido, confirmarConclusao, adicionarFotosServico, excluir, lembretesCliente,
   listarAvisos, marcarLido, apagarAviso, mensagemErro
 });
 

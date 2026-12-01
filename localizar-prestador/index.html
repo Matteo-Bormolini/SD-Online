@@ -68,6 +68,7 @@
 
       <div class="coluna-lista">
         <!-- v0.9.0: filtros (funcionam na tela, sem novas leituras do banco) e ordem da lista.
+             v0.9.2: Avaliação = média do prestador SÓ neste tipo de serviço (avaliações lidas 1 vez ao escolher o tipo).
              Ficam guardados no endereço da página: voltar do perfil do prestador não perde nada. -->
         <form class="filtros" id="filtros" role="search" aria-label="Filtrar prestadores" novalidate>
           <div class="filtro filtro-nome">
@@ -93,14 +94,23 @@
               <option value="fimdesemana">Sáb e Dom</option>
             </select>
           </div>
+          <div class="filtro">
+            <label for="filtro-nota">Avaliação</label>  <!-- v0.9.2: nota mínima na área escolhida -->
+            <select id="filtro-nota">
+              <option value="">Qualquer</option>
+              <option value="3">★ 3 ou mais</option>
+              <option value="4">★ 4 ou mais</option>
+              <option value="4.5">★ 4,5 ou mais</option>
+            </select>
+          </div>
+          <label class="filtro-marcar" for="filtro-emergencia">
+            <input type="checkbox" id="filtro-emergencia"> Atende emergência
+          </label>
           <!-- Horário de atendimento: barra com início e fim (componentes/datahora → faixaHoras) -->
           <fieldset class="filtro filtro-horas">
             <legend>Horário de atendimento</legend>
             <div id="filtro-horas"></div>
           </fieldset>
-          <label class="filtro-marcar" for="filtro-emergencia">
-            <input type="checkbox" id="filtro-emergencia"> Atende emergência
-          </label>
           <div class="filtro-botoes">
             <button type="reset" class="btn btn-pequeno" id="filtro-limpar">Limpar filtros</button>
             <div class="filtro-ordem" role="group" aria-label="Ordem da lista">

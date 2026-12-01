@@ -184,7 +184,7 @@
         if (o.inicioPrevisto) corpo.append(U.linhaTabela("Início previsto", U.formatarData(o.inicioPrevisto)));
         if (o.validadeDias) corpo.append(U.linhaTabela("Validade", `${o.validadeDias} dias`));
       }
-      if (s.etapa === "prestado") corpo.append(U.linhaTabela("Avaliação", "Chega com as avaliações (próximo ciclo)"));
+      if (s.etapa === "prestado") corpo.append(U.linhaTabela("Avaliação", "Anônima: veja na página Avaliações"));
       tabela.append(corpo);
       det.append(tabela);
 
@@ -203,11 +203,21 @@
       const fotos = document.createElement("ul");
       fotos.className = "pd-miniaturas pd-miniaturas-ver kanban-fotos-pedido";
       det.append(fotos);
+      // v0.9.2: fotos do serviço finalizado (enviadas pelo cliente ao confirmar)
+      const temFotosServico = Array.isArray(s.fotosServico) && s.fotosServico.length > 0;
+      const fotosServico = document.createElement("ul");
+      fotosServico.className = "pd-miniaturas pd-miniaturas-ver kanban-fotos-pedido";
+      if (temFotosServico) {
+        const d = document.createElement("div"); d.className = "kanban-descricao";
+        const dt = document.createElement("strong"); dt.textContent = "Fotos do serviço finalizado (do cliente)";
+        d.append(dt, fotosServico); det.append(d);
+      }
       let fotosLidas = false;
       const lerFotos = () => {
-        if (fotosLidas || !s.fotos || !s.fotos.length || !window.SDPedidos) return;
+        if (fotosLidas || !window.SDPedidos) return;
         fotosLidas = true;
-        window.SDPedidos.fotosDoPedido({ fotos: s.fotos }, fotos);
+        if (s.fotos && s.fotos.length) window.SDPedidos.fotosDoPedido({ fotos: s.fotos }, fotos);
+        if (temFotosServico) window.SDPedidos.fotosDoPedido({ fotos: s.fotosServico }, fotosServico);
       };
 
       // Ações de cada etapa

@@ -32,6 +32,9 @@
      - "Atende sua região": você está dentro do raio de atendimento do prestador
        ou a sua cidade (do perfil) está nas cidades que ele atende.
      - Filtros e ordem ficam no endereço da página (US20): voltar do perfil não perde nada.
+   v0.9.2: filtro por AVALIAÇÃO (nota mínima). A média de cada prestador usa SÓ as
+     avaliações deste tipo de serviço (firebase/avaliacoes.js → daArea), lidas 1 vez ao
+     escolher o tipo. Nota na lista e no cartão; sem avaliação = "Sem avaliações".
    ===================================================================== */
 (function () {
   "use strict";
@@ -109,6 +112,24 @@
     return lista;
   }
 
+  /* ---------- 4a. AVALIAÇÃO POR ÁREA (v0.9.2) ----------
+     Lê as avaliações do tipo de serviço e devolve prestadorUid → { media, total }.
+     Sem o módulo ou sem permissão: null (o filtro fica desligado e a lista continua). */
+  const avaliacoesDados = () => (window.SDAvaliacoesDados ? Promise.resolve(window.SDAvaliacoesDados) : new Promise((ok) => {
+    const t = setTimeout(() => ok(window.SDAvaliacoesDados || null), 8000);
+    document.addEventListener("sd:avaliacoes-pronto", () => { clearTimeout(t); ok(window.SDAvaliacoesDados); }, { once: true });
+  }));
+  async function lerNotas(categoria) {
+    try {
+      const A = await avaliacoesDados();
+      if (!A || !A.daArea) return null;
+      const porPrestador = new Map();
+      (await A.daArea(categoria)).forEach((a) => porPrestador.set(a.prestadorUid, [...(porPrestador.get(a.prestadorUid) || []), a]));
+      return new Map([...porPrestador].map(([uid, lista]) => [uid, A.resumo(lista)]));
+    } catch (e) { console.warn("[S.D] Avaliações da área:", e.code || e); return null; }
+  }
+  const numeroNota = (n) => Number(n).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
   /* ---------- 4b. "ATENDE SUA REGIÃO" (v0.9.0) ----------
      Sim quando: você está dentro do raio de atendimento do prestador (km, do endereço dele)
      OU a sua cidade (endereço do perfil) está nas "cidades atendidas" dele (mesmo estado).
@@ -151,7 +172,7 @@
     gpsMsg: document.getElementById("msg-gps")
   };
   const TEXTO_LISTA_VAZIA = el.vazia.textContent;
-  const estado = { cliente: { localizacaoAtiva: false }, categoria: null, lista: [], visiveis: [], selecionado: null, ordem: "perto", mapa: null, mapaPromessa: null };
+  const estado = { cliente: { localizacaoAtiva: false }, categoria: null, lista: [], visiveis: [], selecionado: null, ordem: "perto", mapa: null, mapaPromessa: null, comNotas: false };
 
   /* ---------- 5b. FILTROS (v0.9.0) ← MUDE AQUI as opções no index.html ---------- */
   const filtro = {
@@ -161,6 +182,7 @@
     dias: document.getElementById("filtro-dias"),
     horas: null,                                            // barra início–fim (SDDataHora.faixaHoras)
     emergencia: document.getElementById("filtro-emergencia"),
+    nota: document.getElementById("filtro-nota"),            // v0.9.2: nota mínima (avaliação na área)
     limpar: document.getElementById("filtro-limpar"),
     limpar2: document.getElementById("filtro-limpar-2"),
     ordem: [...document.querySelectorAll(".filtro-ordem [data-ordem]")],
@@ -188,9 +210,11 @@
     if (local && local !== "regiao" && (p.distancia == null || p.distancia > Number(local))) return false;  // sem ponto: distância desconhecida
     if (!passaHorario(p)) return false;                                   // sem horário informado: some com Dias/Horário
     if (filtro.emergencia.checked && !p.emergencia) return false;
+    const nota = Number(filtro.nota.value) || 0;                          // sem avaliação na área: some com nota mínima
+    if (nota && !(p.totalAval > 0 && p.media >= nota)) return false;
     return true;
   }
-  const filtrosAtivos = () => [filtro.nome.value.trim(), filtro.local.value, filtro.dias.value, horasLigadas(), filtro.emergencia.checked].filter(Boolean).length;
+  const filtrosAtivos = () => [filtro.nome.value.trim(), filtro.local.value, filtro.dias.value, horasLigadas(), filtro.emergencia.checked, filtro.nota.value].filter(Boolean).length;
 
   function aplicarFiltros() {
     estado.visiveis = ordenar(estado.lista.filter(passaFiltros), estado.cliente.localizacaoAtiva, estado.ordem);
@@ -234,7 +258,7 @@
     } else document.querySelector(".filtro-horas").hidden = true;
     let espera = null;
     filtro.nome.addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplicarFiltros, 200); });
-    [filtro.local, filtro.dias, filtro.emergencia].forEach((c) => c.addEventListener("change", aplicarFiltros));
+    [filtro.local, filtro.dias, filtro.emergencia, filtro.nota].forEach((c) => c.addEventListener("change", aplicarFiltros));
     filtro.form.addEventListener("submit", (e) => { e.preventDefault(); aplicarFiltros(); });
     filtro.form.addEventListener("reset", () => setTimeout(() => { if (filtro.horas) filtro.horas.limpar(); aplicarFiltros(); }, 0));
     filtro.limpar2.addEventListener("click", () => { limparFiltros(); aplicarFiltros(); filtro.nome.focus(); });
@@ -255,7 +279,7 @@
 
   // Guarda a escolha no endereço da página (ao voltar do perfil, tudo continua igual) — US20.
   // Espera um pouco antes de gravar (o Safari limita quantas vezes o endereço pode mudar seguidas).
-  const PARAMETROS = ["categoria", "prestador", "nome", "local", "dias", "de", "ate", "emergencia", "ordem"];
+  const PARAMETROS = ["categoria", "prestador", "nome", "local", "dias", "de", "ate", "emergencia", "nota", "ordem"];
   let esperaUrl = null;
   function salvarNaUrl() {
     clearTimeout(esperaUrl);
@@ -267,7 +291,7 @@
         categoria: estado.categoria, prestador: estado.selecionado,
         nome: filtro.nome.value.trim(), local: filtro.local.value, dias: filtro.dias.value,
         de: horas && horas.de, ate: horas && horas.ate,
-        emergencia: filtro.emergencia.checked ? "1" : "", ordem: estado.ordem === "longe" ? "longe" : ""
+        emergencia: filtro.emergencia.checked ? "1" : "", nota: filtro.nota.value, ordem: estado.ordem === "longe" ? "longe" : ""
       };
       Object.entries(valores).forEach(([k, v]) => { if (v) url.searchParams.set(k, v); });
       if (url.href !== location.href) history.replaceState(null, "", url.href);
@@ -280,6 +304,7 @@
     escolher(filtro.local, params.get("local") || "");
     escolher(filtro.dias, params.get("dias") || "");
     filtro.emergencia.checked = params.get("emergencia") === "1";
+    escolher(filtro.nota, params.get("nota") || "");
     if (filtro.horas) filtro.horas.definir({ de: params.get("de"), ate: params.get("ate") });
     definirOrdem(params.get("ordem"));
   }
@@ -340,9 +365,19 @@
       el.titulo.focus({ preventScroll: true });
     }
 
-    try { estado.lista = await buscarPrestadores(id, estado.cliente); }
-    catch (_) { estado.lista = []; el.vazia.textContent = "Não foi possível carregar a lista agora. Confira a internet e tente de novo."; }
+    // v0.9.2: prestadores e avaliações da área ao mesmo tempo (a nota entra na lista e no filtro)
+    const [lista, notas] = await Promise.all([
+      buscarPrestadores(id, estado.cliente).catch(() => null),
+      lerNotas(id)
+    ]);
     if (estado.categoria !== id) return;                     // trocou de tipo enquanto carregava
+    if (!lista) { estado.lista = []; el.vazia.textContent = "Não foi possível carregar a lista agora. Confira a internet e tente de novo."; }
+    else estado.lista = lista;
+    estado.comNotas = !!notas;
+    estado.lista.forEach((p) => { const r = notas && notas.get(p.id); p.media = r ? r.media : 0; p.totalAval = r ? r.total : 0; });
+    filtro.nota.disabled = !notas;
+    filtro.nota.title = notas ? "" : "Não foi possível carregar as avaliações agora";
+    if (!notas) filtro.nota.value = "";
     el.resultados.removeAttribute("aria-busy");
     const n = estado.lista.length;
     el.titulo.textContent = `${categoria.nome} · ${n} ${n === 1 ? "prestador" : "prestadores"}`;
@@ -362,6 +397,19 @@
   const etiquetaDestaque = (p) => (SD.ehDestaque(p) ? `<span class="tag-destaque">${esc(C.destaque.rotulo)}</span>` : "");
   // v0.9.0: "Atende sua região" (raio de atendimento ou cidade atendida)
   const etiquetaRegiao = (p) => (p.atendeRegiao ? '<span class="tag-regiao">Atende sua região</span>' : "");
+  // v0.9.2: nota na área escolhida ("★ 4,5 (2)") ou "Sem avaliações"
+  function notaLista(p) {
+    if (!estado.comNotas) return "";
+    if (!p.totalAval) return '<span class="item-nota item-nota-sem">Sem avaliações</span>';
+    const qtd = `${p.totalAval} ${p.totalAval === 1 ? "avaliação" : "avaliações"}`;
+    return `<span class="item-nota"><span aria-hidden="true"><span class="nota-estrela">★</span> ${numeroNota(p.media)} (${p.totalAval})</span><span class="visualmente-oculto">Nota ${numeroNota(p.media)} de 5, ${qtd}</span></span>`;
+  }
+  function notaCartao(p) {
+    if (!estado.comNotas) return "";
+    const area = (C.categorias.find((c) => c.id === estado.categoria) || {}).nome || "esta área";
+    if (!p.totalAval) return `<p class="cartao-nota">Ainda sem avaliações em ${esc(area)}.</p>`;
+    return `<p class="cartao-nota">Avaliação em ${esc(area)}: <strong><span class="nota-estrela" aria-hidden="true">★</span> ${numeroNota(p.media)}</strong> de 5 (${p.totalAval} ${p.totalAval === 1 ? "avaliação" : "avaliações"})</p>`;
+  }
 
   function renderizarLista() {
     const leg = document.getElementById("legenda-destaque");                 // legenda só quando há destaque na lista
@@ -373,6 +421,7 @@
         <span class="item-texto">
           <strong class="item-nome">${esc(p.nome)}</strong>
           <span class="item-local">${esc(p.bairro)}${p.distancia != null ? ` · ${km(p.distancia)}` : ""}${p.semPonto ? " · sem localização no mapa" : ""}</span>
+          ${notaLista(p)}
           ${p.atendeRegiao || SD.ehDestaque(p) ? `<span class="item-etiquetas">${etiquetaRegiao(p)}${etiquetaDestaque(p)}</span>` : ""}
         </span>
       </button></li>`).join("");
@@ -428,6 +477,7 @@
         ${visiveis.map((s) => `<li>${esc(s)}</li>`).join("")}
         ${resto > 0 ? `<li class="cartao-mais" title="${esc(p.servicos.slice(CONFIG.maxServicosCartao).join(", "))}">+${resto}<span class="visualmente-oculto"> serviços: ${esc(p.servicos.slice(CONFIG.maxServicosCartao).join(", "))}</span></li>` : ""}
       </ul>
+      ${notaCartao(p)}
       <p class="cartao-visita">${esc(visita)}</p>
       ${p.semPonto ? '<p class="nota cartao-aviso cartao-sem-ponto">Este prestador não mostra a localização no mapa.</p>' : ""}
       ${p.secundarias ? `<p class="nota cartao-aviso">${esc(C.avisoSecundarias)}</p>` : ""}

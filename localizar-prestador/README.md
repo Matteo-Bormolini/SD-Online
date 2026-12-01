@@ -15,6 +15,7 @@ O cliente escolhe o tipo de serviço e vê os prestadores daquela área, do mais
    - **Dias:** Seg a Sex ou Sáb e Dom.
    - **Horário de atendimento:** barra com início e fim, de 00:00 a 23:59 (como o filtro de preço das lojas). Aparece quem atende em algum momento desse horário.
    - **Atende emergência.**
+   - **Avaliação** (v0.9.2): ★ 3, 4 ou 4,5 ou mais. A média usa só as avaliações deste tipo de serviço.
 4. **Botões:** Limpar filtros · Do mais perto · Do mais longe.
 5. Ao escolher um prestador: cartão com logo, nome, serviços, **visita técnica**, WhatsApp (ou **Pedir contato**) e **Ver perfil**.
 6. Destaque: contorno vermelho e etiqueta. **Não** sobe na lista.
@@ -27,7 +28,8 @@ O cliente escolhe o tipo de serviço e vê os prestadores daquela área, do mais
 - Cliente com o botão **Localização** desligado: lista em ordem alfabética, com aviso; filtro de localização e botões de ordem ficam desligados.
 - Filtros e ordem ficam **guardados no endereço da página**: ao voltar do perfil do prestador, tudo continua igual.
 - WhatsApp só aparece se o prestador deixar **Mostrar meus contatos** ligado; antes de abrir, **aviso de cobrança** e o contato é **registrado**. Senão, botão **Pedir contato**.
-- Os filtros funcionam na tela: **não** fazem novas leituras do banco.
+- Os filtros funcionam na tela: **não** fazem novas leituras do banco. As avaliações do tipo de serviço são lidas 1 vez ao escolher o tipo (até 300).
+- Nota na lista e no cartão ("★ 4,5 (2)"). Sem avaliação na área: "Sem avaliações" e some quando há nota mínima.
 
 ## Onde mudar
 - Opções dos filtros (km, textos): `index.html`, bloco `<form class="filtros">`.
@@ -46,4 +48,4 @@ O cliente escolhe o tipo de serviço e vê os prestadores daquela área, do mais
 - ✅ Tela com dados reais, GPS e mapa (testado no site publicado em 27/11/2026).
 - ✅ Contato registrado e Pedir contato (testado no site publicado em 25/11/2026).
 - 🟠 Filtros, ordem, "Atende sua região" e voltar sem perder os filtros (v0.9.0) — falta testar com contas reais.
-- ⬜ Filtro por **avaliação** — logo depois da página Avaliações (**Ciclo 4**).
+- 🟠 Filtro por **avaliação** e nota por área (v0.9.2) — falta testar com contas reais.

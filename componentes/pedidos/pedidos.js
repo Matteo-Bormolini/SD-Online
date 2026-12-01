@@ -10,12 +10,15 @@
      renderizarEmOrcamento()  bloco "Em orçamento" em Serviços (perfil do cliente):
                         um bloco por pedido, um cartão por prestador, "Fechei com este".
      realizados()       lista para "Serviços realizados" (serviços confirmados).
+     confirmarServico() v0.9.2: "O serviço foi realizado?" + fotos do serviço finalizado (opcionais*).
+     adicionarFotos()   v0.9.2: mais fotos do serviço depois, em Serviços realizados.
    PRESTADOR
      perguntarPendentes()  janela "Você fez orçamento para …?" ao entrar no site.
      abrirOrcamento()   formulário do orçamento (informativo).
      paraKanban()       cartões do quadro (componentes/kanban-servicos).
 
-   * US13: fotos OPCIONAIS enquanto não houver Storage pago (REGRAS.fotosPedidoObrigatorias).
+   * US13 e US54: fotos OPCIONAIS enquanto não houver Storage pago
+     (REGRAS.fotosPedidoObrigatorias e REGRAS.fotosServicoObrigatorias).
    Dados: firebase/pedidos.js (window.SDPedidosDados). Sem dinheiro no site:
    tudo aqui é INFORMATIVO; valores e pagamento são combinados entre as partes.
    ===================================================================== */
@@ -153,11 +156,40 @@
     }).then((ok) => { if (ok) registrar(dados); return !!ok; });
   }
 
+  /* Campo de fotos (escolher, ver miniaturas e tirar) — usado no Pedir contato e no serviço finalizado.
+     Devolve uma função que entrega os arquivos escolhidos. */
+  const campoFotos = (id, rotulo, dica) => `
+      <div class="pd-campo">
+        <label for="${id}">${rotulo}</label>
+        <input type="file" id="${id}" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="${id}-dica ${id}-erro">
+        <span class="pd-dica" id="${id}-dica">${dica}</span>
+        <span class="pd-erro" id="${id}-erro"></span>
+        <ul class="pd-miniaturas" id="${id}-lista" aria-label="Fotos escolhidas"></ul>
+      </div>`;
+  function seletorFotos(d, id, max) {
+    let arquivos = [];
+    const input = d.querySelector("#" + id), lista = d.querySelector(`#${id}-lista`);
+    input.addEventListener("change", () => {
+      arquivos = [...arquivos, ...input.files].filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type)).slice(0, max);
+      input.value = "";
+      lista.innerHTML = "";
+      arquivos.forEach((f, i) => {
+        const li = document.createElement("li");
+        const img = document.createElement("img"); img.alt = `Foto ${i + 1}`; img.src = URL.createObjectURL(f); img.onload = () => URL.revokeObjectURL(img.src);
+        const tirar = document.createElement("button"); tirar.type = "button"; tirar.className = "pd-tirar"; tirar.textContent = "×";
+        tirar.setAttribute("aria-label", `Tirar a foto ${i + 1}`);
+        tirar.addEventListener("click", () => { arquivos.splice(i, 1); input.dispatchEvent(new Event("change")); });
+        li.append(img, tirar); lista.append(li);
+      });
+    });
+    return () => arquivos.slice();
+  }
+
   /* "Pedir contato": prestador com os contatos escondidos */
   function pedirContato(dados) {
     const R = D.REGRAS;
     const obrig = R.fotosPedidoObrigatorias;
-    let arquivos = [];
+    let arquivos = () => [];
     const corpo = `
       ${textoCobranca(dados.prestador)}
       <div class="pd-campo">
@@ -167,42 +199,22 @@
         <span class="pd-dica" id="pd-mensagem-dica">Descreva o serviço, o local e a urgência (mínimo 10 caracteres).</span>
         <span class="pd-erro" id="pd-mensagem-erro"></span>
       </div>
-      <div class="pd-campo">
-        <label for="pd-fotos">Fotos do local ${obrig ? `(mínimo ${R.minFotosPedido})` : "(opcional)"}</label>
-        <input type="file" id="pd-fotos" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="pd-fotos-dica pd-fotos-erro">
-        <span class="pd-dica" id="pd-fotos-dica">Até ${R.maxFotosPedido} fotos, de ângulos diferentes. Elas são reduzidas antes de enviar.</span>
-        <span class="pd-erro" id="pd-fotos-erro"></span>
-        <ul class="pd-miniaturas" id="pd-miniaturas" aria-label="Fotos escolhidas"></ul>
-      </div>`;
+      ${campoFotos("pd-fotos", `Fotos do local ${obrig ? `(mínimo ${R.minFotosPedido})` : "(opcional)"}`,
+        `Até ${R.maxFotosPedido} fotos, de ângulos diferentes. Elas são reduzidas antes de enviar.`)}`;
     return janela({
       titulo: `Pedir contato a ${dados.prestador.nome}`,
       corpo,
       acoes: [{ texto: "Cancelar", valor: false }, { texto: "Enviar pedido", valor: true, principal: true }],
-      aoAbrir: (d) => {
-        const input = d.querySelector("#pd-fotos"), lista = d.querySelector("#pd-miniaturas");
-        input.addEventListener("change", () => {
-          arquivos = [...arquivos, ...input.files].filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type)).slice(0, R.maxFotosPedido);
-          input.value = "";
-          lista.innerHTML = "";
-          arquivos.forEach((f, i) => {
-            const li = document.createElement("li");
-            const img = document.createElement("img"); img.alt = `Foto ${i + 1}`; img.src = URL.createObjectURL(f); img.onload = () => URL.revokeObjectURL(img.src);
-            const tirar = document.createElement("button"); tirar.type = "button"; tirar.className = "pd-tirar"; tirar.textContent = "×";
-            tirar.setAttribute("aria-label", `Tirar a foto ${i + 1}`);
-            tirar.addEventListener("click", () => { arquivos.splice(i, 1); input.dispatchEvent(new Event("change")); });
-            li.append(img, tirar); lista.append(li);
-          });
-        });
-      },
+      aoAbrir: (d) => { arquivos = seletorFotos(d, "pd-fotos", R.maxFotosPedido); },
       aoClicar: async (v, d, botao) => {
         if (!v) return true;
         const msg = d.querySelector("#pd-mensagem"), em = d.querySelector("#pd-mensagem-erro"), ef = d.querySelector("#pd-fotos-erro");
         em.textContent = ""; ef.textContent = "";
         const texto = msg.value.trim();
         if (texto.length < 10) { em.textContent = "Escreva pelo menos 10 caracteres."; msg.focus(); return false; }
-        if (obrig && arquivos.length < R.minFotosPedido) { ef.textContent = `Envie pelo menos ${R.minFotosPedido} fotos.`; return false; }
+        if (obrig && arquivos().length < R.minFotosPedido) { ef.textContent = `Envie pelo menos ${R.minFotosPedido} fotos.`; return false; }
         botao.disabled = true; botao.textContent = "Enviando…";
-        const r = await registrar(dados, { origem: "pedido", mensagem: texto, arquivos });
+        const r = await registrar(dados, { origem: "pedido", mensagem: texto, arquivos: arquivos() });
         botao.disabled = false; botao.textContent = "Enviar pedido";
         return !!r;
       }
@@ -423,6 +435,7 @@
       servico: o.servico || "Serviço", cliente: o.clienteNome, tipoCliente: o.clienteTipo, regiao: o.clienteRegiao || "",
       valor: o.orcamento ? o.orcamento.valorTotal : null, orcamento: o.orcamento || null, mensagem: o.mensagem || "",
       fotos: o.fotos || [],
+      fotosServico: o.fotosServico || [],                    // v0.9.2: fotos do serviço finalizado (enviadas pelo cliente)
       dataContato: D.ms(o.contatoEm), dataResposta: D.ms(o.respondidoEm), dataDecisao: D.ms(o.decididoEm),
       dataConclusao: D.ms(o.prestadoEm) || D.ms(o.concluidoEm),
       prazoResposta: somarDias(o.contatoEm, D.REGRAS.diasParaResponder),
@@ -514,13 +527,7 @@
       });
     }
     if (o.situacao === S.concluido) {
-      botao("Confirmar que o serviço foi feito", "pd-btn-principal", async () => {
-        const ok = await confirmar({ tipo: "editar", titulo: "O serviço foi realizado?",
-          texto: `${o.prestadorNome} marcou "${o.servico}" como concluído. Ao confirmar, ele vai para Serviços realizados.`, sim: "Sim, foi realizado" });
-        if (!ok) return;
-        try { await D.confirmarConclusao(o.id); avisoRapido("Confirmado. O serviço está em Serviços realizados."); aoMudar(); }
-        catch (e) { avisoRapido("Não foi salvo: " + D.mensagemErro(e), "erro"); }
-      });
+      botao("Confirmar que o serviço foi feito", "pd-btn-principal", () => confirmarServico(o).then((ok) => { if (ok) aoMudar(); }));
     }
     return li;
   }
@@ -577,17 +584,82 @@
     return pedidos.length;
   }
 
+  /* ---------- 8b. CLIENTE: SERVIÇO FINALIZADO + FOTOS (v0.9.2 · US54, US25) ----------
+     Fotos opcionais (até 6) ao confirmar ou depois, em Serviços realizados. O prestador também vê. */
+  const DICA_FOTOS_SERVICO = "Fotos do serviço pronto (antes e depois ajudam). Elas ficam em Serviços realizados e o prestador também vê. Evite pessoas, documentos e placas.";
+  function confirmarServico(o) {
+    const R = D.REGRAS, obrig = R.fotosServicoObrigatorias;
+    let arquivos = () => [];
+    return janela({
+      titulo: "O serviço foi realizado?",
+      corpo: `<p>${esc(o.prestadorNome)} marcou "${esc(o.servico || "Serviço")}" como concluído. Ao confirmar, ele vai para Serviços realizados.</p>
+        ${campoFotos("pd-fotos-servico", `Fotos do serviço finalizado ${obrig ? `(mínimo ${R.minFotosServico})` : "(opcional)"}`,
+          `Até ${R.maxFotosServico} fotos. ${DICA_FOTOS_SERVICO}`)}`,
+      acoes: [{ texto: "Cancelar", valor: false }, { texto: "Sim, foi realizado", valor: true, principal: true }],
+      aoAbrir: (d) => { arquivos = seletorFotos(d, "pd-fotos-servico", R.maxFotosServico); },
+      aoClicar: async (v, d, botao) => {
+        if (!v) return true;
+        const lista = arquivos(), ef = d.querySelector("#pd-fotos-servico-erro");
+        ef.textContent = "";
+        if (obrig && lista.length < R.minFotosServico) { ef.textContent = `Envie pelo menos ${R.minFotosServico} fotos.`; return false; }
+        botao.disabled = true; botao.textContent = lista.length ? "Enviando fotos…" : "Salvando…";
+        try {
+          await D.confirmarConclusao(o.id, lista);
+          avisoRapido("Confirmado. O serviço está em Serviços realizados.");
+          return true;
+        } catch (e) {
+          ef.textContent = "Não foi salvo: " + D.mensagemErro(e);
+          botao.disabled = false; botao.textContent = "Sim, foi realizado";
+          return false;
+        }
+      }
+    }).then((v) => v === true);
+  }
+  function adicionarFotos(o) {
+    const R = D.REGRAS, vagas = R.maxFotosServico - (o.fotosServico || []).length;
+    let arquivos = () => [];
+    return janela({
+      titulo: `Fotos do serviço: ${o.servico || "Serviço"}`,
+      corpo: campoFotos("pd-fotos-servico", "Fotos do serviço finalizado",
+        `Até ${vagas} ${vagas === 1 ? "foto" : "fotos"}. ${DICA_FOTOS_SERVICO}`),
+      acoes: [{ texto: "Cancelar", valor: false }, { texto: "Enviar fotos", valor: true, principal: true }],
+      aoAbrir: (d) => { arquivos = seletorFotos(d, "pd-fotos-servico", vagas); },
+      aoClicar: async (v, d, botao) => {
+        if (!v) return true;
+        const lista = arquivos(), ef = d.querySelector("#pd-fotos-servico-erro");
+        ef.textContent = "";
+        if (!lista.length) { ef.textContent = "Escolha pelo menos 1 foto."; return false; }
+        botao.disabled = true; botao.textContent = "Enviando fotos…";
+        try { await D.adicionarFotosServico(o.id, lista); avisoRapido("Fotos salvas."); return true; }
+        catch (e) { ef.textContent = "Não foi salvo: " + D.mensagemErro(e); botao.disabled = false; botao.textContent = "Enviar fotos"; return false; }
+      }
+    }).then((v) => v === true);
+  }
+  // Lê as fotos (só quando o item é aberto) → formato do carrossel
+  async function lerFotosServico(ids) {
+    if (!window.SDFotos) return [];
+    const lidas = await Promise.all(ids.map((id) => window.SDFotos.ler(id).catch(() => "")));
+    return lidas.filter(Boolean).map((src) => ({ src, legenda: "" }));
+  }
+
   // Serviços confirmados → formato de componentes/servicos-realizados
   // v0.9.1: "Sua Avaliação" = nota dada na página Avaliações (firebase/avaliacoes.js); sem nota → link "Avaliar"
   function realizados() {
     const A = window.SDAvaliacoesDados;
-    return D.lista().filter((o) => o.situacao === S.prestado).map((o) => ({
-      data: new Date(D.ms(o.prestadoEm) || D.ms(o.atualizadoEm)).toISOString().slice(0, 10),
-      servico: o.servico, prestador: o.prestadorNome, prestadorId: o.prestadorUid,
-      valor: o.orcamento ? o.orcamento.valorTotal : 0, foto: null, fotos: [],
-      estrelas: A ? A.notaDoServico(o.id) : null,
-      avaliarUrl: A ? `${SD.urlPagina("avaliacoes")}?avaliar=${encodeURIComponent(o.id)}` : ""
-    }));
+    return D.lista().filter((o) => o.situacao === S.prestado).map((o) => {
+      const ids = Array.isArray(o.fotosServico) ? o.fotosServico : [];
+      return {
+        data: new Date(D.ms(o.prestadoEm) || D.ms(o.atualizadoEm)).toISOString().slice(0, 10),
+        servico: o.servico, prestador: o.prestadorNome, prestadorId: o.prestadorUid,
+        valor: o.orcamento ? o.orcamento.valorTotal : 0, foto: null, fotos: [],
+        // v0.9.2: fotos do serviço finalizado (lidas só ao abrir o item) + "Adicionar fotos" até o limite
+        totalFotos: ids.length,
+        carregarFotos: ids.length ? () => lerFotosServico(ids) : null,
+        adicionarFotos: ids.length < D.REGRAS.maxFotosServico ? () => adicionarFotos(o) : null,
+        estrelas: A ? A.notaDoServico(o.id) : null,
+        avaliarUrl: A ? `${SD.urlPagina("avaliacoes")}?avaliar=${encodeURIComponent(o.id)}` : ""
+      };
+    });
   }
 
   /* ---------- 9. PARA AS TELAS ---------- */
@@ -595,7 +667,7 @@
     TEXTO, textoCobranca, resumoVisita, linkWhats,
     chamarWhatsApp, pedirContato,
     abrirOrcamento, verOrcamento, tabelaOrcamento, perguntarPendentes, responderContato, paraKanban, fotosDoPedido,
-    renderizarEmOrcamento, realizados, avisoRapido, janela
+    renderizarEmOrcamento, realizados, confirmarServico, adicionarFotos, avisoRapido, janela
   });
 
   // Início: carrega os dados da pessoa e, se for prestador, pergunta os pendentes
