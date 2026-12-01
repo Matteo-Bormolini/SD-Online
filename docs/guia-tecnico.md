@@ -98,13 +98,13 @@ O mesmo nome é usado em todo o site.
 
 O visitante vê os itens com cadeado e é levado ao login ao clicar.
 
-## 6. Modo demonstração (sem servidor)
+## 6. Sessão da tela
 
-- Em `configuracoes/config.js`: `modoDemonstracao: true`.
-- Ao "entrar", o site guarda só `{ tipo, nome }` na aba do navegador (`sessionStorage`). **Nunca guarda senha.**
-- Fechar a aba ou abrir `?sair=1` desconecta.
+- O modo demonstração (dados fictícios) foi retirado na v0.7.9: o login é sempre o real (Firebase).
+- Depois do login, `firebase/firebase.js` guarda só `{ uid, tipo, nome }` (chave `sd-sessao`) na aba (`sessionStorage`) ou no navegador com "Continuar conectado" (`localStorage`). **Nunca guarda senha.**
+- Serve só para a NavBar e o menu aparecerem certos sem esperar o Firebase. Quem protege os dados são as regras do banco.
+- Abrir `?sair=1` desconecta (sem "Continuar conectado", fechar a aba também).
 - **Proteção das páginas:** se a pessoa não pode ver a página (`data-recurso`), o visitante vai para o login e quem já entrou vai para o início. Se existir `data-recurso-publico` e a pessoa puder vê-lo, abre só a versão pública (`?visao=cliente`).
-- Quando o servidor existir: troque para `modoDemonstracao: false`.
 
 ## 7. Cores oficiais
 
@@ -122,7 +122,7 @@ Regras visuais completas: [`padrao-global.md`](padrao-global.md) e [`prompt-mest
 
 ## 8. Segurança
 
-- `data-logado`, `data-tipo` e a sessão de demonstração **só mudam a tela**. Qualquer pessoa pode alterar isso no navegador.
+- `data-logado`, `data-tipo` e a sessão da tela (`sd-sessao`) **só mudam a tela**. Qualquer pessoa pode alterar isso no navegador.
 - Login, permissões e dados têm de ser conferidos **no servidor** (Ciclo 2 · Contas reais).
 - Senha: só o *hash* fica no servidor. Ninguém vê, nem o administrador.
 - Textos vindos de fora passam por escape (`textContent` ou `SD.esc`) antes de entrar na página.
@@ -162,11 +162,11 @@ Uma ou duas frases: para que serve.
 |---|---|---|
 | Mapa | MapLibre GL (biblioteca, BSD) + OpenFreeMap (mapas) | Sem chave, sem cadastro, sem limite de visualizações, uso comercial liberado. Sem garantia de funcionamento (SLA). |
 | CEP → endereço (06/11/2026) | ViaCEP; reserva: BrasilAPI | Sem chave e sem cadastro. ViaCEP avisa que uso em massa pode bloquear o acesso: o site só consulta quando a pessoa digita um CEP completo. |
-| E-mail de recuperação (a decidir no Ciclo 1) | Ex.: Brevo (plano grátis com 300 e-mails/dia) | Conferir de novo antes de usar: planos grátis mudam. Ver `seguranca/recuperacao-acesso.md`. |
+| E-mails de conta (confirmação e nova senha) | Firebase Authentication | Decidido em 11/11/2026: e-mails do próprio Firebase, grátis, sem domínio próprio. Ver `seguranca/recuperacao-acesso.md`. |
 | Rota até um endereço | Links do Google Maps e do Waze | Sem chave. **Não usado** em Localizar prestador (decisão de 05/11). |
 | Distância | Cálculo próprio (Haversine) | Sem serviço externo. |
 | Hospedagem de teste | GitHub Pages | Grátis, mas os termos **não permitem** usar como site de negócio. Serve só para testes. |
-| Lançamento (a decidir no Ciclo 1) | Cloudflare (Pages/Workers + banco D1) | Plano grátis sem prazo: D1 com 5 GB, 5 milhões de leituras e 100 mil gravações por dia. |
+| Banco e login | Firebase (plano Spark) | Decidido em 09–11/11/2026: Firebase no começo, rever perto do fim de 2027. Hospedagem do lançamento: Ciclo 6. Cloudflare continua como alternativa. |
 | Alternativas de banco | Firebase Spark / Supabase Free | Firebase: grátis sem prazo, com cotas diárias. Supabase: o projeto **pausa após 1 semana sem uso**. |
 
 ## 12. Publicar no GitHub Pages
@@ -219,7 +219,7 @@ Aqui ficam os detalhes para quem mexe no código ou nas regras (antes no README 
 | 10–13 Cadastro | passo 1 de cada tipo (CPF, CNPJ, Prestador) |
 | 20 Perfil_Todos | ler, criar (passo 2), excluir |
 | 21–24 Perfil_CPF / CNPJ / Prestador / Adm: Editar | cada tipo edita só os SEUS campos; confere só o que mudou |
-| 25 Vitrine_Prestador | cartão público: clientes e adm leem; só o dono publica |
+| 25 Vitrine_Prestador / Vitrine_Cliente | cartão público: clientes e adm leem; só o dono publica · **v0.9.2:** "Serviços concluídos" só o cliente soma +1, no mesmo envio em que confirma o serviço (o prestador só repete o valor) |
 | 30 Reserva_Documento · 40 Config_Site | |
 | 50 Contatos_Orçamentos | cliente cria o contato; cada lado só muda o que é seu (situações: contato → orcado/nao-orcou/expirado → escolhido/nao-escolhido/cancelado/encerrado → concluido → prestado) |
 | 60 Avisos | só quem participa do contato avisa o outro lado; só o dono lê, marca como lido e apaga |
@@ -253,6 +253,7 @@ Ao mudar um limite, mude também na tela para a pessoa não digitar mais do que 
 ### Coleção `vitrine` (cartão público do prestador)
 - Atualizada sozinha quando o prestador abre ou salva o perfil, troca a logo ou liga/desliga Localização / Mostrar contatos.
 - Tem: nome, área, atividades secundárias, tipos de serviço (`categorias`), sobre, horário, cidades, bairro/cidade/UF, logo, WhatsApp (só se liberado) e ponto aproximado (~110 m, só com Localização ligada).
+- **Serviços concluídos** (`servicosConcluidos` + `ultimoPrestado`, v0.9.2): o cliente soma +1 no mesmo envio em que confirma o serviço (`concluido` → `prestado`); ao publicar, o prestador só repete o valor atual. Se o prestador não tiver cartão, a confirmação grava só o orçamento.
 - **Nunca** tem CPF/CNPJ, e-mail, telefone fixo ou endereço completo.
 - **Índice:** a busca usa `where("categorias", "array-contains", …)` — o Firestore cria esse índice sozinho (campo único).
 

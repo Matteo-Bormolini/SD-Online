@@ -46,12 +46,12 @@ Detalhes técnicos (como entra nas páginas, configuração inicial, mapa das á
 - Fotos ficam no próprio banco, compactadas (o Cloud Storage exige o plano pago desde 03/02/2026). 1 GiB ≈ 8 a 15 mil fotos. Cada abertura de foto conta no limite de 10 GiB/mês de download.
 
 ## Situação
-✅ pronto · ⬜ a fazer · ⏸️ pago (depois do MVP)
+✅ pronto · 🟠 pronto, falta teste real · ⬜ a fazer · ⏸️ pago (depois do MVP)
 
 - ✅ Login por e-mail, cadastro em 2 passos (CPF/CNPJ único), sair, nova senha, confirmação de e-mail.
 - ✅ Bloqueio de tentativas do login testado no site publicado (27/11/2026).
 - ✅ Perfis reais, cartão público do prestador (vitrine), contatos/orçamentos, sino, fotos grátis, divulgações da Home e comandos do adm.
 - ✅ Regras v0.8.6 publicadas e testadas no site publicado (25 e 26/11/2026).
-- 🟠 Avaliações (v0.9.1, regras área 90) — falta publicar as regras v0.9.1 e testar com contas reais.
+- 🟠 Regras **v0.9.2**: Avaliações (área 90) e "Serviços concluídos" +1 quando o cliente confirma (área 25) — publicadas em 01/12/2026; falta testar com contas reais.
 - ⬜ Revisão de segurança e LGPD — **Ciclo 5**. Login por CPF/CNPJ — depois do MVP.
 - ⏸️ Fotos no Storage, aviso por e-mail/celular, prazos automáticos sem abrir o site, cookie HttpOnly, selo automático, limpeza automática de contas e cadastros pendentes, consulta do CNPJ no servidor.

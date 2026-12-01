@@ -115,12 +115,11 @@ RECUPERACAO_JANELA_MIN=15
 
 ---
 
-## 6. O que funciona hoje (demonstração, sem servidor)
+## 6. O que funciona hoje (Firebase, desde v0.7.0)
 
 - Os 4 pop-ups, com progresso guardado ao fechar e confirmação de cancelamento.
-- Um "servidor de demonstração" dentro de `servicos/recuperacao.js` imita as respostas:
-  link com token de verdade (só o hash fica guardado na aba), 30 min, uso único, limite de 3 pedidos/15 min.
-- O link aparece na tela (na versão real ele só vai por e-mail).
-- Senha atual de teste para a regra "igual à anterior": **Porta verde da cozinha**.
+- "Esqueceu a senha?": o Firebase envia o link por e-mail (vale 1 hora, uso único); o link abre o pop-up do site.
+- "Esqueceu o login?": o login é só por e-mail no MVP; quem não lembra o e-mail fala com o Suporte (o site não mostra o e-mail de ninguém).
+- O "servidor de demonstração" saiu na v0.7.9. Ainda **não** existe: "nova senha igual à anterior" e o e-mail "Sua senha foi alterada".
 
 Referências: [OWASP Forgot Password](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) · [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)

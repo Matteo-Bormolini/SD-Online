@@ -575,7 +575,9 @@
       bairro: v.bairro || "", cidade: v.cidade || "", uf: v.uf || "", foto: v.foto || null,
       telefones: [{ numero: v.whatsapp || "", principal: true }], documento: "—", email: "",
       cobraVisita: typeof v.cobraVisita === "boolean" ? v.cobraVisita : null, valorVisita: v.valorVisita || 0,
-      fotosTrabalho: Array.isArray(v.fotosTrabalho) ? v.fotosTrabalho : []
+      fotosTrabalho: Array.isArray(v.fotosTrabalho) ? v.fotosTrabalho : [],
+      // v0.9.2: "Serviços concluídos" da vitrine (sobe quando o cliente confirma o serviço)
+      servicosAnteriores: Number(v.servicosConcluidos) || 0
     });
     vitrineAtual = { id, ...v };
     if (!categoriaVisita) categoriaVisita = (v.categorias || [])[0] || "";

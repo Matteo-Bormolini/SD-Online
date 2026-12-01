@@ -9,7 +9,7 @@ Senha: só no **Firebase Authentication** (com hash). Ninguém vê, nem o adm.
 | `usuarios` | uid do login | Dados da conta (por tipo, abaixo) | dono, adm | dono (só campos do seu tipo), adm | dono (junto com `documentos`), adm |
 | `cadastrosPendentes` | uid | Cadastro esperando o e-mail ser confirmado (`dados`, `criadoEm`) | dono, adm | dono | dono, adm |
 | `documentos` | `cpf-<11>` ou `cnpj-<14>` | `{ uid, tipo, criadoEm }` → 1 conta por CPF/CNPJ | adm | dono (junto com o perfil) | dono (ao excluir a conta), adm |
-| `vitrine` | uid do prestador | Cartão **público** (cópia resumida do perfil, sem CPF/CNPJ, e-mail ou endereço) | clientes, adm, o próprio | o próprio prestador | o próprio, adm |
+| `vitrine` | uid do prestador | Cartão **público** (cópia resumida do perfil, sem CPF/CNPJ, e-mail ou endereço) + `servicosConcluidos` (v0.9.2) | clientes, adm, o próprio | o próprio prestador · o cliente só soma +1 em `servicosConcluidos` ao confirmar o serviço (área 25) | o próprio, adm |
 | `configuracoes` | `site` | Comandos do site: `conferirDocumentos`, `mostrarDestaques` | todos | adm | — |
 | `orcamentos` | `<pedidoId>_<prestadorUid>` | 1 contato/orçamento por prestador em cada pedido | cliente e prestador dele, adm | cada lado só o que é seu (área 50) | cliente, prestador (se terminou), adm |
 | `avisos` | `<orcamentoId>_<tipo>` | Sino: 1 aviso de cada tipo por orçamento | quem recebe | quem participa do orçamento (tipo = situação real) | quem recebe |

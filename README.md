@@ -29,7 +29,7 @@ O cliente encontra, chama, compara orçamentos e combina tudo **direto com o pre
 2. **Chamar:** antes de abrir o WhatsApp, o site mostra se o prestador cobra visita e que a S.D não participa do pagamento. Prestador com contatos escondidos recebe um **"Pedir contato"**.
 3. **Orçar:** o prestador responde **"Fez orçamento?"** e preenche um resumo informativo (valor, validade, visita, materiais, prazo) para colocar na sua planilha de acompanhamento.
 4. **Comparar e decidir:** o cliente vê os orçamentos lado a lado e marca **"Fechei com este"** ou **"Não fechei com nenhum"** para atualizar no sistema do cliente e do prestador.
-5. **Finalizar:** o prestador marca **Concluído** e o cliente confirma → **Serviços realizados**.
+5. **Finalizar:** o prestador marca **Concluído** e o cliente confirma → **Serviços realizados** (e os **serviços concluídos** do prestador sobem).
 6. **Avaliar:** só quem teve o serviço confirmado avalia (estrelas + comentário), **anônimo** por padrão. A página **Avaliações** mostra tudo separado por área do serviço; o prestador pode responder.
 
 Também: **sino de avisos**, página **Seus Serviços** (quadro do prestador), **Suporte** com perguntas frequentes, perfil completo de cada tipo de conta, **Home do prestador** (comunicados, divulgações, eventos e grupos da área dele), **Home do cliente** (comunicados e anúncios) e, para o adm, **comandos do site**, **divulgações** e a barra **"Ver como"** (mostra o site como cada conta vê).
@@ -61,7 +61,7 @@ Detalhes de cada versão: [`docs/versoes.md`](docs/versoes.md).
 
 | Ciclo | Objetivo | Versão |
 |---|---|---|
-| 4 | Avaliar e finalizar: busca finalizada (v0.9.0), página Avaliações só de quem realizou (v0.9.1), filtro por avaliação na busca, fotos do serviço finalizado; textos legais no Ciclo 4 ou 5 | v0.9.x |
+| 4 | Avaliar e finalizar: busca finalizada (v0.9.0), página Avaliações só de quem realizou (v0.9.1), serviços concluídos automáticos e ajustes (v0.9.2), filtro por avaliação na busca (v0.9.3), fotos do serviço finalizado; textos legais no Ciclo 4 ou 5 | v0.9.x |
 | 5 | Segurança e LGPD (revisão completa, textos legais revisados, canal de contato, "baixar meus dados") | v0.10.0 |
 | 6 | Lançamento fechado (domínio, poucos usuários reais). Na última versão antes do MVP: apagar os exemplos ilustrativos | v1.0.0 |
 

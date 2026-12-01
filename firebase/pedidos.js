@@ -23,7 +23,7 @@
 import { db, auth, pronto, meusDados, mensagemErro, nomeCurto, COLECAO } from "./firebase.js";
 import {
   doc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, collection, query, where, limit,
-  serverTimestamp, Timestamp
+  serverTimestamp, Timestamp, increment
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 
 /* ---------- 1. CONFIGURAÇÃO ← MUDE AQUI (prazos iguais aos das regras do banco) ---------- */
@@ -272,9 +272,18 @@ const pegar = (id) => {
   if (!o) throw new Error("NAO_ENCONTRADO");
   return o;
 };
-async function mudar(id, campos, aviso) {
+// junto(lote, o) = outra gravação no MESMO envio (ex.: +1 em "Serviços concluídos" do prestador).
+// Se só ela falhar (prestador sem cartão na busca), grava só o orçamento.
+async function mudar(id, campos, aviso, junto) {
   const o = pegar(id);
-  await updateDoc(doc(db, COLECAO.orcamentos, id), { ...campos, atualizadoEm: serverTimestamp() });
+  const ref = doc(db, COLECAO.orcamentos, id), dados = { ...campos, atualizadoEm: serverTimestamp() };
+  if (junto) {
+    const lote = writeBatch(db);
+    lote.update(ref, dados);
+    junto(lote, o);
+    try { await lote.commit(); }
+    catch (e) { console.warn("[S.D] Envio junto recusado, gravando só o orçamento:", e.code || e); await updateDoc(ref, dados); }
+  } else await updateDoc(ref, dados);
   const memoria = { ...campos };
   // Campos de data (terminam em "Em") gravados com serverTimestamp() → "agora" na memória
   Object.keys(memoria).forEach((k) => { if (/Em$/.test(k) && !(memoria[k] instanceof Timestamp)) memoria[k] = agoraTs(); });
@@ -367,8 +376,10 @@ export async function excluir(id) {
   estado.lista = (estado.lista || []).filter((o) => o.id !== id);
   avisarMudanca();
 }
+// Cliente confirma o serviço → "Serviços concluídos" do prestador sobe +1 (v0.9.2; as regras conferem: área 25)
 export const confirmarConclusao = (id) =>
-  mudar(id, { situacao: SITUACAO.prestado, prestadoEm: serverTimestamp() }, (o) => avisarPrestador(o, AVISO.prestado));
+  mudar(id, { situacao: SITUACAO.prestado, prestadoEm: serverTimestamp() }, (o) => avisarPrestador(o, AVISO.prestado),
+    (lote, o) => lote.update(doc(db, COLECAO.vitrine, o.prestadorUid), { servicosConcluidos: increment(1), ultimoPrestado: id }));
 
 /* ---------- 8. LEMBRETES DO CLIENTE (calculados na tela, não gravados) ----------
    Pedido com orçamento recebido e sem "Fechei com este": lembra no 3º, 7º e 15º dia. */

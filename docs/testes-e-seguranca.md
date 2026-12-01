@@ -1,6 +1,14 @@
 # Testes e segurança
 
 
+## v0.9.2 — auditoria e "Serviços concluídos" (01/12/2026)
+- **Site publicado (navegador do app, sem login):** Início, login, Suporte e Termos no computador e no celular (375 px): 0 rolagem lateral. 25 endereços conferidos: o site no ar é a v0.9.1 do GitHub; 9 arquivos antigos ainda abriam (apagar no GitHub).
+- **Telas com conta (Chromium + banco FALSO, dados fictícios):** 5 contas (visitante, CPF, CNPJ, prestador, adm) × 2 telas (1280 e 375 px) = 32 aberturas: 0 erro de JS, 0 rolagem lateral. Mapa não carrega no computador de testes (rede bloqueada); já testado no site publicado em 27/11.
+- **Serviços concluídos (8 verificações, 0 falhas):** perfil público antes = 0 · cliente confirma → orçamento "prestado" e cartão com `servicosConcluidos` 1 · perfil público = 1 · prestador abre o perfil (republica o cartão) e o número continua 1 · prestador sem cartão: a confirmação grava só o orçamento · 0 erros de JS.
+- **NÃO testado:** regras do banco v0.9.2 (o emulador do Firestore continua sem download neste ambiente) → regras publicadas em 01/12; falta testar com contas reais.
+- **Achados para o Ciclo 5 (análise das regras):** sem limite de contatos e fotos por conta (foto de pedido é aceita antes de o contato existir) → alguém pode lotar o 1 GiB grátis · cartão da busca: nome e WhatsApp não são conferidos com o perfil · contato: nome do prestador e serviço vêm do cliente sem conferir com o cartão · conferir no Google Cloud se a chave da API está restrita ao endereço do site.
+- **Leituras:** a página Avaliações lê até 200 avaliações por abertura → cerca de 250 aberturas por dia esgotam as 50 mil leituras grátis. Serve para o lançamento pequeno; rever se crescer.
+
 ## v0.9.1 — página Avaliações (30/11/2026, Chromium + banco FALSO em memória)
 - **64 verificações, 0 falhas:** áreas na ordem da busca, 1ª aberta; prestadores pela média; "Ver mais"; anônima por padrão e nome só quando autorizado; data só com o mês; avaliar (nota obrigatória, 4 estrelas = "Bom", gravado sem cliente/orçamento/data exata, avaliação + item privado no **mesmo envio**); editar (5 estrelas, anônima, "editada"); filtros (minhas, nota, área, nome, só com comentário, ordem) guardados no endereço e de volta ao recarregar; excluir (avaliação + item privado juntos; serviço volta para "Para avaliar"); `?prestador=` e `?avaliar=`; Serviços realizados com a nota ou "Avaliar"; perfil do prestador (média 4,3 e as 3 mais novas); prestador (resumo, barras, só as dele, responder, só sem resposta, apagar resposta); adm (vê todas, exclui); excluir a conta (cliente e prestador); 360/320/768/1920 px, claro e escuro.
 - **Achado e corrigido:** as barras do Resumo usavam `style` no HTML, bloqueado pela regra de segurança (CSP). Agora a largura é posta pelo JavaScript.

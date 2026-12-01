@@ -46,6 +46,6 @@ Também:
 ## Situação
 ✅ pronto · 🟠 pronto, falta teste real · ⬜ a fazer
 
-- 🟠 Página completa (v0.9.1, US26) — testada só no computador de testes. Falta publicar as regras v0.9.1 e testar com contas reais (cliente, prestador e adm).
+- 🟠 Página completa (v0.9.1, US26) — testada só no computador de testes. Regras publicadas (v0.9.2, 01/12); falta testar com contas reais (cliente, prestador e adm).
 - ⬜ Fotos do serviço finalizado junto com a avaliação — **Ciclo 4** (US54).
 - ⬜ Filtro por avaliação na busca de prestadores — logo depois desta página (**Ciclo 4**).

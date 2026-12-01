@@ -17,7 +17,7 @@ Elas **nunca** podem ficar no GitHub.
 - Chave enviada por engano: cancele no serviço e gere outra. Apagar o arquivo não basta, o histórico do GitHub guarda tudo.
 
 ## Situação
-✅ pronto · 🟡 só na demonstração · ⬜ a fazer
+✅ pronto · ⬜ a fazer
 
 - ✅ Modelo `.env.example` e `.gitignore` (criados pelo GitHub em 11/11/2026: arquivos com ponto no começo não sobem arrastando).
 - ✅ Ciclo 2 sem chaves secretas: a chave do Firebase é pública por natureza (quem protege são as regras) e as APIs de CNPJ não pedem chave.

@@ -24,6 +24,7 @@ A "vitrine" do prestador: empresa, fotos e avaliações.
 ## Quadro de serviços
 - Desde a **v0.8.7** fica na página **Seus Serviços** (`seus-servicos/`). Botão **Seus Serviços** na barra do perfil.
 - Links antigos (`#servicos`) abrem a página nova sozinhos. No perfil fica só o número de **serviços concluídos**.
+- **Serviços concluídos (v0.9.2):** sobe sozinho quando o cliente confirma o serviço. O cliente vê o número do cartão público; o prestador vê a soma dos seus serviços confirmados.
 
 ## Regras da tela
 - **Botões de excluir e editar pedem confirmação** ("Tem certeza?") antes de agir.
@@ -35,7 +36,8 @@ A "vitrine" do prestador: empresa, fotos e avaliações.
 | `index.html` / `perfil-prestador.css` / `perfil-prestador.js` | Página, visual e regras (dados reais da conta). |
 
 ## Situação
-✅ pronto · ⬜ a fazer
+✅ pronto · 🟠 pronto, falta teste real · ⬜ a fazer
 
 - ✅ Perfil e visão do cliente com dados reais (US08, US09, US24).
 - ✅ Quadro movido para **Seus Serviços** (v0.8.7).
+- 🟠 Avaliações (v0.9.1) e "Serviços concluídos" automático (v0.9.2) — regras v0.9.2 publicadas (01/12); falta testar com contas reais.

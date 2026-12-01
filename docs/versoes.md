@@ -17,7 +17,8 @@ Versões de teste no meio de um Ciclo: `vX.Y.Z-alpha.N`.
 | v0.8.0 | Fim do Ciclo 3 (encontrar e pedir) |
 | v0.9.0 | Ciclo 4: busca finalizada (filtros novos, ordem, "Atende sua região") |
 | v0.9.1 | Ciclo 4: página Avaliações |
-| v0.9.2 | Ciclo 4: filtro por avaliação na busca |
+| v0.9.2 | Ciclo 4: ajustes da auditoria (Serviços concluídos, docs, releases) |
+| v0.9.3 | Ciclo 4: filtro por avaliação na busca |
 | v0.9.x | Fim do Ciclo 4 (avaliar e finalizar) |
 | v0.10.0 | Fim do Ciclo 5 (segurança e LGPD, textos legais revisados) |
 | v1.0.0 | Lançamento fechado |
@@ -26,6 +27,7 @@ Versões de teste no meio de um Ciclo: `vX.Y.Z-alpha.N`.
 
 | Versão | Data | O que entrou |
 |---|---|---|
+| v0.9.2 | 01/12/2026 | **Ajustes da auditoria.** **Serviços concluídos** do prestador sobe quando o cliente confirma o serviço (número no cartão público; regras área 25: só o cliente daquele serviço soma +1, no mesmo envio). Decidido: "Fechei com este" vale antes do orçamento (anotação). Docs atualizados (guia técnico sem o modo demonstração, padrão global, recuperação de acesso, testes, READMEs). Releases: títulos no padrão, "Anterior · Próxima" corrigidos e v0.7.0 sem "alpha". 9 arquivos antigos apagados do GitHub (`suporte/suporte.js`, apagado sem querer, voltou). Regras do banco: **v0.9.2** (publicadas em 01/12). |
 | v0.9.1 | 30/11/2026 | **Página Avaliações.** Separada por área do serviço, em blocos (Área → Prestador → Avaliação), com filtros (área, prestador, nota, ordem, só com comentário, só as minhas, só sem resposta). Cliente: **Para avaliar** (serviços confirmados), estrelas + comentário + "Mostrar meu nome", editar e excluir. Prestador: **Resumo** (média e barras) e **Responder**. Adm: **Excluir** (moderação). Só quem teve o serviço confirmado avalia, 1 vez por serviço; anônima por padrão (sem quem avaliou, sem o orçamento, só o mês). Perfil do prestador com média real e as 3 mais novas; **Sua Avaliação** / **Avaliar** em Serviços realizados; botão **Avaliações** nas Homes. Excluir a conta apaga as avaliações. Regras do banco: **área 90** (coleções `avaliacoes` e `avaliacoesFeitas`). |
 | v0.9.0 | 30/11/2026 | **Busca finalizada (início do Ciclo 4).** Filtros novos em Localizar prestador: nome · **Localização** (até 5/10/20/50 km ou **Minha região**) · **Dias** (Seg a Sex / Sáb e Dom) · **Horário de atendimento** (barra com início e fim, 00:00 a 23:59) · **Atende emergência**; dias e horário conferem todas as faixas do prestador (antes só a 1ª). Filtro de preço da visita retirado. Botões **Limpar filtros · Do mais perto · Do mais longe**. Etiqueta **"Atende sua região"** (raio de atendimento ou cidade atendida). Filtros e ordem guardados no endereço: voltar do perfil não perde nada (US20). "Carregando prestadores…" ao trocar de tipo. Componente **datahora** ganhou a barra de horas (`faixaHoras`). Página Seus Serviços na pasta `seus-servicos/` (sai `localizar-condominios/`). Mapa dos clientes (US45) retirado. Backlog sem as histórias riscadas. Regras do banco **não mudaram**. |
 | v0.8.7 | 26–27/11/2026 | **Seus Serviços, Suporte enxuto e segurança confirmada.** Quadro do prestador saiu do perfil e virou a página **Seus Serviços** (blocos: Resumo · Quadro · Encerrados; no celular, uma etapa aberta por vez); sino, Home e perfil levam para lá. Suporte: 5 perguntas frequentes (abre e fecha), 3 dicas de segurança e prazo de resposta; assistente de demonstração retirado. Rodapé com 2 links (Termos de uso · Privacidade); páginas legais só com os títulos. Página e menu **Sobre nós** retirados. Regras do banco **não mudaram**. Segurança testada no site real com adm, cliente CPF e prestador: aviso falso no sino negado (cliente e prestador, 8 tentativas); aviso verdadeiro continua chegando (1 por tipo, sem duplicar); evento do adm marcado para Elétrica aparece só para o prestador de Elétrica (o de Marcenaria não); cliente não lê eventos de prestador; orçamento acima de R$ 10 milhões mostra "Máximo: R$ 10.000.000,00" e não salva. **Verificação das páginas (27/11):** cada README com a situação real (o que está pronto, o que foi testado no site publicado e o que falta, com o Ciclo); pasta `localizar-condominios/` renomeada para `seus-servicos/`; `CONTEXTO-PARA-IA.md` retirado (objetivo no README principal, regras técnicas no guia técnico); README do Firebase para o uso do dia a dia; mapa e bloqueio de tentativas do login testados no site publicado; filtro por avaliação volta no Ciclo 4; segurança e LGPD terminam no Ciclo 5. |
@@ -40,8 +42,7 @@ Versões de teste no meio de um Ciclo: `vX.Y.Z-alpha.N`.
 | v0.7.7–v0.7.8 | 17/11/2026 | Regras do banco (só texto): cadastro passava do limite de 1.000 cálculos do Firebase. |
 | v0.7.6 | 13/11/2026 | **Segurança do banco** (após os 187 testes de 12/11): cadastro em 2 passos (perfil e reserva do CPF/CNPJ só depois de confirmar o e-mail); dígitos do CPF/CNPJ conferidos nas regras; tipo da conta guardado na reserva; limite de tamanho em cada campo e lista fechada de campos; CSP em todas as páginas. |
 | v0.7.5 | 11/11/2026 | **Fim do Ciclo 2.** Correções da auditoria: arquivos da alpha.2 nas pastas certas e README restaurado; botão do adm "Conferir CPF e CNPJ" (modo teste); consulta do CNPJ do prestador (CNPJá/CNPJ.ws); cadastro parado no meio não prende o e-mail; aviso de e-mail confirmado em todas as páginas; regras do banco (configurações do site, selo `verificado` só pelo adm, reserva do documento só some junto com o perfil); `.gitignore`; backlog e decisões atualizados. |
-| v0.7.0-alpha.2 | 11/11/2026 | Senha mínima de 6 caracteres (antes 12), no site e no Firebase. |
-| v0.7.0-alpha.1 | 11/11/2026 | Firebase: pasta `firebase/` (login, cadastro com CPF/CNPJ único, sair, esqueci a senha pelo pop-up, confirmação de e-mail, perfil real com editar/excluir, botões liga/desliga salvos) e regras do banco (`firebase/firestore.rules`). Login só por e-mail no MVP. Modo demonstração desligado. |
+| v0.7.0 | 11/11/2026 | **Firebase ligado.** Pasta `firebase/` (login, cadastro com CPF/CNPJ único, sair, esqueci a senha pelo pop-up, confirmação de e-mail, perfil real com editar/excluir, botões liga/desliga salvos) e regras do banco (`firebase/firestore.rules`). Login só por e-mail no MVP. Modo demonstração desligado. Senha mínima de 6 caracteres (antes 12). *(Saiu em 2 prévias no mesmo dia, alpha.1 e alpha.2; a release ficou só "v0.7.0" em 01/12/2026.)* |
 | v0.6.1 | 11/11/2026 | Release "Fim do Ciclo 1" + nova frase da Home. |
 | v0.6.0 | 11/11/2026 | Fim do Ciclo 1: decisões fechadas (servidor Firebase, CNPJ conferido com selo, sem domínio no 1º ano). |
 | v0.6.0-alpha.2 | 09/11/2026 | Decisões do funcionamento do pedido (fotos 3 obrigatórias até 6; sem contraproposta); quadro: A orçar expira em 10 dias, só o cliente finaliza (Prestados); aviso quando "Mostrar meus contatos" está desligado; botão também no cadastro do Prestador; backlog com parceiros/ofertas e explicação das versões. |
@@ -53,6 +54,23 @@ Versões de teste no meio de um Ciclo: `vX.Y.Z-alpha.N`.
 | v0.3.0 | 30/10/2026 | READMEs, backlog e fluxos. |
 | v0.2.0-alpha.1 | 30/10/2026 | Página Suporte. |
 | v0.0.0 | — | Perfis. |
+
+## Versões sem release própria (anotado em 01/12/2026)
+
+Entraram na release seguinte. Nada a criar: o código delas está dentro da release indicada.
+
+| Versão | Data | Está na release |
+|---|---|---|
+| v0.1.0 | — | Não existiu (v0.0.0 → v0.2.0-alpha.1). |
+| v0.6.0-alpha.1 e alpha.2 | 09/11/2026 | v0.6.0 e v0.6.1 |
+| v0.7.0-alpha.1 e alpha.2 | 11/11/2026 | v0.7.0 (título sem "alpha") |
+| v0.7.7 e v0.7.8 | 17/11/2026 | v0.7.9 |
+| v0.8.1 | 19/11/2026 | v0.8.2 |
+| v0.8.3 | 23/11/2026 | v0.8.4 |
+| v0.8.5 | 24/11/2026 | v0.8.6 |
+
+- **"Anterior · Próxima"** de cada release aponta para a release que existe (ex.: v0.8.2 → anterior v0.8.0).
+- A tag `v0.7.0` aponta para o commit `9f5bd9b` (13/11, criado depois da v0.7.6). O código do "Firebase ligado" está nos commits `4b3bc0d` e `fee1b1e` (11/11). A tag fica como está (não apagar versões antigas).
 
 Tags apagadas em 11/11/2026 por estarem fora do padrão: `0.7.0` (sem "v", trocada por `v0.7.0-alpha.1`) e `v.0.6.0` (repetia a `v0.6.0`).
 

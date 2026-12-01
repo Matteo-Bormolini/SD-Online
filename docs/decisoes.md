@@ -4,6 +4,14 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 
 ## 1. Registro datado
 
+### 01/12/2026 — v0.9.2 · ajustes da auditoria (pedidos do Matteo)
+- **"Fechei com este" antes do orçamento: pode.** O cliente pode ter fechado direto, fora do app; no site é só uma **anotação** (o orçamento continua informativo).
+- **Serviços concluídos** (perfil do prestador) sobe **sozinho** quando o cliente **confirma** o serviço (Prestados). O número fica no cartão público (`vitrine.servicosConcluidos`) e só o cliente daquele serviço soma +1, no mesmo envio da confirmação (regras área 25). Serviços confirmados antes da v0.9.2 não entram no número que o cliente vê.
+- **9 arquivos antigos** saem do GitHub (não eram usados, mas ainda abriam no site): `localizar-condominios/` (4), `CONTEXTO-PARA-IA.md`, `home/sobre.html`, `politica-privacidade/responsabilidade.html`, `suporte/assistente.js`, `suporte/assistente-regras.md`.
+- **Eventos de teste** ("TESTE Claude… (apagar)") ficam no banco por enquanto. Saem junto com os exemplos ilustrativos, na última versão antes do MVP.
+- **Releases:** todos os títulos no padrão "vX.Y.Z — Nome" (travessão). A release da tag `v0.7.0` perde o "alpha": **v0.7.0 — Firebase ligado**. Versões sem release própria ficam anotadas em `versoes.md`. "Anterior · Próxima" de cada release aponta para a release que existe.
+- **Versões do Ciclo 4:** v0.9.2 = ajustes da auditoria · v0.9.3 = filtro por avaliação na busca.
+
 ### 30/11/2026 — v0.9.1 · página Avaliações (sugestão do Claude; o Matteo pode mudar depois)
 - **Página própria** (não é um filtro da busca). A busca ganha o **filtro por avaliação** logo depois.
 - **Separada por área do serviço** (os mesmos tipos da busca), em blocos dentro de blocos: **Área → Prestador → Avaliação**. Áreas abrem e fecham; cada prestador mostra 3 e "Ver mais".

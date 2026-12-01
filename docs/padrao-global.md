@@ -1,12 +1,12 @@
-# Site S.D — Padrão global de TODAS as páginas (atualizado 23/10/2026)
+# Site S.D — Padrão global de TODAS as páginas (atualizado 01/12/2026)
 
 Regra: toda página nova parte de `modelo-pagina/index.html`. NÃO recriar NavBar, Rodapé, cores, botões ou campos dentro de cada página — alterar só nos arquivos globais:
 
 | Parte | Arquivo |
 |---|---|
 | Cores, fontes, botões, links, mensagens | `configuracoes/base.css` |
-| Caminhos, menu, rodapé, ícones, sessão de demonstração | `configuracoes/config.js` |
-| Quem vê o quê | `seguranca/acesso.js` + `seguranca/permissoes.json` |
+| Caminhos, menu, rodapé, ícones, sessão da tela | `configuracoes/config.js` |
+| Quem vê o quê (tela) | `seguranca/acesso.js` (os dados: regras do banco, `firebase/firestore.rules`) |
 | Barra do topo | `navbar/navbar.css` + `navbar/navbar.js` |
 | Rodapé | `rodape/rodape.css` + `rodape/rodape.js` |
 | Campos de formulário | `componentes/formulario/formulario.css` |
@@ -23,14 +23,14 @@ Regra: toda página nova parte de `modelo-pagina/index.html`. NÃO recriar NavBa
 
 ## NavBar
 - Fundo vinho #800000, textos brancos; fixa no topo; hover #5C0000 com contorno branco.
-- 6 itens: Início · Serviços 🔒 · Seus Serviços 🔒 · Sobre nós · Políticas · Suporte.
+- 5 itens: Início · Serviços 🔒 · Seus Serviços 🔒 · Políticas · Suporte ("Sobre nós" saiu na v0.8.7).
 - 🔒 visitante → login com destino. Logado → só os itens permitidos para o tipo (prestador não vê "Serviços"; clientes não veem "Seus Serviços"; adm vê os dois).
-- Direita: tema (lua/sol); visitante: Entrar + Criar conta; logado: Meu perfil + Sair.
+- Direita: tema (lua/sol); visitante: Entrar + Criar conta; logado: sino de avisos + Meu perfil + Sair.
 - Menu compacto (3 riscos) abaixo de 1260px; fecha com Esc ou clique fora.
 
 ## Rodapé
 - Marca (sem frase) · Navegação · Baixe o app (selos oficiais das lojas; "Em breve"; escondido no app).
-- Linha de baixo: © à esquerda; Política da empresa · Termos de uso · Responsabilidade · Privacidade à direita.
+- Linha de baixo: © à esquerda; Termos de uso · Privacidade à direita (2 links desde a v0.8.7).
 - Aviso: Suporte é só para erros e melhorias da plataforma.
 
 ## Cores

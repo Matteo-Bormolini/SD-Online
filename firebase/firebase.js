@@ -495,7 +495,11 @@ async function publicarVitrine(perfil) {
   const dados = await meusDados(true).catch(() => null);
   if (!dados || dados.tipo !== "prestador") return false;
   try {
-    await setDoc(doc(db, COLECAO.vitrine, u.uid), montarVitrine(dados, dados.interruptores));
+    const v = montarVitrine(dados, dados.interruptores);
+    // v0.9.2: "Serviços concluídos" é somado pelo CLIENTE ao confirmar o serviço → aqui só repete o valor atual
+    const atual = await getDoc(doc(db, COLECAO.vitrine, u.uid)).catch(() => null);
+    if (atual && atual.exists()) ["servicosConcluidos", "ultimoPrestado"].forEach((c) => { if (c in atual.data()) v[c] = atual.data()[c]; });
+    await setDoc(doc(db, COLECAO.vitrine, u.uid), v);
     return true;
   } catch (e) { console.warn("[S.D] Vitrine não atualizada:", e.code || e); return false; }
 }
