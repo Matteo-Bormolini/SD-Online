@@ -82,7 +82,9 @@ Hoje (01/12/2026): **Ciclos 1, 2 e 3 concluídos (v0.6.0 a v0.8.7). Ciclo 4 em a
 - [x] **v0.9.2 · Fotos do serviço finalizado** (01/12): cliente junta até 6 fotos ao confirmar ou depois em Serviços realizados; prestador vê em Prestados (US54, US25).
 - [ ] Matteo: publicar as regras v0.9.2 de novo (áreas 00, 50 e 70: fotos do serviço).
 - [ ] Matteo: testar com contas reais (cliente avalia, prestador responde, adm exclui; cliente confirma serviço → "Serviços concluídos" sobe).
-- [ ] Textos legais (US28) — Ciclo 4 ou 5.
+- [x] **v0.9.3 · Termos de Uso e Política de Privacidade** (02/12): 1 documento em cada página, sumário, campos `[ ]` em `config.js → legal`; aceite obrigatório no cadastro + pop-up para contas existentes (US28).
+- [ ] Matteo: publicar as regras **v0.9.3** (aceite) **antes** de subir os arquivos e testar (cadastro novo + pop-up numa conta antiga).
+- [ ] Matteo: decidir e preencher responsável, CPF/CNPJ, cidade e e-mail próprio da S.D (`config.js → legal`) antes de divulgar ao público.
 
 ### ⬜ Depois (na ordem)
 - **Ciclo 5 · Segurança e LGPD (v0.10.0):** US32–US34 + correções de [`testes-e-seguranca.md`](testes-e-seguranca.md) + textos legais revisados e canal de contato (US28). **Segurança e LGPD terminam aqui** (decisão de 27/11).
@@ -183,7 +185,7 @@ Prioridade: **M** obrigatória no MVP · **S** importante · **C** desejável.
 | Nº | História | Prior. | Ciclo | Situação |
 |---|---|---|---|---|
 | US27 | Tirar dúvidas e enviar sugestões. | M | — | ✅ (e-mail definido em 09/11) |
-| US28 | Ler termos, privacidade e responsabilidades em linguagem simples (com advogado). Textos no Ciclo 4 ou 5; revisão final e canal de contato no Ciclo 5. | M | 4–5 | 🟠 páginas com títulos (v0.8.7) |
+| US28 | Ler termos, privacidade e responsabilidades em linguagem simples (com advogado). Textos no Ciclo 4 ou 5; revisão final e canal de contato no Ciclo 5. | M | 4–5 | 🟠 textos e aceite prontos (v0.9.3); faltam dados `[ ]`, e-mail próprio e revisão com advogado |
 | US29 | Sobre nós (história da empresa). Página retirada na v0.8.7. | S | Depois | ⬜ |
 
 ### Servidor, segurança e LGPD

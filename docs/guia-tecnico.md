@@ -212,12 +212,12 @@ Aqui ficam os detalhes para quem mexe no código ou nas regras (antes no README 
 |---|---|
 | 00 Geral: Interruptores | `EXIGIR_EMAIL_CONFIRMADO`, `ANO_MINIMO` (1975), `DIAS_PARA_RESPONDER` (10), `FOTOS_PEDIDO_OBRIGATORIAS` e `FOTOS_SERVICO_OBRIGATORIAS` (false até pagar o Storage) |
 | 01 Geral: Funções de apoio | texto, lista, booleano… |
-| 02 Geral: Campos comuns | e-mail, telefones, botões, foto (até 60.000 caracteres), ponto no mapa, endereço |
+| 02 Geral: Campos comuns | e-mail, telefones, botões, foto (até 60.000 caracteres), ponto no mapa, endereço · **v0.9.3:** `aceite` { versao AAAA-MM-DD, em = hora do servidor } |
 | 03 Geral: CPF e CNPJ | dígitos verificadores |
 | 04 Geral: Horário da semana | até 3 faixas (dias + horas) + observação |
 | 05 Geral: Visita e lista de fotos | `cobraVisita` + `valorVisita` (até R$ 100.000) · lista de até 12 fotos `{ id, legenda/area }` |
-| 10–13 Cadastro | passo 1 de cada tipo (CPF, CNPJ, Prestador) |
-| 20 Perfil_Todos | ler, criar (passo 2), excluir |
+| 10–13 Cadastro | passo 1 de cada tipo (CPF, CNPJ, Prestador) · `aceite` opcional e conferido (vai para o perfil no passo 2) |
+| 20 Perfil_Todos | ler, criar (passo 2), excluir · **v0.9.3:** o adm não muda o `aceite` de outra conta |
 | 21–24 Perfil_CPF / CNPJ / Prestador / Adm: Editar | cada tipo edita só os SEUS campos; confere só o que mudou |
 | 25 Vitrine_Prestador / Vitrine_Cliente | cartão público: clientes e adm leem; só o dono publica · **v0.9.2:** "Serviços concluídos" só o cliente soma +1, no mesmo envio em que confirma o serviço (o prestador só repete o valor) |
 | 30 Reserva_Documento · 40 Config_Site | |

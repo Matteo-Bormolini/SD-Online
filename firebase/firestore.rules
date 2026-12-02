@@ -1,5 +1,5 @@
 rules_version = '2';
-// S.D — REGRAS DO BANCO v0.9.2 (01/12/2026, com fotos do serviço finalizado) · tudo que não está liberado aqui é PROIBIDO · 1 CPF/CNPJ = 1 conta
+// S.D — REGRAS DO BANCO v0.9.3 (02/12/2026, com aceite dos Termos) · tudo que não está liberado aqui é PROIBIDO · 1 CPF/CNPJ = 1 conta
 // Limite do Firebase: 1.000 cálculos por pedido → cada área confere só os SEUS campos e, ao editar, só os que mudaram.
 // Áreas: 00-05 Geral · 10-13 Cadastro · 20-24 Perfil · 25 Vitrine · 30 Reserva CPF/CNPJ · 40 Comandos do site
 //        50 Contatos/Orçamentos · 60 Avisos (sino) · 70 Fotos · 80 Divulgações (Home) · 90 Avaliações
@@ -47,8 +47,14 @@ service cloud.firestore {
     // ===== 02 · Campos comuns (todas as contas) =====
     function camposComuns() {
       return ['email', 'atualizadoEm', 'telefones', 'interruptores', 'foto', 'local',
-              'cep', 'endereco', 'numero', 'complemento', 'bairro', 'cidade', 'uf'];
+              'cep', 'endereco', 'numero', 'complemento', 'bairro', 'cidade', 'uf', 'aceite'];
     }
+    // v0.9.3 · Aceite dos Termos: { versao: "AAAA-MM-DD", em: hora do servidor } · só a própria conta grava, ninguém apaga
+    function aceiteValido(a) {
+      return a is map && a.keys().hasOnly(['versao', 'em']) && a.versao is string
+        && a.versao.matches('20[0-9]{2}-[01][0-9]-[0-3][0-9]') && a.em == request.time;
+    }
+    function aceite(d, k) { return !('aceite' in k) || ('aceite' in d && aceiteValido(d.aceite)); }
     // Telefones: até 5 × { numero: até 11 dígitos, principal: true/false }
     function tel(l, i) {
       return l.size() <= i || (l[i] is map && l[i].keys().hasOnly(['numero', 'principal'])
@@ -79,7 +85,7 @@ service cloud.firestore {
         && texto(d, k, 'complemento', 60) && texto(d, k, 'bairro', 80) && texto(d, k, 'cidade', 80) && digitos(d, k, 'uf', '([A-Z]{2})?');
     }
     function comunsOk(d, k) {
-      return texto(d, k, 'email', 254) && telefones(d, k) && interruptores(d, k) && foto(d, k) && local(d, k)
+      return texto(d, k, 'email', 254) && telefones(d, k) && interruptores(d, k) && foto(d, k) && local(d, k) && aceite(d, k)
         && (!k.hasAny(['cep', 'endereco', 'numero', 'complemento', 'bairro', 'cidade', 'uf']) || enderecoOk(d, k));
     }
 
@@ -153,13 +159,14 @@ service cloud.firestore {
         && p.get('cep', '').matches('[0-9]{0,8}') && p.get('uf', '').matches('([A-Z]{2})?')
         && p.get('telefones', []).size() <= 1 && tel(p.get('telefones', []), 0)
         && p.get('interruptores', {}).keys().hasOnly(['localizacao', 'mostrar-contatos', 'compartilhar-dados-cpf'])
-        && p.get('interruptores', {}).values().hasOnly([true, false]);
+        && p.get('interruptores', {}).values().hasOnly([true, false])
+        && (!('aceite' in p) || aceiteValido(p.aceite));               // v0.9.3: vai para o perfil no passo 2
     }
 
     // ===== 11 · Cadastro CPF =====
     function cadastroCpf(p) {
       return p.keys().hasOnly(['tipo', 'email', 'documento', 'telefones', 'interruptores', 'cep', 'endereco', 'numero', 'complemento',
-                               'bairro', 'cidade', 'uf', 'nome', 'compartilharDados', 'compartilharDadosEm'])
+                               'bairro', 'cidade', 'uf', 'nome', 'compartilharDados', 'compartilharDadosEm', 'aceite'])
         && p.get('documento', '').matches('[0-9]{11}') && txt(p, 'nome', 120) && txt(p, 'compartilharDadosEm', 30)
         && p.get('compartilharDados', false) is bool;
     }
@@ -167,7 +174,7 @@ service cloud.firestore {
     // ===== 12-13 · Cadastro CNPJ e Prestador (+ consulta do CNPJ, só prestador) =====
     function cadastroEmpresa(p) {
       return p.keys().hasOnly(['tipo', 'email', 'documento', 'telefones', 'interruptores', 'cep', 'endereco', 'numero', 'complemento',
-                               'bairro', 'cidade', 'uf', 'razaoSocial', 'responsavelNome', 'autorizacaoExibir', 'cnpjConsulta'])
+                               'bairro', 'cidade', 'uf', 'razaoSocial', 'responsavelNome', 'autorizacaoExibir', 'cnpjConsulta', 'aceite'])
         && p.get('documento', '').matches('[0-9A-Z]{12}[0-9]{2}') && txt(p, 'razaoSocial', 150) && txt(p, 'responsavelNome', 120)
         && p.get('autorizacaoExibir', false) is bool
         && (!('cnpjConsulta' in p) || (p.tipo == 'prestador' && consultaOk(p.cnpjConsulta)));
@@ -204,11 +211,11 @@ service cloud.firestore {
       // Excluir: junto com a reserva do CPF/CNPJ, ou o adm
       allow delete: if ehAdm() || (eDono(uid) && !existsAfter(caminho('documentos', resource.data.documentoChave)));
 
-      // Editar: dono só os campos do SEU tipo (21-24) · adm tudo menos tipo, documento e criação · k = campos que mudaram
+      // Editar: dono só os campos do SEU tipo (21-24) · adm tudo menos tipo, documento, criação e o aceite de outra conta · k = campos que mudaram
       allow update: if editar(request.resource.data.diff(resource.data).affectedKeys());
       function editar(k) {
         return (eDono(uid) && donoOk(k) && porTipo(resource.data.tipo, novo(), k))
-            || (ehAdm() && !k.hasAny(['tipo', 'documento', 'documentoChave', 'criadoEm']) && admCamposOk(novo(), k)
+            || (ehAdm() && !k.hasAny(['tipo', 'documento', 'documentoChave', 'criadoEm', 'aceite']) && admCamposOk(novo(), k)
                 && porTipo(resource.data.tipo, novo(), k.difference(camposAdm().toSet())));
       }
       // O dono NUNCA muda: tipo, documento, criação, consulta do CNPJ, campos do adm e "destaque"

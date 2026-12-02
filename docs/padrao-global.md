@@ -30,7 +30,7 @@ Regra: toda página nova parte de `modelo-pagina/index.html`. NÃO recriar NavBa
 
 ## Rodapé
 - Marca (sem frase) · Navegação · Baixe o app (selos oficiais das lojas; "Em breve"; escondido no app).
-- Linha de baixo: © à esquerda; Termos de uso · Privacidade à direita (2 links desde a v0.8.7).
+- Linha de baixo: © à esquerda; Termos de Uso · Política de Privacidade à direita (2 links; nomes padronizados na v0.9.3).
 - Aviso: Suporte é só para erros e melhorias da plataforma.
 
 ## Cores

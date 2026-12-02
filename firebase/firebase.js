@@ -23,6 +23,8 @@
         orçamentos e avisos). Eles importam { db, auth, pronto } daqui.
      9. Home do prestador (v0.8.2): carrega firebase/divulgacoes.js SÓ na
         página inicial e no Perfil do adm (aba "Divulgações", v0.8.3).
+    10. Aceite dos Termos (v0.9.3): grava versão + hora no cadastro e mostra o
+        pop-up "Li e aceito" a quem ainda não aceitou a versão atual (seção 10d).
 
    SEGURANÇA: a apiKey abaixo PODE ficar pública (é assim no Firebase).
    Quem protege os dados são as REGRAS do banco: firebase/firestore.rules.
@@ -66,7 +68,10 @@ const CONFIG_SITE_PADRAO = { conferirDocumentos: true, mostrarDestaques: true };
 // Tipos que a própria pessoa pode criar (adm só é marcado pelo console)
 const TIPOS_CADASTRO = ["cliente-cpf", "cliente-cnpj", "prestador"];
 // Campos que a pessoa NÃO pode mudar sozinha (as regras do banco também bloqueiam)
-const PROTEGIDOS = ["tipo", "documento", "documentoChave", "email", "criadoEm", "tags", "avaliacao", "servicosAnteriores", "cargoBase", "verificado", "cnpjConsulta"];
+// "aceite" (v0.9.3): só muda pelo pop-up dos Termos (registrarAceite), nunca pelo "Salvar" do perfil
+const PROTEGIDOS = ["tipo", "documento", "documentoChave", "email", "criadoEm", "tags", "avaliacao", "servicosAnteriores", "cargoBase", "verificado", "cnpjConsulta", "aceite"];
+// Versão em vigor dos Termos de Uso e da Política de Privacidade (configuracoes/config.js → legal.versao)
+const versaoTermos = () => (window.SD && window.SD.config && window.SD.config.legal && window.SD.config.legal.versao) || "";
 // Valor da visita técnica (R$): limite igual ao das regras do banco ← MUDE AQUI
 const MAX_VALOR_VISITA = 100000;
 // Botões liga/desliga que NÃO são salvos pela própria pessoa
@@ -103,7 +108,8 @@ const ERROS = {
   SEM_LOGIN: "Sua sessão terminou. Entre de novo.",
   CADASTRO_INCOMPLETO: "O cadastro anterior com este e-mail ficou incompleto e foi apagado. Crie a conta de novo.",
   EMAIL_NAO_CONFIRMADO: "Falta confirmar o e-mail. Abra o link que enviamos (confira também o spam) para concluir o cadastro.",
-  SEM_CADASTRO_PENDENTE: "Não encontramos um cadastro esperando confirmação. Crie a conta de novo."
+  SEM_CADASTRO_PENDENTE: "Não encontramos um cadastro esperando confirmação. Crie a conta de novo.",
+  ACEITE_OBRIGATORIO: "Para criar a conta, marque que leu e aceita os Termos de Uso."
 };
 const mensagemErro = (e) => ERROS[(e && e.code) || e] || "Não foi possível concluir agora. Tente de novo em instantes.";
 // Erro com código próprio (para as telas tratarem)
@@ -241,6 +247,10 @@ async function cadastrar(dados) {
   if (!configurado) throw erro("NAO_CONFIGURADO");
   const { senha, ...resto } = dados;
   if (!TIPOS_CADASTRO.includes(resto.tipo)) throw erro("permission-denied");
+  // Aceite dos Termos (v0.9.3): a tela manda true; aqui vira { versão, hora do servidor }.
+  // Vai junto com os dados do passo 1 e passa para o perfil no passo 2 (regras áreas 10 e 20).
+  if (resto.aceite !== true || !versaoTermos()) throw erro("ACEITE_OBRIGATORIO");
+  resto.aceite = { versao: versaoTermos(), em: serverTimestamp() };
   const email = String(resto.email).trim().toLowerCase();
 
   await persistencia(false);
@@ -624,6 +634,8 @@ async function sincronizarSessao() {
       if (u.email && dados.email !== u.email) {
         try { await updateDoc(doc(db, COLECAO.usuarios, u.uid), { email: u.email, atualizadoEm: serverTimestamp() }); } catch (_) { /* tenta na próxima */ }
       }
+      // v0.9.3: ainda não aceitou a versão atual dos Termos → pop-up (seção 10d)
+      avisoTermosGlobal(dados);
     }
   }
 
@@ -694,6 +706,86 @@ async function avisoEmailGlobal() {
   });
   caixa.append(botao);
   main.prepend(caixa);
+}
+
+/* ---------- 10d. ACEITE DOS TERMOS (todas as páginas, v0.9.3) ----------
+   Conta logada que ainda não aceitou a versão ATUAL (configuracoes/config.js → legal.versao)
+   vê um pop-up: abre os 2 documentos em outra aba, marca "Li e aceito" e confirma.
+   Grava usuarios/{uid}.aceite = { versao, em: hora do servidor } (regras: áreas 02 e 20).
+   Não dá para fechar sem aceitar (só "Sair da conta"). Não aparece nas páginas dos
+   próprios documentos (data-pagina="politicas"), para a pessoa conseguir ler. */
+async function registrarAceite() {
+  await pronto;
+  const u = auth && auth.currentUser;
+  if (!u) throw erro("SEM_LOGIN");
+  const versao = versaoTermos();
+  await updateDoc(doc(db, COLECAO.usuarios, u.uid), { aceite: { versao, em: serverTimestamp() }, atualizadoEm: serverTimestamp() });
+  cacheDados.promessa = null;
+  return versao;
+}
+
+function avisoTermosGlobal(dados) {
+  const versao = versaoTermos();
+  const corpo = document.body;
+  if (!versao || !dados || !corpo || corpo.dataset.pagina === "politicas") return;
+  if (dados.aceite && dados.aceite.versao === versao) return;        // já aceitou esta versão
+  if (document.getElementById("sd-aceite-termos") || typeof HTMLDialogElement !== "function") return;
+  const SD = window.SD;
+  const url = (pagina) => (SD ? SD.urlPagina(pagina) : "#");
+  const novo = (tag, atributos = {}, filhos = []) => {
+    const e = document.createElement(tag);
+    Object.entries(atributos).forEach(([k, v]) => e.setAttribute(k, v));
+    [].concat(filhos).forEach((f) => e.append(f));
+    return e;
+  };
+  const link = (pagina, texto) => novo("a", { class: "link", href: url(pagina), target: "_blank", rel: "noopener" }, [texto]);
+  const dataBr = versao.split("-").reverse().join("/");
+  const jaAceitou = !!(dados.aceite && dados.aceite.versao);          // tinha aceitado uma versão antiga
+
+  const caixa = novo("input", { type: "checkbox", id: "sd-aceite-caixa" });
+  const msg = novo("div", { class: "mensagem", role: "alert" });
+  const confirmar = novo("button", { type: "button", class: "btn" }, ["Confirmar e continuar"]);
+  const sairConta = novo("a", { class: "btn", href: url("sair") }, ["Sair da conta"]);
+  const janela = novo("dialog", { class: "modal modal-largo", id: "sd-aceite-termos", "aria-labelledby": "sd-aceite-titulo", "aria-describedby": "sd-aceite-texto" }, [
+    novo("h2", { id: "sd-aceite-titulo" }, [jaAceitou ? "Atualizamos os Termos de Uso e a Política de Privacidade" : "Termos de Uso e Política de Privacidade"]),
+    novo("p", { id: "sd-aceite-texto" }, [
+      "Para continuar usando a S.D, leia os ", link("termos", "Termos de Uso"), " e a ", link("privacidade", "Política de Privacidade"),
+      ` (versão de ${dataBr}). Os links abrem em outra aba.`
+    ]),
+    novo("div", { class: "aceite-termos-check" }, [
+      caixa,
+      novo("label", { for: "sd-aceite-caixa" }, ["Li e aceito os Termos de Uso, li a Política de Privacidade e declaro ter 18 anos ou mais."])
+    ]),
+    msg,
+    novo("div", { class: "modal-acoes" }, [sairConta, confirmar])
+  ]);
+
+  janela.addEventListener("cancel", (e) => e.preventDefault());       // Esc não fecha sem aceitar
+  caixa.addEventListener("change", () => { msg.className = "mensagem"; msg.textContent = ""; });
+  confirmar.addEventListener("click", async () => {
+    if (!caixa.checked) {
+      msg.className = "mensagem atencao";
+      msg.textContent = "Marque a caixa para confirmar que leu e aceita os Termos de Uso.";
+      caixa.focus();
+      return;
+    }
+    confirmar.disabled = true;
+    confirmar.setAttribute("aria-busy", "true");
+    try {
+      await registrarAceite();
+      janela.close();
+      janela.remove();
+    } catch (e) {
+      msg.className = "mensagem erro";
+      msg.textContent = mensagemErro(e);
+      confirmar.disabled = false;
+      confirmar.removeAttribute("aria-busy");
+    }
+  });
+
+  corpo.append(janela);
+  janela.showModal();
+  caixa.focus();
 }
 
 /* ---------- 11. BOTÕES LIGA/DESLIGA → BANCO ----------

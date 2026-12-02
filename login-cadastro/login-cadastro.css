@@ -78,6 +78,12 @@
 .privacidade .campo-check { align-items: flex-start; }
 .privacidade .campo-check input { margin-top: .125rem; }
 
+/* Aceite dos Termos de Uso (v0.9.3): obrigatório, logo acima do botão de criar a conta */
+.aceite-termos { display: flex; flex-direction: column; gap: .375rem; }
+.aceite-termos .campo-check { align-items: flex-start; }
+.aceite-termos .campo-check input { margin-top: .25rem; }
+.aceite-termos label { line-height: 1.6; }
+
 /* Já conectado */
 .login-conectado { max-width: 45rem; }
 .login-conectado h2 { margin: 0 0 .5rem; font-size: 1.25rem; }

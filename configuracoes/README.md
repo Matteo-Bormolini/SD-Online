@@ -6,7 +6,7 @@ O "painel de controle" do site. Tudo que vale para o site inteiro fica aqui, **u
 | Arquivo | Para que serve |
 |---|---|
 | `base.css` | Cores (claro e escuro), letras, botões, links, mensagens, pop-ups e **botões liga/desliga**. |
-| `config.js` | Links das páginas, itens do menu e do rodapé, ícones, tema escuro salvo, sessão da tela e a **lista única de serviços** (área principal + atividades secundárias + aviso de taxa). |
+| `config.js` | Links das páginas, itens do menu e do rodapé, ícones, tema escuro salvo, sessão da tela a **lista única de serviços** (área principal + atividades secundárias + aviso de taxa) e os **dados legais** (`legal`: versão dos Termos, responsável e e-mail). |
 | `interruptores.js` | **Lista de todos os botões liga/desliga**: nome, o que faz, se começa ligado ou desligado, quem tem e onde fica. |
 
 ## Como mudar
@@ -15,6 +15,7 @@ O "painel de controle" do site. Tudo que vale para o site inteiro fica aqui, **u
 - Se um botão começa ligado ou desligado → `interruptores.js`, campo `padrao` (`true` = ligado).
 - Aviso que aparece quando o botão está desligado → campo `avisoDesligado`.
 - Ver todos os botões → Perfil do adm → aba **Administração**.
+- Responsável, CPF/CNPJ, cidade e e-mail dos Termos e da Privacidade → `config.js`, parte `legal`. Nova versão dos textos → `legal.versao` (todos aceitam de novo).
 
 ## Padrão dos botões liga/desliga
 - Desligado = **cinza escuro**. Ligado = **vinho**.

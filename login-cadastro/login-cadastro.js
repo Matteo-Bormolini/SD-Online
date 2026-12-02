@@ -236,8 +236,22 @@
         window.SD_INTERRUPTORES_LIGAR(caixa);
       }
 
+      // Aceite dos Termos (v0.9.3): obrigatório. Os links abrem em outra aba (o formulário não se perde).
+      // A versão e a hora do aceite são gravadas pelo firebase.js (cadastrar) → usuarios.aceite
+      const linkDoc = (pagina, texto) => el("a", { class: "link", href: SD.urlPagina(pagina), target: "_blank", rel: "noopener" }, [texto]);
+      const caixaAceite = el("input", { id: `${id}-aceite`, name: "aceite", type: "checkbox", required: true, "aria-describedby": `${id}-aceite-erro` });
+      caixaAceite.addEventListener("change", () => limparErro(caixaAceite));
+      const aceite = el("div", { class: "aceite-termos" }, [
+        el("div", { class: "campo campo-check" }, [
+          caixaAceite,
+          el("label", { for: `${id}-aceite` }, ["Li e aceito os ", linkDoc("termos", "Termos de Uso"), ", li a ", linkDoc("privacidade", "Política de Privacidade"),
+            " e declaro ter 18 anos ou mais.", el("span", { class: "obrigatorio", "aria-hidden": "true" }, [" *"])])
+        ]),
+        el("span", { class: "campo-erro", id: `${id}-aceite-erro` })
+      ]);
+
       const msg = el("div", { class: "mensagem", role: "alert" });
-      const form = el("form", { novalidate: true }, [grade, privacidade, msg, el("button", { type: "submit", class: "btn btn-grande" }, [tipo.botao])]);
+      const form = el("form", { novalidate: true }, [grade, privacidade, aceite, msg, el("button", { type: "submit", class: "btn btn-grande" }, [tipo.botao])]);
       form.addEventListener("submit", (e) => { e.preventDefault(); enviarCadastro(id, form, msg); });
 
       const subtitulo = el("p", { class: "login-texto" }, [tipo.sub]);
@@ -292,6 +306,11 @@
     }
     if (senha2.value && senha2.value !== senha.value) erro(senha2, "As senhas não conferem.");
 
+    // Aceite dos Termos de Uso (obrigatório para criar a conta)
+    const aceite = pegar("aceite");
+    limparErro(aceite);
+    if (!aceite.checked) erro(aceite, "Para criar a conta, marque que leu e aceita os Termos de Uso.");
+
     if (primeiroErro) {
       U.mostrarMensagem(msg, "erro", "Confira os campos destacados.");
       primeiroErro.focus();
@@ -314,7 +333,8 @@
       documento: id === "cpf" ? U.soDigitos(v("cpf")) : U.normalizarCnpj(v("cnpj")),
       telefones: [{ numero: U.soDigitos(v("tel")), principal: true }],
       ...enderecos[id].ler(),
-      interruptores: {}
+      interruptores: {},
+      aceite: document.getElementById(`${id}-aceite`).checked   // true → firebase.js grava versão + hora
     };
     if (id === "cpf") {
       dados.nome = v("nome");

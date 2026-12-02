@@ -5,7 +5,7 @@
 <!-- Segurança (CSP): só carrega o que está nesta lista. Explicação e como mudar: seguranca/csp.md -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tiles.openfreemap.org https://www.google.com; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://viacep.com.br https://brasilapi.com.br https://open.cnpja.com https://publica.cnpj.ws https://servicodados.ibge.gov.br https://nominatim.openstreetmap.org https://tiles.openfreemap.org https://cdn.jsdelivr.net; worker-src 'self' blob:; child-src blob:; frame-src https://plataforma-sdonline.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Termos de uso — S.D Serviços Digitais</title>
+<title>Termos de Uso — S.D Serviços Digitais</title>
 <!-- Padrão do site (mesma ordem em todas as páginas) -->
 <link rel="stylesheet" href="../configuracoes/base.css">
 <link rel="stylesheet" href="../navbar/navbar.css">
@@ -15,21 +15,170 @@
 <script src="../configuracoes/config.js" defer></script>
 <script src="../navbar/navbar.js" defer></script>
 <script src="../rodape/rodape.js" defer></script>
+<script src="politicas.js" defer></script>
 <!-- Firebase (login e banco). Sempre o ÚLTIMO script, com type="module" -->
 <script type="module" src="../firebase/firebase.js"></script>
 </head>
 <body data-pagina="politicas" data-logado="nao" data-raiz="../">
 <header id="sd-navbar"></header>
 <main class="pagina politicas" id="conteudo">
-  <!-- Textos finais no Ciclo 4 ou 5. Cada documento = 1 bloco -->
-  <section class="doc-bloco" id="termos-de-uso" aria-labelledby="t-termos-de-uso">
-    <h1 id="t-termos-de-uso">Termos de uso</h1>
-    <p class="doc-vazio">Página em desenvolvimento.</p>
+<!-- TERMOS DE USO (documento único desde a v0.9.3; antes: Termos de uso + Termo de responsabilidade)
+     Campos entre [ ] e a data: preenchidos por politicas.js a partir de configuracoes/config.js → legal (MUDE LÁ). -->
+<article class="doc" aria-labelledby="doc-titulo">
+
+  <header class="doc-cabecalho">
+    <h1 id="doc-titulo">Termos de Uso</h1>
+    <p class="doc-data">Última atualização: <time data-legal="data" datetime="2026-12-02">02/12/2026</time></p>
+    <p>Estes Termos explicam as regras para usar a S.D Serviços Digitais (“S.D”). Ao criar uma conta, você declara que leu e aceita estes Termos e que leu a <a href="privacidade.html">Política de Privacidade</a>. Se não concordar, não use a plataforma.</p>
+  </header>
+
+  <nav class="doc-sumario" aria-labelledby="sumario-titulo">
+    <h2 id="sumario-titulo">Sumário</h2>
+    <ol>
+      <li><a href="#responsavel">Quem é o responsável</a></li>
+      <li><a href="#o-que-faz">O que a S.D faz e o que não faz</a></li>
+      <li><a href="#conta">Quem pode usar e sua conta</a></li>
+      <li><a href="#publicacoes">Conteúdo publicado e avaliações</a></li>
+      <li><a href="#proibido">O que não é permitido</a></li>
+      <li><a href="#denuncias">Denúncias e moderação</a></li>
+      <li><a href="#prestadores">Prestadores independentes</a></li>
+      <li><a href="#responsabilidade">Limitação de responsabilidade</a></li>
+      <li><a href="#funcionamento">Funcionamento do site</a></li>
+      <li><a href="#exclusao">Suspensão e exclusão da conta</a></li>
+      <li><a href="#propriedade">Propriedade intelectual</a></li>
+      <li><a href="#mudancas">Mudanças, lei e foro</a></li>
+    </ol>
+  </nav>
+
+  <section class="doc-secao" id="responsavel" aria-labelledby="h-responsavel">
+    <h2 id="h-responsavel">1. Quem é o responsável</h2>
+    <p>A S.D está em fase inicial e é mantida por:</p>
+    <ul class="doc-dados">
+      <li><strong>Responsável:</strong> <span data-legal="responsavel">[NOME DO RESPONSÁVEL]</span></li>
+      <li><strong>CPF ou CNPJ:</strong> <span data-legal="documento">[CPF OU CNPJ]</span></li>
+      <li><strong>Cidade:</strong> <span data-legal="cidade">[CIDADE/UF]</span></li>
+      <li><strong>Contato:</strong> <span data-legal="email">[E-MAIL DE CONTATO]</span> ou a página <a href="../suporte/index.html">Suporte</a></li>
+    </ul>
   </section>
-  <section class="doc-bloco" id="termo-de-responsabilidade" aria-labelledby="t-termo-de-responsabilidade">
-    <h2 id="t-termo-de-responsabilidade">Termo de responsabilidade</h2>
-    <p class="doc-vazio">Página em desenvolvimento.</p>
+
+  <section class="doc-secao" id="o-que-faz" aria-labelledby="h-o-que-faz">
+    <h2 id="h-o-que-faz">2. O que a S.D faz e o que não faz</h2>
+    <p>A S.D é um catálogo de prestadores de serviço. Ela ajuda clientes a encontrar profissionais, inclusive perto de onde estão, e a falar com eles.</p>
+    <p><strong>A S.D faz:</strong></p>
+    <ul>
+      <li>mostra o cartão dos prestadores e a busca por tipo de serviço, distância e avaliação;</li>
+      <li>permite chamar o prestador pelo WhatsApp ou pelo “Pedir contato”;</li>
+      <li>registra o contato e o orçamento informativo, envia avisos dentro do site e guarda avaliações.</li>
+    </ul>
+    <p><strong>A S.D não faz:</strong></p>
+    <ul>
+      <li>não contrata nem executa os serviços anunciados;</li>
+      <li>não participa da negociação e não define preços, prazos ou condições;</li>
+      <li>não recebe, não repassa e não guarda pagamentos dos serviços;</li>
+      <li>não garante que uma negociação seja fechada.</li>
+    </ul>
+    <p>O orçamento registrado no site é só informativo: não obriga cliente nem prestador.</p>
+    <p>A S.D é gratuita para clientes e prestadores. Se um dia houver destaque pago ou anúncios, eles serão marcados como tais e avisados antes nos Comunicados.</p>
   </section>
+
+  <section class="doc-secao" id="conta" aria-labelledby="h-conta">
+    <h2 id="h-conta">3. Quem pode usar e sua conta</h2>
+    <ul>
+      <li>Só pessoas com <strong>18 anos ou mais</strong>.</li>
+      <li><strong>Cliente CPF:</strong> pessoa física. <strong>Cliente CNPJ:</strong> empresa ou condomínio; quem cadastra declara que pode representá-lo. <strong>Prestador:</strong> empresa com CNPJ ativo, inclusive MEI.</li>
+      <li>Uma conta por CPF ou CNPJ. O tipo da conta não muda depois do cadastro; para trocar, exclua a conta e cadastre de novo.</li>
+      <li>Informe dados verdadeiros e mantenha-os atualizados. O cadastro só termina depois que você confirma o e-mail.</li>
+      <li>A senha é pessoal. Se suspeitar de uso indevido, troque a senha e avise o Suporte.</li>
+    </ul>
+  </section>
+
+  <section class="doc-secao" id="publicacoes" aria-labelledby="h-publicacoes">
+    <h2 id="h-publicacoes">4. Conteúdo publicado e avaliações</h2>
+    <ul>
+      <li>Quem publica responde pelo que publica: dados do perfil, descrição dos serviços, qualificações, certificações, fotos e valores informados.</li>
+      <li>Publique só o que é verdadeiro e o que você tem direito de usar. Fotos, marcas e imagens de outras pessoas ou empresas, só com autorização.</li>
+      <li>O conteúdo continua sendo seu. Você autoriza a S.D a guardar e mostrar esse conteúdo dentro da plataforma, sem custo, enquanto ele estiver publicado.</li>
+      <li>As fotos são reduzidas e regravadas antes do envio; assim saem os dados escondidos no arquivo, como a localização.</li>
+      <li><strong>Avaliações:</strong> só avalia o cliente que confirmou o serviço como realizado, uma vez por serviço. Elas são anônimas, a menos que o cliente escolha mostrar o nome. Quem avaliou pode editar ou excluir; o prestador pode responder.</li>
+    </ul>
+  </section>
+
+  <section class="doc-secao" id="proibido" aria-labelledby="h-proibido">
+    <h2 id="h-proibido">5. O que não é permitido</h2>
+    <ul>
+      <li>Perfil falso, dados de outra pessoa ou conta em nome de terceiros sem autorização.</li>
+      <li>Informação enganosa: qualificação que não tem, preço que não vai cumprir ou foto de trabalho que não é seu.</li>
+      <li>Avaliação falsa, paga, de serviço que não aconteceu ou feita para prejudicar concorrente.</li>
+      <li>Conteúdo ofensivo, discriminatório ou ilegal, ou que exponha outras pessoas (rostos, documentos, placas ou endereços visíveis sem autorização).</li>
+      <li>Spam, golpes ou uso dos contatos obtidos na S.D para propaganda não pedida ou venda de dados.</li>
+      <li>Oferecer serviço sem a licença, o registro ou a certificação que a lei exige.</li>
+      <li>Tentar acessar dados ou áreas sem permissão, burlar regras, copiar dados em massa ou sobrecarregar o site.</li>
+    </ul>
+  </section>
+
+  <section class="doc-secao" id="denuncias" aria-labelledby="h-denuncias">
+    <h2 id="h-denuncias">6. Denúncias e moderação</h2>
+    <ul>
+      <li>Para denunciar um perfil, foto, avaliação ou outro conteúdo, escreva para <span data-legal="email">[E-MAIL DE CONTATO]</span> ou use o <a href="../suporte/index.html">Suporte</a>. Diga o que é, onde está e o motivo.</li>
+      <li>A S.D não tem monitoramento automático e não confere antes o que é publicado. As denúncias são analisadas pela administração em até 3 dias úteis.</li>
+      <li>Conteúdo que desrespeite a lei ou estes Termos pode ser removido, e a conta pode ser suspensa ou excluída.</li>
+      <li>Ordens judiciais e pedidos de autoridades são cumpridos conforme a lei.</li>
+    </ul>
+  </section>
+
+  <section class="doc-secao" id="prestadores" aria-labelledby="h-prestadores">
+    <h2 id="h-prestadores">7. Prestadores independentes</h2>
+    <p>Os prestadores são profissionais e empresas independentes. O cadastro na S.D, por si só, não cria vínculo de emprego, subordinação, sociedade, representação comercial ou exclusividade com a S.D. Cada prestador define seus preços, prazos e forma de trabalho e pode usar outras plataformas.</p>
+  </section>
+
+  <!-- Seção em destaque (pedido do Matteo): limitação de responsabilidade -->
+  <section class="doc-secao doc-destaque" id="responsabilidade" aria-labelledby="h-responsabilidade">
+    <h2 id="h-responsabilidade">8. Limitação de responsabilidade</h2>
+    <p>A S.D aproxima clientes e prestadores. O serviço é combinado e feito entre eles, e cada um responde pelo que combina e faz.</p>
+    <h3>O que a S.D confere</h3>
+    <p>No cadastro, se o CPF ou o CNPJ é válido e, no caso do prestador, se o CNPJ está ativo na Receita Federal (consulta pública). Atividades, certificações, experiência e fotos são <strong>declaradas pelo próprio prestador</strong>.</p>
+    <h3>O que a S.D não garante</h3>
+    <ul>
+      <li>qualificação técnica, idoneidade ou antecedentes dos prestadores;</li>
+      <li>qualidade, resultado, preço, prazo, disponibilidade ou garantia dos serviços;</li>
+      <li>que as informações publicadas pelos usuários sejam verdadeiras.</li>
+    </ul>
+    <h3>O que fica entre cliente e prestador</h3>
+    <p>Orçamento, negociação, contratação, pagamento, execução, garantia e eventual reembolso, inclusive o que for combinado fora do site (WhatsApp, telefone ou pessoalmente). O prestador responde pelo serviço que presta, conforme a lei.</p>
+    <h3>Pelo que a S.D responde</h3>
+    <p>Pelos próprios atos: falhas da plataforma, cuidado com os dados pessoais que guarda e atendimento às denúncias, nos termos da lei. Nada nestes Termos afasta direitos garantidos pelo Código de Defesa do Consumidor ou por outras leis.</p>
+    <p class="doc-dica"><strong>Antes de contratar:</strong> veja as avaliações, confira documentos e combine valor, prazo e garantia por escrito. A S.D nunca pede sua senha nem pagamento.</p>
+  </section>
+
+  <section class="doc-secao" id="funcionamento" aria-labelledby="h-funcionamento">
+    <h2 id="h-funcionamento">9. Funcionamento do site</h2>
+    <p>Fazemos o possível para manter a S.D no ar e segura, mas podem acontecer manutenções, atualizações, falhas e interrupções. Funções podem mudar ou sair. Paradas programadas são avisadas nos Comunicados sempre que possível.</p>
+  </section>
+
+  <section class="doc-secao" id="exclusao" aria-labelledby="h-exclusao">
+    <h2 id="h-exclusao">10. Suspensão e exclusão da conta</h2>
+    <ul>
+      <li>Você pode excluir sua conta quando quiser, em <strong>Meu perfil → Excluir perfil</strong>. O que é apagado está na <a href="privacidade.html#prazos">Política de Privacidade</a>.</li>
+      <li>A S.D pode suspender ou excluir contas que desrespeitem a lei ou estes Termos, informando o motivo quando possível.</li>
+      <li>Cadastros que não confirmarem o e-mail podem ser apagados.</li>
+    </ul>
+  </section>
+
+  <section class="doc-secao" id="propriedade" aria-labelledby="h-propriedade">
+    <h2 id="h-propriedade">11. Propriedade intelectual</h2>
+    <p>O nome, a marca, o logotipo, a identidade visual, o layout, o código-fonte e os componentes originais da S.D pertencem ao responsável pela plataforma e não podem ser usados sem autorização. A S.D não reivindica a propriedade do conteúdo dos usuários nem de marcas de terceiros. Os mapas e outros serviços de terceiros seguem as licenças de seus donos.</p>
+  </section>
+
+  <section class="doc-secao" id="mudancas" aria-labelledby="h-mudancas">
+    <h2 id="h-mudancas">12. Mudanças, lei e foro</h2>
+    <ul>
+      <li>Estes Termos podem ser atualizados. Mudanças importantes são avisadas nos Comunicados e, ao entrar na conta, você verá um aviso para ler e aceitar a nova versão. A data no topo indica a versão em vigor.</li>
+      <li>Se não concordar com uma mudança, você pode excluir a conta.</li>
+      <li>Valem as leis do Brasil. Quando houver relação de consumo, você pode buscar seus direitos no foro do seu domicílio. Nos demais casos, fica eleito o foro da comarca de <span data-legal="cidade">[CIDADE/UF]</span>, salvo regra legal diferente.</li>
+    </ul>
+  </section>
+
+</article>
 </main>
 <footer id="sd-rodape"></footer>
 </body>

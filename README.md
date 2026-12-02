@@ -85,7 +85,7 @@ Lista completa: [`docs/backlog.md`](docs/backlog.md). **Regra do MVP: nada pago.
 | [`seus-servicos/`](seus-servicos/) | Seus Serviços: quadro de contatos e orçamentos do prestador |
 | [`avaliacoes/`](avaliacoes/) | Avaliações por área do serviço: avaliar, ver, responder |
 | [`suporte/`](suporte/) | Dúvidas, sugestões, perguntas frequentes e dicas |
-| [`politica-privacidade/`](politica-privacidade/) | Termos de uso e Privacidade (textos no Ciclo 4 ou 5) |
+| [`politica-privacidade/`](politica-privacidade/) | Termos de Uso e Política de Privacidade (com aceite no cadastro e pop-up) |
 | [`fotos/`](fotos/) · [`modelo-pagina/`](modelo-pagina/) · [`chaves-api/`](chaves-api/) | Imagens, modelo de página nova e modelo de chaves |
 | [`docs/`](docs/) | Backlog, decisões, versões, testes e guia técnico |
 

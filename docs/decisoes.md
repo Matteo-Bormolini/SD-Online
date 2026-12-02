@@ -4,6 +4,13 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 
 ## 1. Registro datado
 
+### 02/12/2026 — v0.9.3 · Termos de Uso e Política de Privacidade (pedidos do Matteo)
+- **1 documento por página:** `termos.html` = **Termos de Uso** (o antigo "Termo de responsabilidade" virou a seção 8, Limitação de responsabilidade, em destaque) · `privacidade.html` = **Política de Privacidade** (a "Política da empresa" saiu; o essencial dela já está nos 2 textos). Nomes padronizados em todo o site.
+- **Identificação ainda não decidida (MVP):** responsável, CPF/CNPJ, cidade e e-mail ficam entre `[ ]`, num lugar só: `configuracoes/config.js → legal`. Sem advogado por enquanto; revisão antes da v1.0.0.
+- **Aceite:** caixa obrigatória no cadastro ("Li e aceito os Termos de Uso, li a Política de Privacidade e declaro ter 18 anos ou mais") + pop-up para quem ainda não aceitou a versão atual. A Política é "li" (ciência), não "aceito": os dados não são tratados com base em consentimento genérico.
+- **Versão dos textos** = `legal.versao` (data). Mudou algo importante → troca a data e avisa nos Comunicados; todos aceitam de novo.
+- **Regras v0.9.3:** `aceite` só a própria conta grava (hora do servidor), ninguém apaga, o adm não muda o de outra conta. No cadastro (passo 1) é opcional nas regras, para não travar quem já tinha cadastro pendente; o pop-up cobre quem ficou sem.
+
 ### 01/12/2026 — v0.9.2 · ajustes da auditoria (pedidos do Matteo)
 - **"Fechei com este" antes do orçamento: pode.** O cliente pode ter fechado direto, fora do app; no site é só uma **anotação** (o orçamento continua informativo).
 - **Serviços concluídos** (perfil do prestador) sobe **sozinho** quando o cliente **confirma** o serviço (Prestados). O número fica no cartão público (`vitrine.servicosConcluidos`) e só o cliente daquele serviço soma +1, no mesmo envio da confirmação (regras área 25). Serviços confirmados antes da v0.9.2 não entram no número que o cliente vê.

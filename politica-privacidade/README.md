@@ -1,25 +1,35 @@
-# Políticas, termos e privacidade
+# Termos de Uso e Política de Privacidade
 
-Os documentos com as regras da S.D, em linguagem simples.
+Os 2 documentos legais da S.D, em linguagem simples.
 
-## Páginas (v0.8.7: 2 páginas, 2 documentos em cada)
-| Arquivo | Documentos (1 bloco cada) |
+## Para que serve
+- Dizer as regras de uso, o que a S.D faz e não faz e os limites de responsabilidade (**Termos de Uso**).
+- Dizer quais dados a S.D usa, quem vê, por quanto tempo e como pedir (**Política de Privacidade**, LGPD).
+
+## Páginas (v0.9.3: 1 documento em cada)
+| Arquivo | O que é |
 |---|---|
-| `index.html` | Menu "Políticas": atalhos para os 4 documentos. |
-| `termos.html` | Termos de uso · Termo de responsabilidade |
-| `privacidade.html` | Política de privacidade (LGPD) · Política da empresa |
-| `politicas.css` | Visual dos blocos e dos atalhos. |
+| `index.html` | Menu "Políticas": atalhos para os 2 documentos. |
+| `termos.html` | **Termos de Uso** (12 seções; a 8, Limitação de responsabilidade, fica em destaque). Juntou o antigo "Termo de responsabilidade". |
+| `privacidade.html` | **Política de Privacidade** (12 seções, com tabelas de dados, controles, serviços externos, prazos e cookies). Juntou a antiga "Política da empresa". |
+| `politicas.css` | Visual: sumário, seções, destaque e tabelas (no celular cada linha vira um bloco). |
+| `politicas.js` | Preenche nome, CPF/CNPJ, cidade, e-mail e data a partir de `configuracoes/config.js` → `legal`. |
 
-Rodapé (linha de baixo): **Termos de uso** e **Privacidade** (`configuracoes/config.js` → `rodapeDocumentos`).
+Rodapé: **Termos de Uso** · **Política de Privacidade** (`configuracoes/config.js` → `rodapeDocumentos`).
 
-## O que os textos precisam dizer
-- A S.D **só aproxima** cliente e prestador. Não intermedeia o serviço, não recebe nem garante pagamentos.
-- O cliente não paga nada. O prestador pode assinar o **destaque** (mensal, cancela quando quiser).
-- O site pode ter **anúncios**.
-- Quais dados a S.D pede, por quê, quem vê, por quanto tempo guarda e como pedir para apagar.
-- Pedidos encerrados são apagados 1 ano depois.
-- Canal para denunciar conteúdo (avaliações, fotos) e prazo de resposta.
+## Como mudar
+- **Dados do responsável e e-mail** (hoje entre `[ ]`): só em `configuracoes/config.js` → `legal`. Aparecem nas 2 páginas.
+- **Mudou o texto de forma importante?** Troque a data em `legal.versao` (AAAA-MM-DD) **e** avise nos Comunicados. Toda conta logada verá o pop-up para aceitar de novo.
+- Mudou um dado, uma tela ou um serviço externo do site? Atualize a tabela certa da Privacidade.
+
+## Aceite (v0.9.3)
+- **Cadastro:** caixa obrigatória "Li e aceito os Termos de Uso, li a Política de Privacidade e declaro ter 18 anos ou mais".
+- **Contas que já existem / versão nova:** pop-up em todas as páginas (menos estas), até aceitar ou sair.
+- Gravado no perfil: `usuarios.aceite = { versao, em }` (hora do servidor). Ninguém apaga; o adm não muda o de outra conta.
 
 ## Situação
-- ✅ Páginas com os títulos ("Página em desenvolvimento") — v0.8.7.
-- ⬜ Escrever os 4 textos — **Ciclo 4 ou 5** (US28).
+✅ pronto · 🟠 pronto, falta teste real · ⬜ a fazer
+
+- 🟠 Textos dos 2 documentos e aceite (cadastro + pop-up) — v0.9.3. Testado com banco falso; falta testar com as regras publicadas.
+- ⬜ Preencher os campos `[ ]` (responsável, CPF/CNPJ, cidade e e-mail próprio da S.D) antes de divulgar ao público.
+- ⬜ Revisão com advogado — antes da v1.0.0.

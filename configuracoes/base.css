@@ -217,6 +217,11 @@ img { height: auto; }
 /* Pop-up de confirmação (componentes/confirmacao): ícone de lápis para "editar" */
 .modal-icone.modal-icone-editar { color: var(--cor-info); background: var(--cor-info-fundo); }
 
+/* Pop-up do aceite dos Termos (v0.9.3, firebase/firebase.js seção 10d): aparece em qualquer página */
+.aceite-termos-check { display: flex; align-items: flex-start; gap: .625rem; margin-top: 1rem; font-size: .9375rem; font-weight: 500; line-height: 1.5; }
+.aceite-termos-check input { flex: none; width: 1.25rem; height: 1.25rem; margin: .125rem 0 0; accent-color: var(--cor-vinho); }
+.modal p .link { white-space: nowrap; }
+
 /* ---------- 10. BOTÃO LIGA/DESLIGA (interruptor) — PADRÃO DO SITE ----------
    Desligado = cinza escuro · Ligado = vinho. O estado também aparece
    em texto ("Ligado"/"Desligado"), para não depender só da cor.

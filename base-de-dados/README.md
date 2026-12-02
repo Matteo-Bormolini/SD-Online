@@ -32,7 +32,7 @@ avaliacoesFeitas/{clienteUid}.itens ──► avaliacoes/{id} e orcamentos/{id} 
 ```
 
 ## Campos de `usuarios`
-- **Todos:** `tipo` (cliente-cpf · cliente-cnpj · prestador · adm) · `email` · `documento` · `documentoChave` · `telefones` [{ numero, principal }] · `cep`, `endereco`, `numero`, `complemento`, `bairro`, `cidade`, `uf` · `local` { lat, lng, precisao } · `interruptores` { localizacao, mostrar-contatos, compartilhar-dados-cpf, destaque } · `foto` · `criadoEm`, `atualizadoEm`.
+- **Todos:** `tipo` (cliente-cpf · cliente-cnpj · prestador · adm) · `email` · `documento` · `documentoChave` · `telefones` [{ numero, principal }] · `cep`, `endereco`, `numero`, `complemento`, `bairro`, `cidade`, `uf` · `local` { lat, lng, precisao } · `interruptores` { localizacao, mostrar-contatos, compartilhar-dados-cpf, destaque } · `foto` · `aceite` { versao, em } (v0.9.3: aceite dos Termos; só a própria conta grava, ninguém apaga) · `criadoEm`, `atualizadoEm`.
 - **CPF:** `nome`, `compartilharDados`, `compartilharDadosEm`.
 - **CNPJ:** `razaoSocial`, `nomeFantasia`, `responsavelNome`, `responsavelCargo`, `tipoEstabelecimento`, `autorizacaoExibir`, `contatoNome`, `contatoFuncao`, `contatoTelefone`, `horarioVisitas`, `fotosLocal`.
 - **Prestador:** os do CNPJ (menos local/visitas) + `areaAtuacao`, `especialidades`, `certificacoes`, `sobre`, `anoInicio`, `raioKm`, `emergencia`, `horarioAtendimento`, `cidadesAtendidas`, `cobraVisita`, `valorVisita`, `fotosTrabalho`, `cnpjConsulta`. Antigos (só podem ser apagados): `horario`, `bairrosAtendidos`.

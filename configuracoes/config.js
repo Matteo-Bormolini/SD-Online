@@ -36,10 +36,10 @@
       cadastro:    "login-cadastro/index.html?acao=criar-conta",
       sair:        "login-cadastro/index.html?sair=1",
       avaliacoes:  "avaliacoes/index.html",
-      // Documentos legais (v0.8.7: 2 páginas, cada uma com 2 títulos)
+      // Documentos legais (v0.9.3: 2 páginas, 1 documento em cada)
       politicas:   "politica-privacidade/index.html",
-      termos:      "politica-privacidade/termos.html",               // Termos de uso + Termo de responsabilidade
-      privacidade: "politica-privacidade/privacidade.html",          // Política de privacidade + Política da empresa
+      termos:      "politica-privacidade/termos.html",               // Termos de Uso
+      privacidade: "politica-privacidade/privacidade.html",          // Política de Privacidade
       localizarPrestador: "localizar-prestador/index.html",
       perfilPrestador:    "perfil-prestador/index.html",             // abre com ?visao=cliente&id=...
       seusServicos:       "seus-servicos/index.html"                 // quadro do prestador (v0.8.7; pasta renomeada em 27/11)
@@ -67,11 +67,24 @@
 
     // Rodapé: coluna "Navegação"
     rodapeLinks: ["clientes", "prestador", "suporte"],
-    // Rodapé: documentos legais na linha de baixo (canto direito) — v0.8.7: 2 links
+    // Rodapé: documentos legais na linha de baixo (canto direito) — v0.9.3: nomes padronizados
     rodapeDocumentos: [
-      { texto: "Termos de uso", href: "politica-privacidade/termos.html" },
-      { texto: "Privacidade",   href: "politica-privacidade/privacidade.html" }
+      { texto: "Termos de Uso",           href: "politica-privacidade/termos.html" },
+      { texto: "Política de Privacidade", href: "politica-privacidade/privacidade.html" }
     ],
+
+    // DOCUMENTOS LEGAIS (Termos de Uso e Política de Privacidade) ← MUDE AQUI
+    //   versao: data da versão em vigor (AAAA-MM-DD). Ao mudar, toda conta logada vê o
+    //           pop-up para aceitar de novo (firebase/firebase.js, seção 10d).
+    //   Campos entre [ ] ainda não foram decididos (MVP): aparecem assim nas 2 páginas
+    //   até serem trocados aqui (politica-privacidade/politicas.js preenche).
+    legal: {
+      versao:      "2026-12-02",
+      responsavel: "[NOME DO RESPONSÁVEL]",
+      documento:   "[CPF OU CNPJ]",
+      cidade:      "[CIDADE/UF]",
+      email:       "[E-MAIL DE CONTATO]"
+    },
     // Lojas: deixar href vazio até o app ser publicado (mostra "Em breve").
     // selo = arquivo OFICIAL baixado da Apple/Google (não desenhar nem recolorir).
     // Vazio = botão de texto com ícone de celular. Depois de salvar o arquivo em

@@ -4,7 +4,7 @@ A faixa vinho no fim de todas as páginas.
 
 ## O que tem
 - Atalhos: Serviços · Seus Serviços · Suporte (cada um vê o que pode usar).
-- Linha de baixo (v0.8.7): **Termos de uso** · **Privacidade**.
+- Linha de baixo (v0.9.3): **Termos de Uso** · **Política de Privacidade**.
 - **Baixe o app:** "Em breve" até existirem os selos oficiais em `fotos/marca/lojas/`.
 - Aviso: o Suporte é para dúvidas e melhorias, não para reclamações.
 
@@ -18,4 +18,4 @@ A faixa vinho no fim de todas as páginas.
 - Links e lojas → `configuracoes/config.js`.
 
 ## Situação
-- ✅ Pronto. ⬜ Os documentos legais ainda estão "em desenvolvimento" (textos no Ciclo 4 ou 5).
+- ✅ Pronto. Documentos legais com texto desde a v0.9.3.

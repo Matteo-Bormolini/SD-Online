@@ -5,7 +5,7 @@
 <!-- Segurança (CSP): só carrega o que está nesta lista. Explicação e como mudar: seguranca/csp.md -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tiles.openfreemap.org https://www.google.com; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://viacep.com.br https://brasilapi.com.br https://open.cnpja.com https://publica.cnpj.ws https://servicodados.ibge.gov.br https://nominatim.openstreetmap.org https://tiles.openfreemap.org https://cdn.jsdelivr.net; worker-src 'self' blob:; child-src blob:; frame-src https://plataforma-sdonline.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacidade — S.D Serviços Digitais</title>
+<title>Política de Privacidade — S.D Serviços Digitais</title>
 <!-- Padrão do site (mesma ordem em todas as páginas) -->
 <link rel="stylesheet" href="../configuracoes/base.css">
 <link rel="stylesheet" href="../navbar/navbar.css">
@@ -15,21 +15,234 @@
 <script src="../configuracoes/config.js" defer></script>
 <script src="../navbar/navbar.js" defer></script>
 <script src="../rodape/rodape.js" defer></script>
+<script src="politicas.js" defer></script>
 <!-- Firebase (login e banco). Sempre o ÚLTIMO script, com type="module" -->
 <script type="module" src="../firebase/firebase.js"></script>
 </head>
 <body data-pagina="politicas" data-logado="nao" data-raiz="../">
 <header id="sd-navbar"></header>
 <main class="pagina politicas" id="conteudo">
-  <!-- Textos finais no Ciclo 4 ou 5. Cada documento = 1 bloco -->
-  <section class="doc-bloco" id="politica-de-privacidade" aria-labelledby="t-politica-de-privacidade">
-    <h1 id="t-politica-de-privacidade">Política de privacidade</h1>
-    <p class="doc-vazio">Página em desenvolvimento.</p>
+<!-- POLÍTICA DE PRIVACIDADE (documento único desde a v0.9.3; antes: Política de privacidade + Política da empresa)
+     Base: o que o site faz na v0.9.2 (conferido no código). Ao mudar dados, telas ou serviços externos, atualizar aqui.
+     Campos entre [ ] e a data: preenchidos por politicas.js a partir de configuracoes/config.js → legal (MUDE LÁ).
+     Tabelas: no celular cada linha vira um bloco; o rótulo vem de data-rotulo. -->
+<article class="doc" aria-labelledby="doc-titulo">
+
+  <header class="doc-cabecalho">
+    <h1 id="doc-titulo">Política de Privacidade</h1>
+    <p class="doc-data">Última atualização: <time data-legal="data" datetime="2026-12-02">02/12/2026</time></p>
+    <p>Esta Política explica quais dados pessoais a S.D Serviços Digitais (“S.D”) usa, para quê, quem vê, por quanto tempo guarda e como você exerce seus direitos, conforme a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).</p>
+  </header>
+
+  <nav class="doc-sumario" aria-labelledby="sumario-titulo">
+    <h2 id="sumario-titulo">Sumário</h2>
+    <ol>
+      <li><a href="#resumo">Resumo</a></li>
+      <li><a href="#controlador">Quem cuida dos seus dados</a></li>
+      <li><a href="#dados">Dados que usamos</a></li>
+      <li><a href="#visibilidade">Quem vê o quê e como mudar</a></li>
+      <li><a href="#compartilhamento">Serviços de outras empresas</a></li>
+      <li><a href="#exterior">Dados fora do Brasil</a></li>
+      <li><a href="#prazos">Por quanto tempo guardamos</a></li>
+      <li><a href="#seguranca">Segurança</a></li>
+      <li><a href="#direitos">Seus direitos</a></li>
+      <li><a href="#cookies">Cookies e dados no aparelho</a></li>
+      <li><a href="#menores">Menores de idade</a></li>
+      <li><a href="#mudancas">Mudanças nesta Política</a></li>
+    </ol>
+  </nav>
+
+  <section class="doc-secao" id="resumo" aria-labelledby="h-resumo">
+    <h2 id="h-resumo">1. Resumo</h2>
+    <ul>
+      <li>Pedimos só o necessário para a plataforma funcionar.</li>
+      <li><strong>Não vendemos</strong> dados e não processamos pagamentos.</li>
+      <li>CPF, CNPJ, e-mail e endereço completo <strong>nunca</strong> aparecem para outros usuários.</li>
+      <li>Você vê, corrige e apaga seus dados pelo próprio perfil.</li>
+    </ul>
   </section>
-  <section class="doc-bloco" id="politica-da-empresa" aria-labelledby="t-politica-da-empresa">
-    <h2 id="t-politica-da-empresa">Política da empresa</h2>
-    <p class="doc-vazio">Página em desenvolvimento.</p>
+
+  <section class="doc-secao" id="controlador" aria-labelledby="h-controlador">
+    <h2 id="h-controlador">2. Quem cuida dos seus dados</h2>
+    <ul class="doc-dados">
+      <li><strong>Controlador</strong> (quem decide como os dados são usados): <span data-legal="responsavel">[NOME DO RESPONSÁVEL]</span>, <span data-legal="documento">[CPF OU CNPJ]</span>, <span data-legal="cidade">[CIDADE/UF]</span>.</li>
+      <li><strong>Canal de privacidade</strong> (dúvidas e pedidos sobre seus dados): <span data-legal="email">[E-MAIL DE CONTATO]</span>.</li>
+    </ul>
+    <p>Como agente de tratamento de pequeno porte, a S.D não indicou encarregado (DPO); o e-mail acima é o canal de comunicação com os titulares (Resolução CD/ANPD nº 2/2022, art. 11). As empresas cujos serviços a S.D usa estão no item 5.</p>
   </section>
+
+  <section class="doc-secao" id="dados" aria-labelledby="h-dados">
+    <h2 id="h-dados">3. Dados que usamos</h2>
+    <p>As tabelas mostram cada dado, para que serve, quem vê e a base legal (LGPD, art. 7º). Não pedimos dados sensíveis, como saúde, religião, origem racial ou biometria; não envie esses dados em mensagens e fotos.</p>
+
+    <table class="doc-tabela">
+      <caption>Todas as contas</caption>
+      <thead><tr><th scope="col">Dado</th><th scope="col">Para quê</th><th scope="col">Quem vê</th><th scope="col">Base legal</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">E-mail</th><td data-rotulo="Para quê">Entrar, confirmar a conta e recuperar a senha</td><td data-rotulo="Quem vê">Você e a administração</td><td data-rotulo="Base legal">Execução de contrato</td></tr>
+        <tr><th scope="row">Senha</th><td data-rotulo="Para quê">Proteger o acesso</td><td data-rotulo="Quem vê">Ninguém: o serviço de login guarda só em forma embaralhada (hash)</td><td data-rotulo="Base legal">Execução de contrato</td></tr>
+        <tr><th scope="row">CPF ou CNPJ</th><td data-rotulo="Para quê">Uma conta por pessoa ou empresa e evitar cadastro falso</td><td data-rotulo="Quem vê">Você e a administração</td><td data-rotulo="Base legal">Execução de contrato e legítimo interesse</td></tr>
+        <tr><th scope="row">Telefone</th><td data-rotulo="Para quê">Contato</td><td data-rotulo="Quem vê">Você e a administração (prestador: item 4)</td><td data-rotulo="Base legal">Execução de contrato</td></tr>
+        <tr><th scope="row">Endereço (CEP, rua, número, complemento, bairro, cidade e UF)</th><td data-rotulo="Para quê">Calcular distâncias e a região</td><td data-rotulo="Quem vê">Você e a administração; bairro e cidade conforme o item 4</td><td data-rotulo="Base legal">Execução de contrato</td></tr>
+        <tr><th scope="row">Ponto no mapa (calculado pelo endereço)</th><td data-rotulo="Para quê">Ordenar a busca por proximidade</td><td data-rotulo="Quem vê">Você e a administração (prestador: item 4)</td><td data-rotulo="Base legal">Execução de contrato</td></tr>
+        <tr><th scope="row">Foto ou logo do perfil (opcional)</th><td data-rotulo="Para quê">Identificar o perfil</td><td data-rotulo="Quem vê">Prestador: clientes com conta. Clientes: você e a administração</td><td data-rotulo="Base legal">Execução de contrato</td></tr>
+        <tr><th scope="row">Aceite dos Termos (versão e data) e escolhas de privacidade</th><td data-rotulo="Para quê">Comprovar o aceite e respeitar suas escolhas</td><td data-rotulo="Quem vê">Você e a administração</td><td data-rotulo="Base legal">Exercício regular de direitos e execução de contrato</td></tr>
+      </tbody>
+    </table>
+
+    <table class="doc-tabela">
+      <caption>Dados de cada tipo de conta</caption>
+      <thead><tr><th scope="col">Dado</th><th scope="col">Para quê</th><th scope="col">Quem vê</th><th scope="col">Base legal</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Cliente CPF: nome completo</th><td data-rotulo="Para quê">Identificar a conta</td><td data-rotulo="Quem vê">Você e a administração; o prestador que você contatar vê só o primeiro nome</td><td data-rotulo="Base legal">Execução de contrato</td></tr>
+        <tr><th scope="row">Cliente CPF: escolha “Mostrar meus dados aos prestadores”</th><td data-rotulo="Para quê">Decidir se o prestador vê seu bairro</td><td data-rotulo="Quem vê">Você e a administração</td><td data-rotulo="Base legal">Consentimento</td></tr>
+        <tr><th scope="row">Cliente CNPJ: razão social e nome fantasia</th><td data-rotulo="Para quê">Identificar a conta</td><td data-rotulo="Quem vê">Você e a administração; o prestador que você contatar vê o nome</td><td data-rotulo="Base legal">Execução de contrato</td></tr>
+        <tr><th scope="row">Cliente CNPJ: responsável e cargo</th><td data-rotulo="Para quê">Saber quem responde pela conta</td><td data-rotulo="Quem vê">Você e a administração</td><td data-rotulo="Base legal">Execução de contrato</td></tr>
+        <tr><th scope="row">Cliente CNPJ: dados do local (tipo, contato no local, horário de visitas e fotos), opcionais</th><td data-rotulo="Para quê">Organizar visitas</td><td data-rotulo="Quem vê">Você e a administração</td><td data-rotulo="Base legal">Execução de contrato</td></tr>
+        <tr><th scope="row">Prestador: razão social, nome fantasia, responsável e cargo</th><td data-rotulo="Para quê">Identificar a empresa</td><td data-rotulo="Quem vê">Nome da empresa: clientes com conta. Responsável e cargo: você e a administração</td><td data-rotulo="Base legal">Execução de contrato</td></tr>
+        <tr><th scope="row">Prestador: consulta pública do CNPJ (situação, nome e atividades na Receita Federal)</th><td data-rotulo="Para quê">Aceitar só CNPJ ativo e conferir o perfil</td><td data-rotulo="Quem vê">Você e a administração</td><td data-rotulo="Base legal">Legítimo interesse</td></tr>
+        <tr><th scope="row">Prestador: perfil profissional (área, atividades, certificações, “Sobre”, ano de início, cidades e raio de atendimento, horário, emergência, visita técnica e fotos de trabalhos)</th><td data-rotulo="Para quê">Montar o cartão e a busca</td><td data-rotulo="Quem vê">Clientes com conta e a administração</td><td data-rotulo="Base legal">Execução de contrato</td></tr>
+      </tbody>
+    </table>
+
+    <table class="doc-tabela">
+      <caption>Uso da plataforma</caption>
+      <thead><tr><th scope="col">Dado</th><th scope="col">Para quê</th><th scope="col">Quem vê</th><th scope="col">Base legal</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Contato: serviço, mensagem e fotos (opcionais), datas, situação e o nome e a região com que você aparece</th><td data-rotulo="Para quê">Registrar o contato e avisar as partes</td><td data-rotulo="Quem vê">Cliente e prestador do contato e a administração</td><td data-rotulo="Base legal">Execução de contrato</td></tr>
+        <tr><th scope="row">Orçamento informativo, WhatsApp informado pelo prestador e fotos do serviço finalizado</th><td data-rotulo="Para quê">Acompanhar o andamento</td><td data-rotulo="Quem vê">Cliente e prestador do contato e a administração</td><td data-rotulo="Base legal">Execução de contrato</td></tr>
+        <tr><th scope="row">Avisos do sino</th><td data-rotulo="Para quê">Avisar novidades do contato</td><td data-rotulo="Quem vê">Só quem recebe</td><td data-rotulo="Base legal">Execução de contrato</td></tr>
+        <tr><th scope="row">Avaliação: estrelas, comentário, mês e resposta do prestador (nome só se o cliente escolher)</th><td data-rotulo="Para quê">Ajudar outros clientes a escolher</td><td data-rotulo="Quem vê">Clientes com conta, o prestador avaliado e a administração</td><td data-rotulo="Base legal">Legítimo interesse</td></tr>
+        <tr><th scope="row">Mensagens ao Suporte (por e-mail)</th><td data-rotulo="Para quê">Responder dúvidas, denúncias e pedidos</td><td data-rotulo="Quem vê">A administração</td><td data-rotulo="Base legal">Execução de contrato</td></tr>
+        <tr><th scope="row">Localização do aparelho (GPS), só quando você toca no botão da busca e permite no navegador</th><td data-rotulo="Para quê">Mostrar prestadores perto de você</td><td data-rotulo="Quem vê">Ninguém: é usada na hora e não é salva</td><td data-rotulo="Base legal">Consentimento</td></tr>
+        <tr><th scope="row">Endereço IP e dados do navegador</th><td data-rotulo="Para quê">Segurança e prevenção de abuso no login e na hospedagem</td><td data-rotulo="Quem vê">Os serviços do item 5 (a S.D não grava registros de acesso próprios)</td><td data-rotulo="Base legal">Legítimo interesse</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="doc-secao" id="visibilidade" aria-labelledby="h-visibilidade">
+    <h2 id="h-visibilidade">4. Quem vê o quê e como mudar</h2>
+    <ul>
+      <li>O cartão do prestador e as avaliações aparecem só para <strong>clientes com conta</strong> e para a administração. Visitantes sem conta e outros prestadores não veem.</li>
+      <li>O cartão do prestador é uma cópia resumida do perfil, <strong>sem</strong> CPF/CNPJ, e-mail, endereço completo ou nome do responsável. Ele mostra: nome da empresa, área, atividades, “Sobre”, bairro e cidade, região e horário de atendimento, visita técnica, logo, fotos de trabalhos, avaliações e serviços concluídos.</li>
+      <li>Prestadores nunca veem dados de clientes que não os contataram, nem dados de concorrentes.</li>
+      <li>A avaliação não guarda quem avaliou; a ligação com o serviço fica numa lista privada do cliente.</li>
+    </ul>
+
+    <table class="doc-tabela">
+      <caption>Controles em Meu perfil</caption>
+      <thead><tr><th scope="col">Controle</th><th scope="col">Ligado</th><th scope="col">Desligado</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Localização (todas as contas; começa ligado)</th><td data-rotulo="Ligado">Prestador: ponto no mapa arredondado em cerca de 110 m e distância na busca. Cliente: prestadores do mais perto ao mais longe</td><td data-rotulo="Desligado">Prestador continua na lista, sem ponto no mapa e sem distância. Cliente: lista em ordem alfabética</td></tr>
+        <tr><th scope="row">Mostrar meus contatos (prestador; começa ligado)</th><td data-rotulo="Ligado">Telefone principal no cartão (botões WhatsApp e Ligar)</td><td data-rotulo="Desligado">Telefone escondido; o cliente usa o “Pedir contato”</td></tr>
+        <tr><th scope="row">Mostrar meus dados aos prestadores (cliente CPF; começa desligado)</th><td data-rotulo="Ligado">O prestador que você contatar vê primeiro nome, bairro e cidade</td><td data-rotulo="Desligado">Vê só primeiro nome e cidade</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>Ao desligar Localização ou Mostrar meus contatos, o dado sai do cartão salvo no banco de dados, não fica só escondido na tela. As regras do banco também impedem que uma conta leia dados de outra.</li>
+      <li>“Mostrar meus dados aos prestadores” vale para os próximos contatos; os contatos já enviados mantêm o que foi enviado.</li>
+      <li>Essas escolhas são suas, mas a segurança do sistema continua sendo responsabilidade da S.D. Quem recebe seus dados por sua escolha (por exemplo, o prestador com quem você fala no WhatsApp) responde pelo uso que fizer deles.</li>
+    </ul>
+  </section>
+
+  <section class="doc-secao" id="compartilhamento" aria-labelledby="h-compartilhamento">
+    <h2 id="h-compartilhamento">5. Serviços de outras empresas</h2>
+    <p>Para funcionar, a S.D usa serviços de outras empresas. Cada um recebe só o necessário:</p>
+    <table class="doc-tabela">
+      <caption>Serviços usados pela S.D</caption>
+      <thead><tr><th scope="col">Serviço</th><th scope="col">Para quê</th><th scope="col">O que recebe</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Google Firebase (login e banco de dados)</th><td data-rotulo="Para quê">Contas, dados da plataforma e fotos</td><td data-rotulo="O que recebe">Os dados das tabelas do item 3; IP e navegador no login</td></tr>
+        <tr><th scope="row">GitHub Pages</th><td data-rotulo="Para quê">Hospedagem do site</td><td data-rotulo="O que recebe">IP e navegador de quem acessa</td></tr>
+        <tr><th scope="row">ViaCEP e BrasilAPI</th><td data-rotulo="Para quê">Preencher o endereço pelo CEP</td><td data-rotulo="O que recebe">O CEP</td></tr>
+        <tr><th scope="row">IBGE</th><td data-rotulo="Para quê">Lista de cidades</td><td data-rotulo="O que recebe">Nenhum dado da conta</td></tr>
+        <tr><th scope="row">CNPJá e CNPJ.ws</th><td data-rotulo="Para quê">Consulta pública do CNPJ do prestador</td><td data-rotulo="O que recebe">O CNPJ</td></tr>
+        <tr><th scope="row">OpenStreetMap (Nominatim)</th><td data-rotulo="Para quê">Calcular o ponto do endereço no mapa</td><td data-rotulo="O que recebe">Rua, número, cidade e UF, sem nome</td></tr>
+        <tr><th scope="row">OpenFreeMap e jsDelivr</th><td data-rotulo="Para quê">Desenhar o mapa</td><td data-rotulo="O que recebe">A área do mapa que você vê</td></tr>
+        <tr><th scope="row">WhatsApp (Meta)</th><td data-rotulo="Para quê">Conversa entre cliente e prestador</td><td data-rotulo="O que recebe">Ao tocar no botão você sai da S.D; vale a política do WhatsApp</td></tr>
+      </tbody>
+    </table>
+    <p>Como em qualquer site, esses serviços também recebem o endereço IP do seu aparelho. A S.D <strong>não vende, não aluga e não comercializa</strong> dados pessoais. Também podemos compartilhar dados quando a lei ou uma ordem judicial exigir.</p>
+  </section>
+
+  <section class="doc-secao" id="exterior" aria-labelledby="h-exterior">
+    <h2 id="h-exterior">6. Dados fora do Brasil</h2>
+    <p>Alguns desses serviços guardam ou processam dados em outros países; o login do Firebase, por exemplo, funciona em servidores nos Estados Unidos. Essa transferência é necessária para prestar o serviço que você pediu (LGPD, art. 33, IX) e segue as garantias contratuais desses fornecedores.</p>
+  </section>
+
+  <section class="doc-secao" id="prazos" aria-labelledby="h-prazos">
+    <h2 id="h-prazos">7. Por quanto tempo guardamos</h2>
+    <table class="doc-tabela">
+      <caption>Prazos de guarda</caption>
+      <thead><tr><th scope="col">Dado</th><th scope="col">Prazo</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Conta e perfil</th><td data-rotulo="Prazo">Enquanto a conta existir</td></tr>
+        <tr><th scope="row">Cadastro que não confirmou o e-mail</th><td data-rotulo="Prazo">Pode ser apagado a qualquer momento</td></tr>
+        <tr><th scope="row">Contatos, pedidos e orçamentos (e as fotos ligadas a eles)</th><td data-rotulo="Prazo">Até 1 ano</td></tr>
+        <tr><th scope="row">Avisos do sino</th><td data-rotulo="Prazo">30 dias</td></tr>
+        <tr><th scope="row">Avaliações</th><td data-rotulo="Prazo">Enquanto existirem a conta de quem avaliou e a do prestador</td></tr>
+        <tr><th scope="row">Endereço IP do login</th><td data-rotulo="Prazo">Algumas semanas (prazo do Google)</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>Os prazos de 1 ano e 30 dias são aplicados quando alguém usa o site depois do prazo; ainda não há limpeza automática no servidor.</li>
+      <li><strong>Excluir perfil</strong> apaga na hora: perfil, login, reserva do CPF/CNPJ, cartão do prestador, fotos, contatos, avisos e avaliações (as que o cliente fez ou as que o prestador recebeu). Um serviço em andamento que também é da outra parte pode ficar até completar 1 ano.</li>
+      <li>No login, as cópias de segurança do Google somem em até 180 dias.</li>
+      <li>Só guardamos dados por mais tempo quando a lei exigir ou para defesa em processo.</li>
+    </ul>
+  </section>
+
+  <section class="doc-secao" id="seguranca" aria-labelledby="h-seguranca">
+    <h2 id="h-seguranca">8. Segurança</h2>
+    <ul>
+      <li>Conexão protegida (HTTPS) em todas as páginas e regras que limitam de onde o site carrega arquivos.</li>
+      <li>Regras no banco de dados: cada conta só lê e altera o que é dela; o bloqueio acontece no servidor, não só na tela.</li>
+      <li>Senha guardada pelo serviço de login só em forma embaralhada (hash); ninguém da S.D vê a sua senha.</li>
+      <li>Bloqueio temporário depois de várias tentativas de login erradas.</li>
+      <li>Fotos regravadas sem os dados de localização do arquivo.</li>
+    </ul>
+    <p>Nenhum sistema é 100% seguro. Se houver um incidente que possa causar risco ou dano relevante, avisaremos as pessoas afetadas e a ANPD, como manda a lei.</p>
+  </section>
+
+  <section class="doc-secao" id="direitos" aria-labelledby="h-direitos">
+    <h2 id="h-direitos">9. Seus direitos</h2>
+    <p>Pela LGPD (art. 18), você pode pedir: confirmação de que tratamos seus dados; acesso; correção; anonimização, bloqueio ou eliminação de dados desnecessários ou tratados em desacordo com a lei; portabilidade; informação sobre com quem compartilhamos; informação sobre a possibilidade de não consentir e o que acontece se não consentir; e revogação do consentimento, com eliminação dos dados tratados com base nele, salvo quando a lei permite guardar.</p>
+    <ul>
+      <li><strong>No seu perfil:</strong> ver e corrigir dados, ligar e desligar os controles do item 4 e excluir a conta.</li>
+      <li><strong>Por e-mail (<span data-legal="email">[E-MAIL DE CONTATO]</span>):</strong> os demais pedidos, como a cópia dos seus dados. Escreva do e-mail da conta, para confirmarmos que é você.</li>
+      <li><strong>Prazo:</strong> respondemos em até 15 dias.</li>
+      <li>Você também pode reclamar à Agência Nacional de Proteção de Dados (ANPD), em gov.br/anpd.</li>
+    </ul>
+  </section>
+
+  <section class="doc-secao" id="cookies" aria-labelledby="h-cookies">
+    <h2 id="h-cookies">10. Cookies e dados no aparelho</h2>
+    <p>A S.D <strong>não usa cookies</strong> de propaganda, de análise de navegação ou de terceiros, nem ferramentas como Google Analytics. O navegador guarda só o necessário para o site funcionar:</p>
+    <table class="doc-tabela">
+      <caption>O que fica no seu navegador</caption>
+      <thead><tr><th scope="col">O que</th><th scope="col">Para quê</th><th scope="col">Por quanto tempo</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Sessão de login (Firebase)</th><td data-rotulo="Para quê">Manter você conectado</td><td data-rotulo="Por quanto tempo">Até sair; sem “Continuar conectado”, até fechar a aba</td></tr>
+        <tr><th scope="row">Tipo de conta e primeiro nome</th><td data-rotulo="Para quê">Mostrar o menu certo</td><td data-rotulo="Por quanto tempo">Até sair</td></tr>
+        <tr><th scope="row">Tema claro ou escuro</th><td data-rotulo="Para quê">Lembrar sua escolha</td><td data-rotulo="Por quanto tempo">Até você mudar</td></tr>
+        <tr><th scope="row">Rascunhos e escolhas da página (Suporte, controles, avisos adiados)</th><td data-rotulo="Para quê">Não perder o que você fez</td><td data-rotulo="Por quanto tempo">Até fechar a aba</td></tr>
+        <tr><th scope="row">Cópia das divulgações da página inicial</th><td data-rotulo="Para quê">Abrir a página mais rápido</td><td data-rotulo="Por quanto tempo">Atualizada a cada visita</td></tr>
+      </tbody>
+    </table>
+    <p>Como são necessários para o site funcionar, não pedimos consentimento para eles. Se um dia houver cookies que não sejam necessários (por exemplo, de anúncios), vamos pedir sua escolha antes, com opção de recusar.</p>
+  </section>
+
+  <section class="doc-secao" id="menores" aria-labelledby="h-menores">
+    <h2 id="h-menores">11. Menores de idade</h2>
+    <p>A S.D é só para maiores de 18 anos. Se identificarmos uma conta de menor, ela será excluída.</p>
+  </section>
+
+  <section class="doc-secao" id="mudancas" aria-labelledby="h-mudancas">
+    <h2 id="h-mudancas">12. Mudanças nesta Política</h2>
+    <p>Esta Política pode ser atualizada. Mudanças importantes são avisadas nos Comunicados e, ao entrar na conta, você verá um aviso para ler a nova versão e confirmar. A data no topo indica a versão em vigor. Veja também os <a href="termos.html">Termos de Uso</a>.</p>
+  </section>
+
+</article>
 </main>
 <footer id="sd-rodape"></footer>
 </body>
