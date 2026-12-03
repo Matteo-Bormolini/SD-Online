@@ -17,6 +17,7 @@ Define o que cada tipo de pessoa pode ver. Regra: **cada um vê só o que precis
 - Prestador não vê outros prestadores. Cliente não vê outros clientes.
 - Prestador vê só a região aproximada do cliente.
 - Senha: só *hash* no servidor. Ninguém vê, nem o adm.
+- Conta **suspensa** pelo adm (v0.9.4): as regras do banco barram tudo, menos ler o próprio perfil para a tela avisar e sair.
 
 ## Importante
 - **Páginas:** o bloqueio continua na tela (o site é estático no GitHub Pages).

@@ -18,7 +18,8 @@ O cliente escolhe o tipo de serviço e vê os prestadores daquela área, do mais
    - **Avaliação** (v0.9.2): ★ 3, 4 ou 4,5 ou mais. A média usa só as avaliações deste tipo de serviço.
 4. **Botões:** Limpar filtros · Do mais perto · Do mais longe.
 5. Ao escolher um prestador: cartão com logo, nome, serviços, **visita técnica**, WhatsApp (ou **Pedir contato**) e **Ver perfil**.
-6. Destaque: contorno vermelho e etiqueta. **Não** sobe na lista.
+6. Destaque: contorno vermelho e etiqueta. **Não** sobe na lista. Marcado pelo adm na aba Usuários (v0.9.4).
+7. **Verificado** (v0.9.4): etiqueta verde dada pelo adm. Prestador **suspenso** pelo adm não aparece.
 
 ## Regras
 - Dados reais: prestadores da **vitrine** (cartão público). Ponto do cliente = endereço do perfil ou **Usar minha localização atual** (GPS, pede permissão, não é salvo).
@@ -49,3 +50,4 @@ O cliente escolhe o tipo de serviço e vê os prestadores daquela área, do mais
 - ✅ Contato registrado e Pedir contato (testado no site publicado em 25/11/2026).
 - 🟠 Filtros, ordem, "Atende sua região" e voltar sem perder os filtros (v0.9.0) — falta testar com contas reais.
 - 🟠 Filtro por **avaliação** e nota por área (v0.9.2) — falta testar com contas reais.
+- 🟠 Etiquetas **Verificado** e **Destaque** e prestador suspenso fora da busca (v0.9.4) — testado com banco falso; falta regras v0.9.4 e conta real.

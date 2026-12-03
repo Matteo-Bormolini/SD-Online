@@ -84,12 +84,14 @@ Hoje (01/12/2026): **Ciclos 1, 2 e 3 concluídos (v0.6.0 a v0.8.7). Ciclo 4 em a
 - [ ] Matteo: testar com contas reais (cliente avalia, prestador responde, adm exclui; cliente confirma serviço → "Serviços concluídos" sobe).
 - [x] **v0.9.3 · Termos de Uso e Política de Privacidade** (02/12): 1 documento em cada página, sumário, campos `[ ]` em `config.js → legal`; aceite obrigatório no cadastro + pop-up para contas existentes (US28).
 - [ ] Matteo: publicar as regras **v0.9.3** (aceite) **antes** de subir os arquivos e testar (cadastro novo + pop-up numa conta antiga).
+- [x] **v0.9.4 · Aba Usuários do adm** (03/12, Ato final parte 1, item 2): todas as contas numa página (busca, tipo, situação, letra A–Z, ordem; criada em e último acesso); botões **Conta ativa** (suspender/reativar), **Verificado** e **Destaque**; editar dados básicos, link de nova senha, excluir conta; apagar cadastro pendente e liberar CPF/CNPJ sem conta (US10, US44).
+- [ ] Matteo: publicar as regras **v0.9.4** **antes** de subir os arquivos e testar com contas reais (suspender e entrar com a conta suspensa, selo e destaque na busca, excluir uma conta de teste).
 - [ ] Matteo: decidir e preencher responsável, CPF/CNPJ, cidade e e-mail próprio da S.D (`config.js → legal`) antes de divulgar ao público.
 
 ### ⬜ Depois (na ordem)
 - **Ciclo 5 · Segurança e LGPD (v0.10.0):** US32–US34 + correções de [`testes-e-seguranca.md`](testes-e-seguranca.md) + textos legais revisados e canal de contato (US28). **Segurança e LGPD terminam aqui** (decisão de 27/11).
 - **Ciclo 6 · Lançamento fechado (v1.0.0):** domínio, hospedagem de produção, marca registrada no INPI, poucos usuários reais. **Na última versão antes do MVP:** apagar os exemplos ilustrativos (aba Divulgações) e as imagens `fotos/divulgacoes/exemplo-*.webp`.
-- **Depois do MVP:** Home do prestador paga/presença/capacitação (US64–US67), segunda verificação no login (US60), Sobre nós (US29), anúncios (US51), página de parceiros e ofertas (US55), destaque pago (US37), painel do adm (US35, US44, US47), app nas lojas (US39) e as outras ideias da seção 4.
+- **Depois do MVP:** Home do prestador paga/presença/capacitação (US64–US67), segunda verificação no login (US60), Sobre nós (US29), anúncios (US51), página de parceiros e ofertas (US55), destaque pago (US37), painel do adm com números (US35), Perfil Master (US47), app nas lojas (US39) e as outras ideias da seção 4.
 
 ### ⏸️ Pós-MVP · precisa pagar (pausado)
 > Regra do Matteo (11/11/2026): no MVP **nada pago** (nem plano com cartão "grátis até um limite", como o Blaze do Firebase). Cada item volta quando o projeto der resultado.
@@ -149,7 +151,7 @@ Prioridade: **M** obrigatória no MVP · **S** importante · **C** desejável.
 | US07 | Cliente CNPJ informa responsável, contato no local e fotos. | M | — | ✅ Fotos do local salvas de graça no banco (v0.8.0) |
 | US08 | Prestador com perfil completo. | M | — | ✅ Fotos de trabalhos salvas + aviso de preço da visita (v0.8.0) |
 | US09 | Prestador vê o perfil como o cliente vê. | S | — | ✅ |
-| US10 | Adm dá suporte sem nunca ver senhas. | S | — | ✅ No MVP pelo console do Firebase (painel do adm: US35/US47, depois) |
+| US10 | Adm dá suporte sem nunca ver senhas. | S | — | ✅ v0.9.4: aba **Usuários** (suspender, selo, destaque, editar, excluir, link de nova senha, pendentes, CPF/CNPJ sem conta). Criar adm: console. Números (US35) e Perfil Master (US47): depois |
 | US42 | Ligar/desligar a **localização** no perfil (botão na linha das abas). | M | 3 | ✅ Salvo no banco; desligado = fica na busca sem ponto no mapa (v0.8.4) |
 | US43 | Prestador escolhe **Mostrar meus contatos** (padrão ligado, também no cadastro). Desligado: o cliente usa "Pedir contato". | S | 3 | ✅ (v0.7.9 + Pedir contato na v0.8.0) |
 | US52 | Todo botão de excluir ou editar pede confirmação. | M | — | ✅ Padrão (09/11) |
@@ -208,7 +210,7 @@ Prioridade: **M** obrigatória no MVP · **S** importante · **C** desejável.
 | US39 | App nas lojas, entrar com a digital, avisos no celular. | C |
 | US40 | Assistente do Suporte com IA. | C |
 | US41 | Cadastro único CNPJ/MEI. | C |
-| US44 | Página do adm para ligar/desligar o destaque. | C |
+| US44 | Página do adm para ligar/desligar o destaque. **✅ v0.9.4 (aba Usuários), falta teste real.** Cobrança do destaque (US37): depois. | C |
 | US46 | Home própria do prestador (comunidade e networking): comunicados, agenda de eventos e grupos. **✅ v0.8.2 (19/11), falta teste real.** | S |
 | US64 | **Eventos seletivos e divulgação comercial:** organizador contrata espaço e escolhe o público (todos, 1 atividade, várias atividades ou um segmento). Adm aprova e controla o período. Etiqueta "Patrocinado". Relatório só com números agregados (visualizações, se for medido). Nunca dados pessoais dos prestadores. | C |
 | US65 | **Divulgação paga de grupos:** o responsável cadastra o grupo e paga **por anúncio** (valor + período), com aprovação do adm, redes sociais, segmentação por atividade e etiqueta "Patrocinado". | C |

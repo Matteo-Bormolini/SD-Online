@@ -11,6 +11,7 @@ As telas usam só `window.SDFirebase`. O site continua no **GitHub Pages**.
 | `pedidos.js` | Contatos/orçamentos (coleção `orcamentos`) e avisos do sino (coleção `avisos`). |
 | `divulgacoes.js` | Comunicados, anúncios, eventos e grupos da Home (coleção `divulgacoes`). |
 | `avaliacoes.js` | Avaliações (coleções `avaliacoes` e `avaliacoesFeitas`): avaliar, editar, excluir, responder e média. |
+| `usuarios-adm.js` | **v0.9.4** Aba Usuários do adm: listar contas, suspender/reativar, Verificado, Destaque, editar, excluir conta, link de nova senha, cadastro pendente e CPF/CNPJ sem conta. |
 | `firestore.indexes.json` | Índice da coleção `divulgacoes` (já criado no console). |
 | `firestore.rules` | Regras de segurança do banco. Só valem depois de coladas e publicadas no console. |
 
@@ -20,11 +21,15 @@ As telas usam só `window.SDFirebase`. O site continua no **GitHub Pages**.
 | Publicar regras novas | Console → Firestore Database → **Regras** → apagar tudo → colar o texto novo → **Publicar**. Conferir a linha 2 (versão). |
 | Voltar às regras anteriores | Firestore Database → **Regras** → histórico (relógio, à esquerda) → versão anterior → Publicar. |
 | Criar outro administrador | 1) No site, criar uma conta Cliente CPF com o e-mail da pessoa. 2) Console → Firestore → `usuarios` → documento da conta → campo `tipo` = `adm`. 3) A pessoa sai e entra de novo. |
-| Dar o selo **verificado** a um prestador | Firestore → `usuarios` → perfil do prestador → olhar `cnpjConsulta` (se precisar, pedir o cartão CNPJ ou CCMEI) → criar o campo `verificado` (booleano) = `true`. |
+| Dar o selo **Verificado** ou o **Destaque** a um prestador | No site: Perfil do adm → aba **Usuários** → Gerenciar (conferir antes a "Consulta do CNPJ"; se precisar, pedir o cartão CNPJ ou CCMEI). |
+| Suspender ou reativar uma conta | No site: aba **Usuários** → Gerenciar → **Conta ativa**. Para bloquear também o login: Authentication → Usuários → ⋮ → Desativar conta. |
+| Pessoa não consegue entrar (esqueceu a senha) | No site: aba **Usuários** → Gerenciar → **Enviar link de nova senha**. |
+| "Este CPF/CNPJ já tem uma conta" sem a pessoa ter conta | No site: aba **Usuários** → Situação **CPF/CNPJ sem conta** → Liberar. Se for de uma conta que existe: suspender e, confirmado o uso indevido, excluir. |
 | Publicar comunicado, anúncio, evento ou grupo | No site: Perfil do adm → aba **Divulgações**. |
 | Ligar/desligar Conferir CPF e CNPJ ou Mostrar destaques | No site: Perfil do adm → aba **Administração**. |
 | Excluir avaliação ofensiva (ou com dado pessoal/propaganda) | No site, como adm: página **Avaliações** → **Excluir** na avaliação. |
-| Apagar cadastro que nunca confirmou o e-mail | Firestore → `cadastrosPendentes` → apagar o documento. O login fica em Authentication → **Usuários** (pode apagar também). |
+| Apagar cadastro que nunca confirmou o e-mail | No site: aba **Usuários** → Situação **Esperando e-mail** → Apagar. O login some quando a pessoa tentar entrar de novo (ou apague em Authentication → **Usuários**). |
+| Excluir a conta de alguém (pedido da pessoa ou Termos) | No site: aba **Usuários** → Gerenciar → **Excluir conta**. O login some quando a pessoa tentar entrar de novo (ou apague em Authentication → **Usuários**). |
 | Pessoa travada em "Muitas tentativas seguidas" | Esperar alguns minutos ou usar **Esqueceu a senha?** no site. |
 | E-mail de confirmação ou de nova senha não chegou | Olhar o spam e usar **Reenviar** no site. Limite do plano grátis: 1.000 confirmações e 150 novas senhas por dia. |
 | Ver quanto do plano grátis foi usado | Console → Firestore Database → aba **Uso**. |
@@ -38,6 +43,7 @@ Detalhes técnicos (como entra nas páginas, configuração inicial, mapa das á
 - **Avaliações:** só quem teve o serviço confirmado avalia, 1 vez por serviço; a avaliação não guarda quem avaliou (o prestador não descobre).
 - **Cadastro em 2 passos:** perfil e CPF/CNPJ só são gravados depois de confirmar o e-mail. 1 CPF/CNPJ = 1 conta.
 - **Login:** bloqueio do próprio Firebase depois de várias senhas erradas.
+- **Conta suspensa (v0.9.4):** não lê nem grava nada (só o próprio perfil, para a tela avisar). Custo: 1 leitura a mais por pedido ao banco que antes não lia o perfil.
 - A `apiKey` do `firebase.js` pode ficar pública (é assim no Firebase). Quem protege são as regras.
 
 ## Limites do plano grátis (conferido em 10/11/2026 e 18/11/2026)
@@ -54,5 +60,6 @@ Detalhes técnicos (como entra nas páginas, configuração inicial, mapa das á
 - ✅ Regras v0.8.6 publicadas e testadas no site publicado (25 e 26/11/2026).
 - 🟠 Regras **v0.9.2**: Avaliações (área 90), "Serviços concluídos" +1 quando o cliente confirma (área 25) e fotos do serviço finalizado (áreas 00, 50 e 70) — publicar de novo (2ª parte) e testar com contas reais.
 - 🟠 Regras **v0.9.3**: aceite dos Termos (`aceite` no cadastro e no perfil; áreas 02, 10–13 e 20) — publicar e testar com contas reais.
+- 🟠 Regras **v0.9.4**: conta suspensa barrada (área 01), último acesso (02), suspensão só pelo adm e adm não exclui outro adm (20, 24), selo/destaque/suspensão no cartão público (25), prestador suspenso não recebe contato (50), adm apaga avisos ao excluir uma conta (60), apagar fotos sem consulta extra (70) — publicar e testar com contas reais.
 - ⬜ Revisão de segurança e LGPD — **Ciclo 5**. Login por CPF/CNPJ — depois do MVP.
 - ⏸️ Fotos no Storage, aviso por e-mail/celular, prazos automáticos sem abrir o site, cookie HttpOnly, selo automático, limpeza automática de contas e cadastros pendentes, consulta do CNPJ no servidor.

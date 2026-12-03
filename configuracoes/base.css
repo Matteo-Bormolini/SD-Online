@@ -182,6 +182,17 @@ img { height: auto; }
   border: 1px solid var(--cor-destaque); border-radius: 999px;
 }
 
+/* Selo "Verificado" (v0.9.4): dado pelo adm na aba Usuários. Texto + ícone (não depende só da cor). */
+.tag-verificado {
+  display: inline-flex; align-items: center; gap: .25rem; align-self: flex-start;
+  padding: .125rem .5rem; font-size: .75rem; font-weight: 700; line-height: 1.4;
+  color: var(--cor-sucesso); background: var(--cor-sucesso-fundo);
+  border: 1px solid var(--cor-sucesso); border-radius: 999px;
+}
+.tag-verificado::before { content: "✓"; }
+.vitrine-selo { margin: .25rem 0 0; }
+.vitrine-selo[hidden] { display: none; }
+
 /* ---------- 8. PÁGINA EM DESENVOLVIMENTO ----------
    Páginas ainda sem conteúdo: NavBar + rodapé e um cartão no meio da tela. */
 .pagina-construcao { display: grid; place-items: center; padding: 3rem 1rem; }

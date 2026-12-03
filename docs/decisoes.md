@@ -4,6 +4,18 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 
 ## 1. Registro datado
 
+### 03/12/2026 — v0.9.4 · Aba Usuários do adm (pedidos do Matteo + sugestões do Claude que ele pode tirar)
+- **Separação mantida:** aba **Administração** = só comandos do site todo. Nova aba **Usuários** = tudo de cada pessoa. Tipo separado como na Administração: **Todos · Clientes (CPF/CNPJ) · Prestadores · Adm**.
+- **Uma página com todas as contas:** busca, tipo, situação, letra A–Z e ordem; cada linha com **criada em** e **último acesso**. A lista só é lida quando a aba é aberta (economiza leituras).
+- **Último acesso** (`usuarios.ultimoAcesso`): hora do servidor, gravada ao entrar e no máximo 1 vez por hora com a sessão aberta (`MINUTOS_ULTIMO_ACESSO`, firebase.js). Sem IP e sem páginas visitadas. Contas antigas mostram "ainda não registrado" até entrarem de novo. Política de Privacidade ganhou a linha (versão dos textos **não** mudou).
+- **Desativar = Suspender** (botão **Conta ativa**): sem servidor pago, o site não desliga o login. As regras barram tudo da conta suspensa (`logado()`), menos ler o próprio perfil; a tela avisa "Conta suspensa — fale com o Suporte" e sai. Prestador some da busca e não recebe contato novo. O CPF/CNPJ continua reservado. Motivo só a administração vê. Para bloquear também o login: console (Authentication → Desativar).
+- **Verificado e Destaque** por prestador: vão para o perfil **e** para o cartão público no mesmo envio; a busca e o perfil público mostram. "Mostrar destaques" (Administração) continua ligando/desligando todos. Cobrança do destaque: depois do MVP.
+- **CRUD:** criar conta pelo adm **não** (cada pessoa cria a sua, com aceite e e-mail confirmado; adm novo continua pelo console). Ver (painel com os dados, nunca a senha), editar dados básicos (nomes, responsável, "Sobre" do prestador e telefone principal) e **excluir a conta inteira** (mesmo que "Excluir perfil" da pessoa; o login some na próxima tentativa de entrar).
+- **Liberação de acesso:** link de nova senha (a pessoa cria a senha), apagar cadastro pendente (e-mail nunca confirmado) e liberar CPF/CNPJ reservado sem conta. CPF/CNPJ usado por outra pessoa numa conta que existe: suspender e, confirmado, excluir.
+- **Contas de adm:** só leitura na aba (nem a própria); regras: adm não suspende nem exclui outro adm. Perfil Master (US47) depois do MVP.
+- **Sugestões do Claude** (o Matteo pode tirar): contadores nos botões de filtro, busca por telefone/cidade, ordem por último acesso (achar contas sem uso), motivo da suspensão, "Ver cartão público" e "Escrever e-mail".
+- **Custo:** cada pedido ao banco que antes não lia o perfil passa a ler 1 vez (para conferir a suspensão). Apagar fotos não ganhou essa leitura (o "Excluir perfil" apaga até 400 de uma vez).
+
 ### 02/12/2026 — v0.9.3 · Termos de Uso e Política de Privacidade (pedidos do Matteo)
 - **1 documento por página:** `termos.html` = **Termos de Uso** (o antigo "Termo de responsabilidade" virou a seção 8, Limitação de responsabilidade, em destaque) · `privacidade.html` = **Política de Privacidade** (a "Política da empresa" saiu; o essencial dela já está nos 2 textos). Nomes padronizados em todo o site.
 - **Identificação ainda não decidida (MVP):** responsável, CPF/CNPJ, cidade e e-mail ficam entre `[ ]`, num lugar só: `configuracoes/config.js → legal`. Sem advogado por enquanto; revisão antes da v1.0.0.

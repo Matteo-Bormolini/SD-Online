@@ -29,6 +29,7 @@
 <script src="../componentes/perfil-base/perfil-base.js" defer></script>
 <script src="perfil-adm.js" defer></script>
 <script src="divulgacoes-adm.js" defer></script><!-- v0.8.3: aba Divulgações -->
+<script src="usuarios-adm.js" defer></script><!-- v0.9.4: aba Usuários -->
 <!-- Firebase (login e banco). Sempre o ÚLTIMO script, com type="module" -->
 <script type="module" src="../firebase/firebase.js"></script>
 </head>
@@ -49,6 +50,7 @@
       <div class="abas-lista" role="tablist" aria-label="Seções do perfil">
         <button type="button" class="btn aba" role="tab" id="aba-perfil" aria-controls="painel-perfil" aria-selected="true" tabindex="0">Perfil</button>
         <button type="button" class="btn aba" role="tab" id="aba-admin" aria-controls="painel-admin" aria-selected="false" tabindex="-1">Administração</button>
+        <button type="button" class="btn aba" role="tab" id="aba-usuarios" aria-controls="painel-usuarios" aria-selected="false" tabindex="-1">Usuários</button>
         <button type="button" class="btn aba" role="tab" id="aba-divulgacoes" aria-controls="painel-divulgacoes" aria-selected="false" tabindex="-1">Divulgações</button>
       </div>
     </div>
@@ -203,7 +205,15 @@
           </div>
           <div class="mensagem" id="msg-config-site" role="status" aria-live="polite"></div>
         </section>
-        <p class="nota">Selo de prestador verificado: por enquanto pelo console do Firebase (campo <code>verificado</code> = true no perfil). Fila de aprovação no site: pós-MVP.</p>
+        <p class="nota">Aqui ficam só os comandos do site todo. Botões de cada pessoa (Conta ativa, Verificado, Destaque) e ações de suporte: aba <strong>Usuários</strong> → Gerenciar.</p>
+      </div>
+
+      <!-- ===================== PAINEL USUÁRIOS (v0.9.4) =====================
+           Todas as contas numa página só. Montado por usuarios-adm.js (banco: firebase/usuarios-adm.js). -->
+      <div class="painel painel-usuarios" role="tabpanel" id="painel-usuarios" aria-labelledby="aba-usuarios" tabindex="0">
+        <h2>Usuários</h2>
+        <p class="nota">Todas as contas numa página só. Em <strong>Gerenciar</strong>: botões da pessoa, dados e ações de suporte. A senha nunca aparece.</p>
+        <div id="adm-usuarios"></div>
       </div>
 
       <!-- ===================== PAINEL DIVULGAÇÕES (v0.8.3) =====================

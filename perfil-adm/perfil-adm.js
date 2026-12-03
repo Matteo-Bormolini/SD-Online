@@ -4,7 +4,8 @@
    componentes/perfil-base/perfil-base.js. Aqui fica só o exclusivo do adm:
      - "Cargo" = "Administrador - <cargo definido pelo líder>"
      - Foto de perfil (sem foto → iniciais do nome)
-     - Aba "Administração" (v0.8.5: botões de comando do site, por grupo) e aba "Divulgações" (divulgacoes-adm.js)
+     - Aba "Administração" (v0.8.5: botões de comando do site, por grupo), aba "Usuários" (v0.9.4: usuarios-adm.js)
+       e aba "Divulgações" (divulgacoes-adm.js)
    O adm vê dados sigilosos dos usuários, mas NUNCA a senha (hash no servidor).
    DADOS: sempre os REAIS (Firebase). Sem dados fictícios desde a v0.7.9.
    ===================================================================== */
@@ -168,7 +169,7 @@
     });
     iniciarFotos();
     P.iniciarExclusao();
-    P.iniciarAbas({ abas: ["#aba-perfil", "#aba-admin", "#aba-divulgacoes"] });
+    P.iniciarAbas({ abas: ["#aba-perfil", "#aba-admin", "#aba-usuarios", "#aba-divulgacoes"] });
     iniciarComandos();
   });
 })();

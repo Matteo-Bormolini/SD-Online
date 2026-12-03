@@ -542,6 +542,7 @@
       estado.tipoAberto = PERFIL_URL[parametros.get("perfil")] || null;   // "cliente" sozinho: a pessoa escolhe CPF ou CNPJ
     }
     if (parametros.get("sair") === "1") U.mostrarMensagem($("#aviso"), "sucesso", "Você saiu da sua conta.");
+    else if (parametros.get("conta") === "suspensa") U.mostrarMensagem($("#aviso"), "erro", "Esta conta está suspensa. Fale com o Suporte para saber o motivo e como reativar.");   // v0.9.4
     else if (parametros.has("destino")) U.mostrarMensagem($("#aviso"), "info", "Entre na sua conta para acessar essa área.");
   }
 

@@ -41,3 +41,4 @@ A "vitrine" do prestador: empresa, fotos e avaliações.
 - ✅ Perfil e visão do cliente com dados reais (US08, US09, US24).
 - ✅ Quadro movido para **Seus Serviços** (v0.8.7).
 - 🟠 Avaliações (v0.9.1) e "Serviços concluídos" automático (v0.9.2) — regras v0.9.2 publicadas (01/12); falta testar com contas reais.
+- 🟠 Selo **"Verificado pela S.D"** embaixo do nome (dado pelo adm) e prestador suspenso = "não encontrado" (v0.9.4) — testado com banco falso; falta conta real.

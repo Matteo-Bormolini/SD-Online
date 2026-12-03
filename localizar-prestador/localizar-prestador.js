@@ -397,6 +397,10 @@
   const etiquetaDestaque = (p) => (SD.ehDestaque(p) ? `<span class="tag-destaque">${esc(C.destaque.rotulo)}</span>` : "");
   // v0.9.0: "Atende sua região" (raio de atendimento ou cidade atendida)
   const etiquetaRegiao = (p) => (p.atendeRegiao ? '<span class="tag-regiao">Atende sua região</span>' : "");
+  // v0.9.4: selo "Verificado" dado pelo adm (firebase.js põe a tag "verificado")
+  const ehVerificado = (p) => Array.isArray(p.tags) && p.tags.includes("verificado");
+  const etiquetaVerificado = (p) => (ehVerificado(p) ? '<span class="tag-verificado">Verificado</span>' : "");
+  const temEtiqueta = (p) => p.atendeRegiao || SD.ehDestaque(p) || ehVerificado(p);
   // v0.9.2: nota na área escolhida ("★ 4,5 (2)") ou "Sem avaliações"
   function notaLista(p) {
     if (!estado.comNotas) return "";
@@ -422,7 +426,7 @@
           <strong class="item-nome">${esc(p.nome)}</strong>
           <span class="item-local">${esc(p.bairro)}${p.distancia != null ? ` · ${km(p.distancia)}` : ""}${p.semPonto ? " · sem localização no mapa" : ""}</span>
           ${notaLista(p)}
-          ${p.atendeRegiao || SD.ehDestaque(p) ? `<span class="item-etiquetas">${etiquetaRegiao(p)}${etiquetaDestaque(p)}</span>` : ""}
+          ${temEtiqueta(p) ? `<span class="item-etiquetas">${etiquetaVerificado(p)}${etiquetaRegiao(p)}${etiquetaDestaque(p)}</span>` : ""}
         </span>
       </button></li>`).join("");
   }
@@ -469,7 +473,7 @@
         ${logo(p, "cartao-logo")}
         <div>
           <h3 class="cartao-nome">${esc(p.nome)}</h3>
-          ${p.atendeRegiao || SD.ehDestaque(p) ? `<span class="item-etiquetas">${etiquetaRegiao(p)}${etiquetaDestaque(p)}</span>` : ""}
+          ${temEtiqueta(p) ? `<span class="item-etiquetas">${etiquetaVerificado(p)}${etiquetaRegiao(p)}${etiquetaDestaque(p)}</span>` : ""}
         </div>
       </div>
       <h4 class="cartao-rotulo">Serviços</h4>

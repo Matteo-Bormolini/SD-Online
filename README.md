@@ -21,7 +21,7 @@ O cliente encontra, chama, compara orçamentos e combina tudo **direto com o pre
 | **Cliente CPF** | Casas e apartamentos | Acha quem resolve perto de casa. **Não paga nada no app.** |
 | **Cliente CNPJ** | Empresas e condomínios | Organiza as manutenções do local. **Não paga nada no app.** |
 | **Prestador** (CNPJ ou MEI) | Eletricista, encanador, pintor | Mais clientes perto dele e um quadro para organizar o trabalho. |
-| **Administrador** | Equipe S.D | Publica comunicados e cuida do site. Nunca vê senhas. |
+| **Administrador** | Equipe S.D | Publica comunicados, cuida do site e das contas (suspender, selo, destaque, liberar acesso). Nunca vê senhas. |
 
 ## O que faz
 
@@ -32,7 +32,7 @@ O cliente encontra, chama, compara orçamentos e combina tudo **direto com o pre
 5. **Finalizar:** o prestador marca **Concluído** e o cliente confirma → **Serviços realizados** (e os **serviços concluídos** do prestador sobem).
 6. **Avaliar:** só quem teve o serviço confirmado avalia (estrelas + comentário), **anônimo** por padrão. A página **Avaliações** mostra tudo separado por área do serviço; o prestador pode responder.
 
-Também: **sino de avisos**, página **Seus Serviços** (quadro do prestador), **Suporte** com perguntas frequentes, perfil completo de cada tipo de conta, **Home do prestador** (comunicados, divulgações, eventos e grupos da área dele), **Home do cliente** (comunicados e anúncios) e, para o adm, **comandos do site**, **divulgações** e a barra **"Ver como"** (mostra o site como cada conta vê).
+Também: **sino de avisos**, página **Seus Serviços** (quadro do prestador), **Suporte** com perguntas frequentes, perfil completo de cada tipo de conta, **Home do prestador** (comunicados, divulgações, eventos e grupos da área dele), **Home do cliente** (comunicados e anúncios) e, para o adm, **comandos do site**, **usuários** (todas as contas numa página, com suspender, selo Verificado, Destaque e liberar acesso), **divulgações** e a barra **"Ver como"** (mostra o site como cada conta vê).
 
 ### Dinheiro: regras claras
 - A S.D **não** recebe, não cobra e não garante pagamento entre cliente e prestador.

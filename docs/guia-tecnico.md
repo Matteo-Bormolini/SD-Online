@@ -203,7 +203,7 @@ Aqui ficam os detalhes para quem mexe no código ou nas regras (antes no README 
 2. Ela clica no link do e-mail → o site cria o **perfil** + a **reserva** do CPF/CNPJ (com o tipo da conta) e apaga o pendente.
    Abriu o link em outro aparelho? Ao entrar com e-mail e senha (ou em "Já cliquei no link"), o cadastro é concluído.
 - O CPF/CNPJ já tinha dono quando ela confirmou? O login é apagado e aparece "Este CPF/CNPJ já tem uma conta".
-- Pendentes antigos (quem nunca confirmou): o adm pode apagar pelo console (`cadastrosPendentes`). Limpeza automática = pós-MVP (pago).
+- Pendentes antigos (quem nunca confirmou): o adm apaga na aba **Usuários** (v0.9.4) ou pelo console (`cadastrosPendentes`). Limpeza automática = pós-MVP (pago).
 
 ### Regras do banco: mapa das áreas (v0.8.0)
 `firestore.rules` é dividido em áreas com título padrão. Os números (limites) ficam **dentro de cada área**, marcados com `← MUDE AQUI`.
@@ -211,19 +211,19 @@ Aqui ficam os detalhes para quem mexe no código ou nas regras (antes no README 
 | Área | O que faz |
 |---|---|
 | 00 Geral: Interruptores | `EXIGIR_EMAIL_CONFIRMADO`, `ANO_MINIMO` (1975), `DIAS_PARA_RESPONDER` (10), `FOTOS_PEDIDO_OBRIGATORIAS` e `FOTOS_SERVICO_OBRIGATORIAS` (false até pagar o Storage) |
-| 01 Geral: Funções de apoio | texto, lista, booleano… |
-| 02 Geral: Campos comuns | e-mail, telefones, botões, foto (até 60.000 caracteres), ponto no mapa, endereço · **v0.9.3:** `aceite` { versao AAAA-MM-DD, em = hora do servidor } |
+| 01 Geral: Funções de apoio | texto, lista, booleano… · **v0.9.4:** `logado()` = login + conta **não suspensa** (`suspensa()` lê o perfil); `autenticado()` = só o login (ler o próprio perfil suspenso e apagar as próprias fotos) |
+| 02 Geral: Campos comuns | e-mail, telefones, botões, foto (até 60.000 caracteres), ponto no mapa, endereço · **v0.9.3:** `aceite` { versao AAAA-MM-DD, em = hora do servidor } · **v0.9.4:** `ultimoAcesso` = hora do servidor (só a própria conta) |
 | 03 Geral: CPF e CNPJ | dígitos verificadores |
 | 04 Geral: Horário da semana | até 3 faixas (dias + horas) + observação |
 | 05 Geral: Visita e lista de fotos | `cobraVisita` + `valorVisita` (até R$ 100.000) · lista de até 12 fotos `{ id, legenda/area }` |
 | 10–13 Cadastro | passo 1 de cada tipo (CPF, CNPJ, Prestador) · `aceite` opcional e conferido (vai para o perfil no passo 2) |
-| 20 Perfil_Todos | ler, criar (passo 2), excluir · **v0.9.3:** o adm não muda o `aceite` de outra conta |
-| 21–24 Perfil_CPF / CNPJ / Prestador / Adm: Editar | cada tipo edita só os SEUS campos; confere só o que mudou |
-| 25 Vitrine_Prestador / Vitrine_Cliente | cartão público: clientes e adm leem; só o dono publica · **v0.9.2:** "Serviços concluídos" só o cliente soma +1, no mesmo envio em que confirma o serviço (o prestador só repete o valor) |
+| 20 Perfil_Todos | ler, criar (passo 2), excluir · **v0.9.3:** o adm não muda o `aceite` de outra conta · **v0.9.4:** conta suspensa lê o próprio perfil; adm não exclui outro adm; adm não mexe no `ultimoAcesso`; `suspensaoOk`: suspender/reativar só cliente ou prestador, nunca a própria conta |
+| 21–24 Perfil_CPF / CNPJ / Prestador / Adm: Editar | cada tipo edita só os SEUS campos; confere só o que mudou · **24 (v0.9.4):** campos do adm + `suspenso`, `suspensoEm` (hora do servidor), `suspensoMotivo` (até 200) |
+| 25 Vitrine_Prestador / Vitrine_Cliente | cartão público: clientes e adm leem; só o dono publica · **v0.9.2:** "Serviços concluídos" só o cliente soma +1, no mesmo envio em que confirma o serviço (o prestador só repete o valor) · **v0.9.4:** `verificado` e `destaque` = cópia do perfil (o prestador só repete); `marcasDoAdm`: o adm muda só `verificado`, `destaque`, `suspenso` |
 | 30 Reserva_Documento · 40 Config_Site | |
-| 50 Contatos_Orçamentos | cliente cria o contato; cada lado só muda o que é seu (situações: contato → orcado/nao-orcou/expirado → escolhido/nao-escolhido/cancelado/encerrado → concluido → prestado) · **v0.9.2:** cliente junta `fotosServico` (até 6 ids) ao confirmar (`concluido` → `prestado`) ou depois (`prestado`) |
-| 60 Avisos | só quem participa do contato avisa o outro lado; só o dono lê, marca como lido e apaga |
-| 70 Fotos | 1 foto = 1 documento (até 900.000 caracteres, WebP/JPEG, até 1080 px); trabalho: clientes leem; pedido e **servico** (v0.9.2, serviço finalizado: só o cliente do contato envia, com o contato em `concluido`/`prestado`): só o prestador daquele contato |
+| 50 Contatos_Orçamentos | **v0.9.4:** prestador com o cartão `suspenso` não recebe contato novo · cliente cria o contato; cada lado só muda o que é seu (situações: contato → orcado/nao-orcou/expirado → escolhido/nao-escolhido/cancelado/encerrado → concluido → prestado) · **v0.9.2:** cliente junta `fotosServico` (até 6 ids) ao confirmar (`concluido` → `prestado`) ou depois (`prestado`) |
+| 60 Avisos | só quem participa do contato avisa o outro lado; só o dono lê, marca como lido e apaga · **v0.9.4:** o adm apaga pelo id (sem ler), ao excluir uma conta |
+| 70 Fotos | **v0.9.4:** apagar usa `autenticado()` (sem consulta extra por foto) · 1 foto = 1 documento (até 900.000 caracteres, WebP/JPEG, até 1080 px); trabalho: clientes leem; pedido e **servico** (v0.9.2, serviço finalizado: só o cliente do contato envia, com o contato em `concluido`/`prestado`): só o prestador daquele contato |
 | 80 Divulgacoes_Home | **v0.8.2** só o adm grava; prestador lê só `publicado` e do público dele (geral ou uma das atividades dele). **v0.8.5:** cliente CPF/CNPJ lê só `publicado` com `publico` = `clientes` (avisos e anúncios); anúncio sempre `clientes` e com imagem ou descrição; evento e grupo nunca `clientes`. Visitantes não leem. Interruptor `SEGMENTAR_PUBLICO()` (plano B) |
 | 90 Avaliacoes | **v0.9.1** `avaliacoes`: clientes e adm leem todas, o prestador só as dele; cria só o cliente com orçamento `prestado`, junto com o item privado em `avaliacoesFeitas` (1 por serviço); sem cliente/orçamento e só o mês (`mesOk`: este mês ou o anterior); nome = `clienteNome` do orçamento ou vazio; prestador muda só `resposta`/`respondidoEm`; apaga: quem avaliou, adm, prestador ao excluir a conta |
 

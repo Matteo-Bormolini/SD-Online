@@ -73,6 +73,7 @@
     endereco: "", numero: "", complemento: "", bairro: "", cep: "", cidade: "", uf: "",
     sobre: "", avaliacao: { media: 0, total: 0 }, servicosAnteriores: 0,
     foto: null,                                    // null = SEM LOGO → foto padrão + alerta
+    verificado: false,                             // v0.9.4: selo dado pelo adm (só leitura aqui)
     fotosTrabalho: []                              // [{ id, legenda }] — a imagem fica em fotos/{id} (firebase/fotos.js)
   };
   // Imagens já lidas das fotos de trabalho (id → src), fora do perfil para não ir ao banco
@@ -130,6 +131,8 @@
       ...P.enderecoParaTela(perfil)
     });
 
+    const selo = $("#vitrine-selo");               // v0.9.4: selo "Verificado" (dado pelo adm)
+    if (selo) selo.hidden = perfil.verificado !== true;
     renderizarChips($("#vitrine-especialidades"), perfil.especialidades, "Nenhuma atividade secundária informada");
     renderizarChips($("#lista-especialidades"), perfil.especialidades, "Nenhuma atividade secundária informada");
     renderizarChips($("#lista-certificacoes"), perfil.certificacoes, "Nenhum registro informado");
@@ -577,7 +580,8 @@
       cobraVisita: typeof v.cobraVisita === "boolean" ? v.cobraVisita : null, valorVisita: v.valorVisita || 0,
       fotosTrabalho: Array.isArray(v.fotosTrabalho) ? v.fotosTrabalho : [],
       // v0.9.2: "Serviços concluídos" da vitrine (sobe quando o cliente confirma o serviço)
-      servicosAnteriores: Number(v.servicosConcluidos) || 0
+      servicosAnteriores: Number(v.servicosConcluidos) || 0,
+      verificado: v.verificado === true            // v0.9.4: selo dado pelo adm
     });
     vitrineAtual = { id, ...v };
     if (!categoriaVisita) categoriaVisita = (v.categorias || [])[0] || "";

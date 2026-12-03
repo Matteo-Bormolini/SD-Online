@@ -24,6 +24,8 @@
      grupo    → onde aparece na aba Administração: "todos" | "clientes" | "prestadores"
    Para criar um comando novo: copie um bloco com comando: true, troque id/nome/campo/grupo e
    acrescente o campo na área 40 das regras do banco.
+   BOTÕES DE CADA PESSOA (v0.9.4: conta-ativa, verificado, destaque) — só na aba Usuários do adm;
+   salvos por firebase/usuarios-adm.js (não usam o evento "sd:interruptor").
    ===================================================================== */
 (function () {
   "use strict";
@@ -99,12 +101,33 @@
     "destaque": {
       nome: "Destaque",
       oQueFaz: "Marca o prestador como destaque (contorno vermelho e etiqueta). Assinatura mensal, cancelável.",
-      ligado: "Prestador aparece com contorno vermelho e a etiqueta \"Destaque\".",
+      ligado: "Prestador aparece com contorno vermelho e a etiqueta \"Destaque pago\" na busca.",
       desligado: "Prestador aparece normal.",
       padrao: false,
       quem: ["adm"],
-      onde: "Página do administrador (US44) — marcar cada prestador (o comando \"Mostrar destaques\" liga/desliga todos)",
-      situacao: "planejado"
+      onde: "Perfil do adm → aba Usuários → Gerenciar (cada prestador). O comando \"Mostrar destaques\" liga/desliga todos.",
+      situacao: "ativo"                                   // v0.9.4 (antes: planejado, US44)
+    },
+    // v0.9.4: botões de CADA PESSOA, só na aba Usuários do adm (não são comandos do site todo)
+    "conta-ativa": {
+      nome: "Conta ativa",
+      oQueFaz: "Liga e desliga a conta de um cliente ou prestador. Contas de adm não aparecem com este botão.",
+      ligado: "A conta funciona normalmente.",
+      desligado: "Conta SUSPENSA: ao entrar, a pessoa só vê o aviso para falar com o Suporte; não lê nem grava nada e o prestador some da busca. O CPF/CNPJ continua reservado.",
+      padrao: true,
+      quem: ["adm"],
+      onde: "Perfil do adm → aba Usuários → Gerenciar (cada conta)",
+      situacao: "ativo"
+    },
+    "verificado": {
+      nome: "Verificado",
+      oQueFaz: "Selo de prestador conferido pela S.D (CNPJ/MEI ativo e dados conferidos pelo adm).",
+      ligado: "Etiqueta \"Verificado\" na busca e no perfil público do prestador.",
+      desligado: "Sem etiqueta.",
+      padrao: false,
+      quem: ["adm"],
+      onde: "Perfil do adm → aba Usuários → Gerenciar (cada prestador)",
+      situacao: "ativo"
     }
   };
 

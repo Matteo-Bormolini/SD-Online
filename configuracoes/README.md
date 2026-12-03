@@ -30,4 +30,5 @@ O "painel de controle" do site. Tudo que vale para o site inteiro fica aqui, **u
 
 - ✅ Pronta e usada em todas as páginas.
 - ✅ Comandos do site (aba Administração do adm): **Conferir CPF e CNPJ** e **Mostrar destaques**.
+- ✅ Botões de cada pessoa cadastrados na lista (v0.9.4): **Conta ativa**, **Verificado** e **Destaque** — ficam só na aba Usuários do adm.
 - ⬜ Comandos novos: quando precisar (passo a passo no README do `perfil-adm/`).

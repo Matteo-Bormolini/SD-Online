@@ -25,6 +25,9 @@
         página inicial e no Perfil do adm (aba "Divulgações", v0.8.3).
     10. Aceite dos Termos (v0.9.3): grava versão + hora no cadastro e mostra o
         pop-up "Li e aceito" a quem ainda não aceitou a versão atual (seção 10d).
+    11. Aba "Usuários" do adm (v0.9.4): grava o ÚLTIMO ACESSO de cada conta (seção 10e),
+        barra conta SUSPENSA (login e sessão aberta) e carrega firebase/usuarios-adm.js
+        SÓ no Perfil do adm.
 
    SEGURANÇA: a apiKey abaixo PODE ficar pública (é assim no Firebase).
    Quem protege os dados são as REGRAS do banco: firebase/firestore.rules.
@@ -69,13 +72,17 @@ const CONFIG_SITE_PADRAO = { conferirDocumentos: true, mostrarDestaques: true };
 const TIPOS_CADASTRO = ["cliente-cpf", "cliente-cnpj", "prestador"];
 // Campos que a pessoa NÃO pode mudar sozinha (as regras do banco também bloqueiam)
 // "aceite" (v0.9.3): só muda pelo pop-up dos Termos (registrarAceite), nunca pelo "Salvar" do perfil
-const PROTEGIDOS = ["tipo", "documento", "documentoChave", "email", "criadoEm", "tags", "avaliacao", "servicosAnteriores", "cargoBase", "verificado", "cnpjConsulta", "aceite"];
+// v0.9.4: suspensão (só o adm) e último acesso (só a seção 10e) também ficam fora do "Salvar"
+const PROTEGIDOS = ["tipo", "documento", "documentoChave", "email", "criadoEm", "tags", "avaliacao", "servicosAnteriores", "cargoBase", "verificado", "cnpjConsulta", "aceite",
+                    "suspenso", "suspensoEm", "suspensoMotivo", "ultimoAcesso"];
 // Versão em vigor dos Termos de Uso e da Política de Privacidade (configuracoes/config.js → legal.versao)
 const versaoTermos = () => (window.SD && window.SD.config && window.SD.config.legal && window.SD.config.legal.versao) || "";
 // Valor da visita técnica (R$): limite igual ao das regras do banco ← MUDE AQUI
 const MAX_VALOR_VISITA = 100000;
-// Botões liga/desliga que NÃO são salvos pela própria pessoa
-const INTERRUPTORES_SO_ADM = ["destaque"];
+// Botões liga/desliga que NÃO são salvos pela própria pessoa (v0.9.4: os da aba Usuários do adm)
+const INTERRUPTORES_SO_ADM = ["destaque", "verificado", "conta-ativa"];
+// Último acesso (v0.9.4): grava de novo no máximo 1 vez a cada X minutos por conta ← MUDE AQUI
+const MINUTOS_ULTIMO_ACESSO = 60;
 // Botões do adm que valem para o SITE TODO (salvos em configuracoes/site)
 // ← MUDE AQUI junto com configuracoes/interruptores.js (comando: true) e a área 40 das regras
 const INTERRUPTORES_DO_SITE = { "conferir-documentos": "conferirDocumentos", "mostrar-destaques": "mostrarDestaques" };
@@ -106,10 +113,11 @@ const ERROS = {
   DOCUMENTO_EM_USO: "Este CPF/CNPJ já tem uma conta. Use \"Esqueceu o login?\" ou fale com o suporte.",
   NAO_CONFIGURADO: "O login ainda não está disponível: o Firebase não foi configurado (firebase/firebase.js).",
   SEM_LOGIN: "Sua sessão terminou. Entre de novo.",
-  CADASTRO_INCOMPLETO: "O cadastro anterior com este e-mail ficou incompleto e foi apagado. Crie a conta de novo.",
+  CADASTRO_INCOMPLETO: "Não encontramos os dados desta conta (o cadastro ficou incompleto ou a conta foi excluída). O login foi apagado: crie a conta de novo, se quiser.",
   EMAIL_NAO_CONFIRMADO: "Falta confirmar o e-mail. Abra o link que enviamos (confira também o spam) para concluir o cadastro.",
   SEM_CADASTRO_PENDENTE: "Não encontramos um cadastro esperando confirmação. Crie a conta de novo.",
-  ACEITE_OBRIGATORIO: "Para criar a conta, marque que leu e aceita os Termos de Uso."
+  ACEITE_OBRIGATORIO: "Para criar a conta, marque que leu e aceita os Termos de Uso.",
+  CONTA_SUSPENSA: "Esta conta está suspensa. Fale com o Suporte para saber o motivo e como reativar."
 };
 const mensagemErro = (e) => ERROS[(e && e.code) || e] || "Não foi possível concluir agora. Tente de novo em instantes.";
 // Erro com código próprio (para as telas tratarem)
@@ -214,6 +222,12 @@ async function entrar(email, senha, manter) {
       throw erro("CADASTRO_INCOMPLETO");
     }
   }
+  // v0.9.4: conta suspensa pelo adm → não entra (as regras do banco também bloqueiam tudo)
+  if (dados.suspenso === true) {
+    await sair();
+    throw erro("CONTA_SUSPENSA");
+  }
+  registrarAcesso(dados, true);
   sessaoTela.gravar({ uid: dados.uid, tipo: dados.tipo, nome: nomeCurto(dados) }, manter);
   return { tipo: dados.tipo, nome: nomeCurto(dados), emailConfirmado: auth.currentUser.emailVerified };
 }
@@ -494,6 +508,9 @@ function montarVitrine(p, interruptores) {
   // (cópia exata do perfil: as regras conferem que é igual ao salvo — v0.8.4)
   if (Array.isArray(p.fotosTrabalho)) v.fotosTrabalho = p.fotosTrabalho;
   if (v.localizacao) { v.lat = arredondar(p.local.lat, GEO.casasVitrine); v.lng = arredondar(p.local.lng, GEO.casasVitrine); }
+  // v0.9.4: selo e destaque que o ADM marcou no perfil (as regras conferem que são iguais aos do perfil)
+  if (p.verificado === true) v.verificado = true;
+  if (p.interruptores && p.interruptores.destaque === true) v.destaque = true;
   return v;
 }
 // v0.8.4: monta SÓ com o perfil SALVO no banco (lido de novo). As regras conferem que
@@ -521,12 +538,22 @@ async function listarPrestadores(categoria) {
     ? query(collection(db, COLECAO.vitrine), where("categorias", "array-contains", categoria))
     : query(collection(db, COLECAO.vitrine), limit(50));
   const [r, cfg] = await Promise.all([getDocs(q), configSite()]);
-  return r.docs.map((d) => semDestaque({ id: d.id, ...d.data() }, cfg));
+  // v0.9.4: prestador suspenso pelo adm some da busca e da Home
+  return r.docs.map((d) => ({ id: d.id, ...d.data() })).filter((p) => p.suspenso !== true).map((p) => semDestaque(marcas(p), cfg));
 }
 async function lerVitrine(uid) {
   await pronto;
   const [s, cfg] = await Promise.all([getDoc(doc(db, COLECAO.vitrine, uid)), configSite()]);
-  return s.exists() ? semDestaque({ id: s.id, ...s.data() }, cfg) : null;
+  if (!s.exists() || s.data().suspenso === true) return null;         // v0.9.4: suspenso = "não disponível"
+  return semDestaque(marcas({ id: s.id, ...s.data() }), cfg);
+}
+// v0.9.4: marcas do adm na vitrine (verificado / destaque) → etiquetas da tela (tags)
+function marcas(p) {
+  const tags = Array.isArray(p.tags) ? p.tags.slice() : [];
+  if (p.destaque === true && !tags.includes("destaque")) tags.push("destaque");
+  if (p.verificado === true && !tags.includes("verificado")) tags.push("verificado");
+  p.tags = tags;
+  return p;
 }
 // v0.8.5: comando "Mostrar destaques" desligado → tira a marca de destaque de todos (só na tela)
 function semDestaque(p, cfg) {
@@ -628,8 +655,16 @@ async function sincronizarSessao() {
       return;                                          // continua conectado, sem perfil na tela
     }
     if (!dados) { await sair(); }
+    else if (dados.suspenso === true) {
+      // v0.9.4: conta suspensa com a sessão aberta → sai e mostra o aviso no login
+      await sair();
+      const login = window.SD ? window.SD.urlPagina("login") : "../login-cadastro/index.html";
+      if (new URLSearchParams(location.search).get("conta") !== "suspensa") location.replace(login + "?conta=suspensa");
+      return;
+    }
     else {
       correta = { uid: u.uid, tipo: dados.tipo, nome: nomeCurto(dados) };
+      registrarAcesso(dados);                            // v0.9.4: último acesso (no máximo 1 vez por hora)
       // E-mail trocado pelo link → atualiza o banco
       if (u.email && dados.email !== u.email) {
         try { await updateDoc(doc(db, COLECAO.usuarios, u.uid), { email: u.email, atualizadoEm: serverTimestamp() }); } catch (_) { /* tenta na próxima */ }
@@ -788,6 +823,22 @@ function avisoTermosGlobal(dados) {
   caixa.focus();
 }
 
+/* ---------- 10e. ÚLTIMO ACESSO (v0.9.4) ----------
+   Grava usuarios/{uid}.ultimoAcesso = hora do servidor ao ENTRAR e, com a sessão
+   já aberta, no máximo 1 vez a cada MINUTOS_ULTIMO_ACESSO (sem leitura extra: usa o
+   perfil que a página já leu). Só a própria conta grava (regras: área 02).
+   O adm vê na aba "Usuários". Não guarda IP, aparelho nem páginas visitadas. */
+let acessoGravado = false;
+async function registrarAcesso(dados, forcar = false) {
+  const u = auth && auth.currentUser;
+  if (!u || !dados || acessoGravado) return;
+  const ultimo = dados.ultimoAcesso && typeof dados.ultimoAcesso.toMillis === "function" ? dados.ultimoAcesso.toMillis() : 0;
+  if (!forcar && Date.now() - ultimo < MINUTOS_ULTIMO_ACESSO * 60 * 1000) return;
+  acessoGravado = true;                                  // 1 vez por página aberta
+  try { await updateDoc(doc(db, COLECAO.usuarios, u.uid), { ultimoAcesso: serverTimestamp() }); }
+  catch (e) { console.warn("[S.D] Último acesso não gravado:", e.code || e); }
+}
+
 /* ---------- 11. BOTÕES LIGA/DESLIGA → BANCO ----------
    configuracoes/interruptores.js avisa cada troca com o evento "sd:interruptor". */
 document.addEventListener("sd:interruptor", async (ev) => {
@@ -842,6 +893,10 @@ if (configurado) {
   const corpo = document.body;
   if (corpo && corpo.dataset.logado === "sim" && (corpo.dataset.pagina === "inicio" || corpo.dataset.recurso === "perfil-adm")) {
     import("./divulgacoes.js").catch((e) => console.warn("[S.D] divulgacoes.js:", e));
+  }
+  // v0.9.4: aba "Usuários" do adm (lista de contas, suspender, selo, destaque, liberar acesso)
+  if (corpo && corpo.dataset.logado === "sim" && corpo.dataset.recurso === "perfil-adm") {
+    import("./usuarios-adm.js").catch((e) => console.warn("[S.D] usuarios-adm.js:", e));
   }
   // v0.9.1: avaliações — página Avaliações e perfis (média, recentes e "Sua avaliação") · v0.9.2: busca (filtro por avaliação)
   const PAGINAS_AVALIACOES = ["avaliacoes", "perfil-cliente-cpf", "perfil-cliente-cnpj", "perfil-prestador", "clientes"];
