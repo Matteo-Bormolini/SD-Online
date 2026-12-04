@@ -5,6 +5,18 @@
 <!-- Segurança (CSP): só carrega o que está nesta lista. Explicação e como mudar: seguranca/csp.md -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tiles.openfreemap.org https://www.google.com; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://viacep.com.br https://brasilapi.com.br https://open.cnpja.com https://publica.cnpj.ws https://servicodados.ibge.gov.br https://nominatim.openstreetmap.org https://tiles.openfreemap.org https://cdn.jsdelivr.net; worker-src 'self' blob:; child-src blob:; frame-src https://plataforma-sdonline.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- v0.9.5 VELOCIDADE: o Firebase começa a baixar JUNTO com a página (antes esperava o firebase.js).
+     Mesma versão do firebase/firebase.js (12.14.0) ← se trocar lá, troque aqui. -->
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><!-- login: confere a conta ao abrir -->
+<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><!-- login: renova o acesso (a cada 1 h) -->
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><!-- banco de dados -->
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore-lite.js">
+<link rel="modulepreload" href="../firebase/firebase.js">
+<!-- Mapa (MapLibre + OpenFreeMap): abre a conexão cedo -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <title>Localizar prestador — S.D Serviços Digitais</title>
 <!-- Padrão do site (mesma ordem em todas as páginas) -->
 <link rel="stylesheet" href="../configuracoes/base.css">
@@ -61,86 +73,91 @@
     <ul class="setores" id="setores"></ul>
   </section>
 
-  <!-- 4. Resultado: lista + mapa + cartão (abre ao escolher um tipo) -->
+  <!-- 4. Resultado (abre ao escolher um tipo).
+       v0.9.5: grade 2 × 2 no computador — Filtros | Mapa (mesma altura) · Lista | Prestador selecionado (mesma linha).
+       Mapa e cartão ficam parados; só a lista rola. Celular: Filtros → Lista → Mapa → Cartão. -->
   <section class="resultados" id="resultados" aria-labelledby="resultados-titulo" hidden>
     <h2 id="resultados-titulo" class="localizar-subtitulo" tabindex="-1"></h2>
+    <p class="resultados-dica" id="resultados-dica"></p>
     <div class="resultados-grade">
 
-      <div class="coluna-lista">
-        <!-- v0.9.0: filtros (funcionam na tela, sem novas leituras do banco) e ordem da lista.
-             v0.9.2: Avaliação = média do prestador SÓ neste tipo de serviço (avaliações lidas 1 vez ao escolher o tipo).
-             Ficam guardados no endereço da página: voltar do perfil do prestador não perde nada. -->
-        <form class="filtros" id="filtros" role="search" aria-label="Filtrar prestadores" novalidate>
-          <div class="filtro filtro-nome">
-            <label for="filtro-nome">Nome da pessoa ou empresa</label>
-            <input type="search" id="filtro-nome" autocomplete="off" placeholder="Digite um nome" maxlength="60">
+      <!-- v0.9.0: filtros (funcionam na tela, sem novas leituras do banco) e ordem da lista.
+           v0.9.2: Avaliação = média do prestador SÓ neste tipo de serviço (avaliações lidas 1 vez ao escolher o tipo).
+           Ficam guardados no endereço da página: voltar do perfil do prestador não perde nada. -->
+      <form class="filtros area-filtros" id="filtros" role="search" aria-label="Filtrar prestadores" novalidate>
+        <div class="filtro filtro-nome">
+          <label for="filtro-nome">Nome da pessoa ou empresa</label>
+          <input type="search" id="filtro-nome" autocomplete="off" placeholder="Digite um nome" maxlength="60">
+        </div>
+        <div class="filtro">
+          <label for="filtro-local">Localização</label>
+          <select id="filtro-local">
+            <option value="">Qualquer</option>
+            <option value="regiao">Minha região</option>
+            <option value="5">Até 5 km</option>
+            <option value="10">Até 10 km</option>
+            <option value="20">Até 20 km</option>
+            <option value="50">Até 50 km</option>
+          </select>
+        </div>
+        <div class="filtro">
+          <label for="filtro-dias">Dias</label>  <!-- Seg a Sex = dias de semana · Sáb e Dom = fim de semana (textos curtos para caber no celular) -->
+          <select id="filtro-dias">
+            <option value="">Todos</option>
+            <option value="semana">Seg a Sex</option>
+            <option value="fimdesemana">Sáb e Dom</option>
+          </select>
+        </div>
+        <div class="filtro">
+          <label for="filtro-nota">Avaliação</label>  <!-- v0.9.2: nota mínima na área escolhida -->
+          <select id="filtro-nota">
+            <option value="">Qualquer</option>
+            <option value="3">★ 3 ou mais</option>
+            <option value="4">★ 4 ou mais</option>
+            <option value="4.5">★ 4,5 ou mais</option>
+          </select>
+        </div>
+        <label class="filtro-marcar" for="filtro-emergencia">
+          <input type="checkbox" id="filtro-emergencia"> Atende emergência
+        </label>
+        <!-- Horário de atendimento: barra com início e fim (componentes/datahora → faixaHoras) -->
+        <fieldset class="filtro filtro-horas">
+          <legend>Horário de atendimento</legend>
+          <div id="filtro-horas"></div>
+        </fieldset>
+        <div class="filtro-botoes">
+          <button type="reset" class="btn btn-pequeno" id="filtro-limpar">Limpar filtros</button>
+          <div class="filtro-ordem" role="group" aria-label="Ordem da lista">
+            <button type="button" class="btn btn-pequeno" id="ordem-perto" data-ordem="perto" aria-pressed="true">Do mais perto</button>
+            <button type="button" class="btn btn-pequeno" id="ordem-longe" data-ordem="longe" aria-pressed="false">Do mais longe</button>
           </div>
-          <div class="filtro">
-            <label for="filtro-local">Localização</label>
-            <select id="filtro-local">
-              <option value="">Qualquer</option>
-              <option value="regiao">Minha região</option>
-              <option value="5">Até 5 km</option>
-              <option value="10">Até 10 km</option>
-              <option value="20">Até 20 km</option>
-              <option value="50">Até 50 km</option>
-            </select>
-          </div>
-          <div class="filtro">
-            <label for="filtro-dias">Dias</label>  <!-- Seg a Sex = dias de semana · Sáb e Dom = fim de semana (textos curtos para caber no celular) -->
-            <select id="filtro-dias">
-              <option value="">Todos</option>
-              <option value="semana">Seg a Sex</option>
-              <option value="fimdesemana">Sáb e Dom</option>
-            </select>
-          </div>
-          <div class="filtro">
-            <label for="filtro-nota">Avaliação</label>  <!-- v0.9.2: nota mínima na área escolhida -->
-            <select id="filtro-nota">
-              <option value="">Qualquer</option>
-              <option value="3">★ 3 ou mais</option>
-              <option value="4">★ 4 ou mais</option>
-              <option value="4.5">★ 4,5 ou mais</option>
-            </select>
-          </div>
-          <label class="filtro-marcar" for="filtro-emergencia">
-            <input type="checkbox" id="filtro-emergencia"> Atende emergência
-          </label>
-          <!-- Horário de atendimento: barra com início e fim (componentes/datahora → faixaHoras) -->
-          <fieldset class="filtro filtro-horas">
-            <legend>Horário de atendimento</legend>
-            <div id="filtro-horas"></div>
-          </fieldset>
-          <div class="filtro-botoes">
-            <button type="reset" class="btn btn-pequeno" id="filtro-limpar">Limpar filtros</button>
-            <div class="filtro-ordem" role="group" aria-label="Ordem da lista">
-              <button type="button" class="btn btn-pequeno" id="ordem-perto" data-ordem="perto" aria-pressed="true">Do mais perto</button>
-              <button type="button" class="btn btn-pequeno" id="ordem-longe" data-ordem="longe" aria-pressed="false">Do mais longe</button>
-            </div>
-          </div>
-          <p class="nota filtro-dica" id="filtro-dica" role="status" aria-live="polite"></p>
-        </form>
-        <p class="resultados-dica" id="resultados-dica"></p>
-        <ol class="lista-prestadores" id="lista-prestadores" aria-labelledby="resultados-titulo"></ol>
-        <p class="lista-vazia" id="lista-vazia" hidden>Ainda não há prestadores deste tipo perto de você. Tente outro tipo de serviço.</p>
-        <p class="lista-vazia" id="lista-filtrada-vazia" hidden>Nenhum prestador com esses filtros. <button type="button" class="link-botao" id="filtro-limpar-2">Limpar filtros</button></p>
-      </div>
+        </div>
+        <p class="nota filtro-dica" id="filtro-dica" role="status" aria-live="polite"></p>
+      </form>
 
-      <div class="coluna-mapa">
+      <!-- Mapa (ao lado dos filtros, mesma altura) -->
+      <div class="coluna-mapa area-mapa">
         <div class="mapa" id="mapa" role="region" aria-label="Mapa com a localização dos prestadores">
           <p class="mapa-aviso" id="mapa-aviso">Carregando o mapa…</p>
         </div>
         <ul class="mapa-legenda" aria-label="Legenda do mapa">
           <li><span class="mapa-marcador mapa-marcador-voce" aria-hidden="true"></span>Você</li>
           <li><span class="mapa-marcador" aria-hidden="true"></span>Prestador</li>
-          <li id="legenda-destaque" hidden><span class="mapa-marcador mapa-marcador-destaque" aria-hidden="true"></span>Destaque pago</li>
+          <li id="legenda-destaque" hidden><span class="mapa-marcador mapa-marcador-destaque" aria-hidden="true"></span>Destaque</li>
         </ul>
-
-        <!-- Cartão do prestador escolhido (somente o necessário para pedir o serviço) -->
-        <article class="cartao-prestador" id="cartao-prestador" aria-live="polite">
-          <p class="cartao-vazio">Selecione um prestador na lista para ver os detalhes.</p>
-        </article>
       </div>
+
+      <!-- Lista (rola sozinha no computador). Clicar de novo no prestador marcado desmarca. -->
+      <div class="coluna-lista area-lista">
+        <ol class="lista-prestadores" id="lista-prestadores" aria-labelledby="resultados-titulo"></ol>
+        <p class="lista-vazia" id="lista-vazia" hidden>Ainda não há prestadores deste tipo perto de você. Tente outro tipo de serviço.</p>
+        <p class="lista-vazia" id="lista-filtrada-vazia" hidden>Nenhum prestador com esses filtros. <button type="button" class="link-botao" id="filtro-limpar-2">Limpar filtros</button></p>
+      </div>
+
+      <!-- Cartão do prestador selecionado (na mesma linha da lista; só o necessário para pedir o serviço) -->
+      <article class="cartao-prestador area-cartao" id="cartao-prestador" aria-live="polite">
+        <p class="cartao-vazio">Selecione um prestador na lista para ver os detalhes.</p>
+      </article>
 
     </div>
   </section>

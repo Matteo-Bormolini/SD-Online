@@ -101,7 +101,7 @@
         const ul = document.createElement("ul");
         ul.className = "adm-grupo-lista";
         doGrupo.forEach(([id, b]) => {
-          R.gravar(id, cfg[b.campo] !== false);           // começa no estado REAL do banco
+          R.gravar(id, typeof cfg[b.campo] === "boolean" ? cfg[b.campo] : !!b.padrao);   // estado REAL do banco (sem valor: o padrão)
           const li = document.createElement("li");
           li.className = "adm-comando";
           const botao = document.createElement("button");

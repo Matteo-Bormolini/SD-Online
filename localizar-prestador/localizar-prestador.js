@@ -35,6 +35,14 @@
    v0.9.2: filtro por AVALIAÇÃO (nota mínima). A média de cada prestador usa SÓ as
      avaliações deste tipo de serviço (firebase/avaliacoes.js → daArea), lidas 1 vez ao
      escolher o tipo. Nota na lista e no cartão; sem avaliação = "Sem avaliações".
+   v0.9.5 (ajustes do Matteo, 04/12/2026):
+     - Tela em grade: Filtros | Mapa (mesma altura) · Lista | Prestador selecionado (mesma linha).
+       No computador, mapa e cartão ficam parados; só a lista rola. Blocos menores (40+ prestadores).
+     - Clicar no prestador MARCA; clicar de novo DESMARCA (ou "Limpar filtros"). Ao desmarcar,
+       o mapa volta para o seu ponto.
+     - Selos em ícone no canto do bloco: ✓ verde = Verificado · P vermelho = Destaque
+       (o nome aparece ao passar o mouse ou ao tocar). O cliente vê "Destaque" (sem "pago").
+     - Mais rápido: o mapa começa a baixar junto com a página (antes, só depois da lista).
    ===================================================================== */
 (function () {
   "use strict";
@@ -78,10 +86,26 @@
     return { localizacaoAtiva: true, lat: eu.local.lat, lng: eu.local.lng, origem: "perfil", cidade: eu.cidade || "", uf: eu.uf || "" };
   }
 
+  // v0.9.5: leitura antecipada — ao abrir a página já com um tipo no endereço, a lista começa a
+  // ser lida JUNTO com o perfil do cliente (antes: só depois). Usada 1 vez.
+  let leituraAntecipada = null;
+  function anteciparLeitura(categoria) {
+    leituraAntecipada = { categoria, promessa: firebase().then((F) => (F && F.listarPrestadores ? F.listarPrestadores(categoria) : [])) };
+    leituraAntecipada.promessa.catch(() => {});          // o erro é tratado quando a lista for usada
+  }
+  function lerVitrines(F, categoria) {
+    if (leituraAntecipada && leituraAntecipada.categoria === categoria) {
+      const p = leituraAntecipada.promessa;
+      leituraAntecipada = null;
+      return p;
+    }
+    return F && F.listarPrestadores ? F.listarPrestadores(categoria) : Promise.resolve([]);
+  }
+
   async function buscarPrestadores(categoria, cliente) {
     const F = await firebase();
     let vitrine = [];
-    try { vitrine = F && F.listarPrestadores ? await F.listarPrestadores(categoria) : []; }
+    try { vitrine = await lerVitrines(F, categoria); }
     catch (e) { console.warn("[S.D] Lista de prestadores:", e.code || e); throw e; }
     const comLocal = cliente.localizacaoAtiva;
     // v0.8.4 (decisão 23/11): Localização desligada = continua na LISTA, mas sem ponto no mapa e sem distância
@@ -93,6 +117,7 @@
         servicos: [p.areaAtuacao, ...(p.especialidades || [])].filter(Boolean),
         secundarias: (p.especialidades || []).length > 0,
         bairro: [p.bairro, p.cidade].filter(Boolean).join(", "),
+        bairroNome: p.bairro || "", cidade: p.cidade || "",                     // v0.9.5: lista mais curta
         lat: p.semPonto ? null : p.lat, lng: p.semPonto ? null : p.lng,
         tags: Array.isArray(p.tags) ? p.tags : [],                              // destaque (firebase.js tira se o comando "Mostrar destaques" estiver desligado)
         whatsapp: p.whatsapp || null,                                           // só vem de quem liberou
@@ -223,13 +248,15 @@
     filtro.dica.textContent = ativos ? `Mostrando ${estado.visiveis.length} de ${estado.lista.length}.` : "";
     filtro.vazia.hidden = !(ativos && estado.lista.length && !estado.visiveis.length);
     el.dica.textContent = textoOrdem();
+    // O filtro escondeu o prestador marcado? Desmarca (cartão vazio e o mapa volta para o seu ponto)
+    const saiu = !!estado.selecionado && !estado.visiveis.some((p) => p.id === estado.selecionado);
+    if (saiu) { estado.selecionado = null; renderizarCartao(null); }
     renderizarLista();
-    if (estado.selecionado && !estado.visiveis.some((p) => p.id === estado.selecionado)) { estado.selecionado = null; renderizarCartao(null); }
-    else if (estado.selecionado) el.lista.querySelectorAll(".item-prestador").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === estado.selecionado)));
     if (estado.mapa) {
       estado.mapa.definirPontos(pontosDoMapa(),
         { aoClicar: aoClicarNoMapa });
       if (estado.selecionado) estado.mapa.selecionar(estado.selecionado);
+      else if (saiu) estado.mapa.desmarcar();
     }
     salvarNaUrl();
   }
@@ -260,8 +287,9 @@
     filtro.nome.addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(aplicarFiltros, 200); });
     [filtro.local, filtro.dias, filtro.emergencia, filtro.nota].forEach((c) => c.addEventListener("change", aplicarFiltros));
     filtro.form.addEventListener("submit", (e) => { e.preventDefault(); aplicarFiltros(); });
-    filtro.form.addEventListener("reset", () => setTimeout(() => { if (filtro.horas) filtro.horas.limpar(); aplicarFiltros(); }, 0));
-    filtro.limpar2.addEventListener("click", () => { limparFiltros(); aplicarFiltros(); filtro.nome.focus(); });
+    // v0.9.5: "Limpar filtros" também desmarca o prestador (mapa volta para o seu ponto)
+    filtro.form.addEventListener("reset", () => setTimeout(() => { if (filtro.horas) filtro.horas.limpar(); desmarcar(); aplicarFiltros(); }, 0));
+    filtro.limpar2.addEventListener("click", () => { limparFiltros(); desmarcar(); aplicarFiltros(); filtro.nome.focus(); });
     filtro.ordem.forEach((b) => b.addEventListener("click", () => { definirOrdem(b.dataset.ordem); aplicarFiltros(); }));
   }
   // Sem a localização do cliente: sem distância, sem "atende minha região" e sem ordem por distância
@@ -364,6 +392,7 @@
       el.resultados.scrollIntoView({ behavior: suave(), block: "start" });
       el.titulo.focus({ preventScroll: true });
     }
+    prepararMapa().catch(() => {});                          // v0.9.5: o mapa abre JUNTO com a leitura dos prestadores
 
     // v0.9.2: prestadores e avaliações da área ao mesmo tempo (a nota entra na lista e no filtro)
     const [lista, notas] = await Promise.all([
@@ -394,19 +423,63 @@
     ? `<img class="${classe}" src="${esc(p.logo)}" alt="" width="56" height="56" loading="lazy">`
     : `<span class="${classe}" aria-hidden="true">${esc(iniciais(p.nome))}</span>`;
   const atributoDestaque = (p) => (SD.ehDestaque(p) ? ` data-tag="${esc(C.destaque.tag)}"` : "");
-  const etiquetaDestaque = (p) => (SD.ehDestaque(p) ? `<span class="tag-destaque">${esc(C.destaque.rotulo)}</span>` : "");
-  // v0.9.0: "Atende sua região" (raio de atendimento ou cidade atendida)
+  // v0.9.0: "Atende sua região" (raio de atendimento ou cidade atendida) — etiqueta no cartão
   const etiquetaRegiao = (p) => (p.atendeRegiao ? '<span class="tag-regiao">Atende sua região</span>' : "");
   // v0.9.4: selo "Verificado" dado pelo adm (firebase.js põe a tag "verificado")
   const ehVerificado = (p) => Array.isArray(p.tags) && p.tags.includes("verificado");
-  const etiquetaVerificado = (p) => (ehVerificado(p) ? '<span class="tag-verificado">Verificado</span>' : "");
-  const temEtiqueta = (p) => p.atendeRegiao || SD.ehDestaque(p) || ehVerificado(p);
-  // v0.9.2: nota na área escolhida ("★ 4,5 (2)") ou "Sem avaliações"
+
+  /* ---------- 7a. SELOS EM ÍCONE (v0.9.5) ← MUDE AQUI os nomes ----------
+     Canto superior direito do bloco: ✓ verde = Verificado · P vermelho = Destaque.
+     O nome aparece ao passar o mouse (computador) ou ao tocar (celular). Visual: base.css, seção 7. */
+  const SELOS = {
+    verificado: { nome: "Verificado", icone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="selo-fundo" d="M12 2.8A4.37 4.37 0 0 1 18.51 5.49A4.37 4.37 0 0 1 21.2 12A4.37 4.37 0 0 1 18.51 18.51A4.37 4.37 0 0 1 12 21.2A4.37 4.37 0 0 1 5.49 18.51A4.37 4.37 0 0 1 2.8 12A4.37 4.37 0 0 1 5.49 5.49A4.37 4.37 0 0 1 12 2.8Z"/><path class="selo-check" d="M8.2 12.3l2.6 2.6 5-5.4"/></svg>' },
+    destaque:   { nome: C.destaque.rotulo, icone: '<span aria-hidden="true">P</span>' }
+  };
+  const selosDe = (p) => [ehVerificado(p) && "verificado", SD.ehDestaque(p) && "destaque"].filter(Boolean);
+  // Ícones (fora do botão do bloco, para tocar no selo não marcar o prestador). Escondidos do leitor de tela:
+  // o nome dos selos já vai no texto do bloco (textoSelos).
+  const selosHtml = (p) => {
+    const lista = selosDe(p);
+    return lista.length ? `<span class="selos" aria-hidden="true">${lista.map((k) =>
+      `<button type="button" class="selo selo-${k}" tabindex="-1" data-selo="${k}">${SELOS[k].icone}<span class="selo-dica">${esc(SELOS[k].nome)}</span></button>`).join("")}</span>` : "";
+  };
+  const textoSelos = (p) => {
+    const lista = selosDe(p);
+    return lista.length ? `<span class="visualmente-oculto">. ${lista.map((k) => esc(SELOS[k].nome)).join(". ")}.</span>` : "";
+  };
+  // Toque no selo (celular): mostra o nome por alguns segundos. Tocar fora fecha.
+  const SELO_ABERTO_MS = 2500;
+  let seloTimer = null;
+  function fecharSelos() { document.querySelectorAll(".selo[data-aberto]").forEach((b) => b.removeAttribute("data-aberto")); }
+  document.addEventListener("click", (e) => {
+    const selo = e.target.closest(".selo");
+    if (!selo) return;
+    const aberto = selo.hasAttribute("data-aberto");
+    fecharSelos();
+    clearTimeout(seloTimer);
+    if (!aberto) { selo.setAttribute("data-aberto", ""); seloTimer = setTimeout(fecharSelos, SELO_ABERTO_MS); }
+  });
+  document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".selo")) fecharSelos(); });
+
+  // v0.9.2: nota na área escolhida ("★ 4,5 (2)") ou "Sem avaliações" — v0.9.5: na mesma linha do bairro
   function notaLista(p) {
     if (!estado.comNotas) return "";
     if (!p.totalAval) return '<span class="item-nota item-nota-sem">Sem avaliações</span>';
     const qtd = `${p.totalAval} ${p.totalAval === 1 ? "avaliação" : "avaliações"}`;
     return `<span class="item-nota"><span aria-hidden="true"><span class="nota-estrela">★</span> ${numeroNota(p.media)} (${p.totalAval})</span><span class="visualmente-oculto">Nota ${numeroNota(p.media)} de 5, ${qtd}</span></span>`;
+  }
+  // Linha de informações do bloco: bairro · km · nota · Atende sua região
+  function infoLista(p) {
+    // Mesma cidade do cliente: mostra só o bairro (a cidade fica implícita)
+    const mesmaCidade = !!estado.cliente.cidade && !!p.bairroNome && semAcento(estado.cliente.cidade) === semAcento(p.cidade);
+    const partes = [
+      esc(mesmaCidade ? p.bairroNome : p.bairro),
+      p.distancia != null ? km(p.distancia) : "",
+      p.semPonto ? "sem localização no mapa" : "",
+      notaLista(p),
+      p.atendeRegiao ? '<span class="item-regiao">Atende sua região</span>' : ""
+    ].filter(Boolean);
+    return partes.join(" · ");
   }
   function notaCartao(p) {
     if (!estado.comNotas) return "";
@@ -420,20 +493,32 @@
     if (leg) leg.hidden = !estado.visiveis.some((p) => SD.ehDestaque(p));
     el.vazia.hidden = estado.lista.length > 0;
     el.lista.innerHTML = estado.visiveis.map((p) => `
-      <li><button type="button" class="item-prestador" data-id="${esc(p.id)}" aria-pressed="false"${atributoDestaque(p)}>
+      <li${selosDe(p).length ? ' class="com-selos"' : ""}><button type="button" class="item-prestador" data-id="${esc(p.id)}" aria-pressed="${p.id === estado.selecionado}"${atributoDestaque(p)}>
         ${logo(p, "item-logo")}
         <span class="item-texto">
           <strong class="item-nome">${esc(p.nome)}</strong>
-          <span class="item-local">${esc(p.bairro)}${p.distancia != null ? ` · ${km(p.distancia)}` : ""}${p.semPonto ? " · sem localização no mapa" : ""}</span>
-          ${notaLista(p)}
-          ${temEtiqueta(p) ? `<span class="item-etiquetas">${etiquetaVerificado(p)}${etiquetaRegiao(p)}${etiquetaDestaque(p)}</span>` : ""}
+          <span class="item-local">${infoLista(p)}</span>
+          ${textoSelos(p)}
         </span>
-      </button></li>`).join("");
+      </button>${selosHtml(p)}</li>`).join("");
   }
+  // v0.9.5: 1º clique marca · 2º clique no mesmo desmarca
   el.lista.addEventListener("click", (e) => {
     const botao = e.target.closest(".item-prestador");
-    if (botao) selecionar(botao.dataset.id, { rolar: true });
+    if (!botao) return;
+    if (botao.dataset.id === estado.selecionado) desmarcar();
+    else selecionar(botao.dataset.id, { rolar: true });
   });
+
+  // v0.9.5: tira a seleção — cartão volta a "Selecione…" e o mapa volta para o seu ponto
+  function desmarcar() {
+    if (!estado.selecionado) return;
+    estado.selecionado = null;
+    el.lista.querySelectorAll(".item-prestador").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    renderizarCartao(null);
+    if (estado.mapa) estado.mapa.desmarcar();
+    salvarNaUrl();
+  }
 
   function selecionar(id, { rolar = false } = {}) {
     const p = estado.lista.find((x) => x.id === id);
@@ -453,6 +538,7 @@
   function renderizarCartao(p) {
     if (!p) {
       el.cartao.removeAttribute("data-tag");
+      el.cartao.classList.remove("com-selos");
       el.cartao.innerHTML = '<p class="cartao-vazio">Selecione um prestador na lista para ver os detalhes.</p>';
       return;
     }
@@ -468,12 +554,14 @@
       : p.cobraVisita === false ? "Não cobra visita técnica" : "Visita técnica: não informado";
 
     SD.ehDestaque(p) ? el.cartao.setAttribute("data-tag", C.destaque.tag) : el.cartao.removeAttribute("data-tag");
+    el.cartao.classList.toggle("com-selos", selosDe(p).length > 0);
     el.cartao.innerHTML = `
+      ${selosHtml(p)}
       <div class="cartao-topo">
         ${logo(p, "cartao-logo")}
         <div>
-          <h3 class="cartao-nome">${esc(p.nome)}</h3>
-          ${temEtiqueta(p) ? `<span class="item-etiquetas">${etiquetaVerificado(p)}${etiquetaRegiao(p)}${etiquetaDestaque(p)}</span>` : ""}
+          <h3 class="cartao-nome">${esc(p.nome)}${textoSelos(p)}</h3>
+          ${p.atendeRegiao ? `<span class="item-etiquetas">${etiquetaRegiao(p)}</span>` : ""}
         </div>
       </div>
       <h4 class="cartao-rotulo">Serviços</h4>
@@ -516,6 +604,7 @@
   const pontosDoMapa = () => estado.visiveis.filter((p) => !p.semPonto)
     .map((p) => ({ id: p.id, nome: p.nome, lat: p.lat, lng: p.lng, destaque: SD.ehDestaque(p) }));
   function aoClicarNoMapa(id) {
+    if (id === estado.selecionado) { desmarcar(); return; }           // v0.9.5: 2º clique no ponto desmarca
     selecionar(id);
     const botao = el.lista.querySelector(`.item-prestador[data-id="${CSS.escape(id)}"]`);
     if (botao) botao.scrollIntoView({ behavior: suave(), block: "nearest" });
@@ -525,17 +614,25 @@
     el.mapaAviso.hidden = !texto;
   }
 
+  // v0.9.5: cria o mapa assim que a área de resultados aparece (antes: só depois da lista chegar).
+  // A biblioteca já começou a baixar ao abrir a página (SDMapa.preparar, seção 11).
+  function prepararMapa() {
+    if (!window.SDMapa) return Promise.reject(new Error("sem-mapa"));
+    if (!estado.mapaPromessa) {
+      const centro = estado.cliente.localizacaoAtiva ? estado.cliente : C.mapa.centroPadrao;
+      estado.mapaPromessa = SDMapa.criar(el.mapa, {
+        centro,
+        aoFalhar: () => avisoMapa("Não foi possível carregar o desenho do mapa agora. A lista continua funcionando.")
+      });
+      estado.mapaPromessa.catch(() => { estado.mapaPromessa = null; });   // tenta de novo na próxima escolha
+    }
+    return estado.mapaPromessa;
+  }
+
   async function atualizarMapa() {
     if (!window.SDMapa) { avisoMapa("O mapa não está disponível. A lista continua funcionando."); return; }
     try {
-      if (!estado.mapaPromessa) {
-        const centro = estado.cliente.localizacaoAtiva ? estado.cliente : C.mapa.centroPadrao;
-        estado.mapaPromessa = SDMapa.criar(el.mapa, {
-          centro,
-          aoFalhar: () => avisoMapa("Não foi possível carregar o desenho do mapa agora. A lista continua funcionando.")
-        });
-      }
-      estado.mapa = await estado.mapaPromessa;
+      estado.mapa = await prepararMapa();
       avisoMapa("");
       estado.mapa.redimensionar();
       estado.mapa.marcarUsuario(estado.cliente.localizacaoAtiva ? estado.cliente : null);
@@ -584,12 +681,14 @@
 
   /* ---------- 11. INÍCIO ---------- */
   async function iniciar() {
+    if (window.SDMapa && SDMapa.preparar) SDMapa.preparar();   // v0.9.5: baixa o mapa já (em paralelo com o Firebase)
     montarSetores();
     el.gps.addEventListener("click", usarGps);
     iniciarFiltros();
     // Filtros guardados no endereço (voltando do perfil do prestador) — US20
     const params = new URLSearchParams(location.search);
     lerFiltrosDaUrl(params);
+    if (C.categorias.some((c) => c.id === params.get("categoria"))) anteciparLeitura(params.get("categoria"));   // v0.9.5
     estado.cliente = await lerCliente();
     mostrarAvisoLocal();
     atualizarFiltroLocal();

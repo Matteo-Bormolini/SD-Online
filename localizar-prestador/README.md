@@ -8,7 +8,9 @@ O cliente escolhe o tipo de serviço e vê os prestadores daquela área, do mais
 
 ## Como funciona
 1. Caixas com os tipos de serviço (a mesma lista da Home).
-2. Ao clicar: lista de prestadores + mapa (no celular, abaixo).
+2. Ao clicar (v0.9.5):
+   - **Computador:** grade 2 × 2 — **Filtros | Mapa** (mesma altura) · **Lista | Prestador selecionado** (mesma linha). Mapa e cartão ficam **parados**; só a lista rola (cabem 40+ prestadores).
+   - **Celular:** Filtros → Lista → Mapa → Cartão (ao tocar num prestador, a página desce até o mapa).
 3. **Filtros:**
    - **Nome** da pessoa ou empresa (sem precisar de acento).
    - **Localização:** até 5, 10, 20 ou 50 km, ou **Minha região** (quem atende você).
@@ -17,9 +19,11 @@ O cliente escolhe o tipo de serviço e vê os prestadores daquela área, do mais
    - **Atende emergência.**
    - **Avaliação** (v0.9.2): ★ 3, 4 ou 4,5 ou mais. A média usa só as avaliações deste tipo de serviço.
 4. **Botões:** Limpar filtros · Do mais perto · Do mais longe.
-5. Ao escolher um prestador: cartão com logo, nome, serviços, **visita técnica**, WhatsApp (ou **Pedir contato**) e **Ver perfil**.
-6. Destaque: contorno vermelho e etiqueta. **Não** sobe na lista. Marcado pelo adm na aba Usuários (v0.9.4).
-7. **Verificado** (v0.9.4): etiqueta verde dada pelo adm. Prestador **suspenso** pelo adm não aparece.
+5. **Blocos menores** (v0.9.5): logo, nome e 1 linha com bairro · km · nota · "Atende sua região" (cidade some quando é a mesma do cliente). Antes ~107 px por bloco; agora ~58 px.
+6. **Marcar e desmarcar** (v0.9.5): 1º clique marca (cartão + mapa no prestador); **2º clique desmarca** (vale também no ponto do mapa). **Limpar filtros** também desmarca. Ao desmarcar, o mapa **volta para o seu ponto**.
+7. Cartão do prestador marcado: logo, nome, serviços, **visita técnica**, WhatsApp (ou **Pedir contato**) e **Ver perfil**.
+8. **Selos em ícone** no canto superior direito do bloco e do cartão (v0.9.5): **✓ verde** = Verificado · **P vermelho** = Destaque. O nome aparece ao passar o mouse (computador) ou ao tocar (celular). O cliente vê **"Destaque"** (sem "pago"). Quem usa leitor de tela ouve os nomes no próprio bloco.
+9. Destaque: contorno vermelho e selo P. **Não** sobe na lista. Marcado pelo adm na aba Usuários (v0.9.4). Prestador **suspenso** pelo adm não aparece.
 
 ## Regras
 - Dados reais: prestadores da **vitrine** (cartão público). Ponto do cliente = endereço do perfil ou **Usar minha localização atual** (GPS, pede permissão, não é salvo).
@@ -32,8 +36,14 @@ O cliente escolhe o tipo de serviço e vê os prestadores daquela área, do mais
 - Os filtros funcionam na tela: **não** fazem novas leituras do banco. As avaliações do tipo de serviço são lidas 1 vez ao escolher o tipo (até 300).
 - Nota na lista e no cartão ("★ 4,5 (2)"). Sem avaliação na área: "Sem avaliações" e some quando há nota mínima.
 
+## Velocidade (v0.9.5)
+- O mapa (MapLibre, ~270 KB) começa a baixar **ao abrir a página**, junto com o Firebase (antes: só depois da lista chegar).
+- Com um tipo no endereço (`?categoria=`), a lista é lida **junto** com o perfil do cliente (antes: um depois do outro).
+
 ## Onde mudar
 - Opções dos filtros (km, textos): `index.html`, bloco `<form class="filtros">`.
+- Altura da lista no computador: `localizar-prestador.css` → `--altura-lista`.
+- Nome dos selos: `localizar-prestador.js` → `SELOS` (texto do destaque: `configuracoes/config.js` → `destaque.rotulo`). Visual: `configuracoes/base.css`, seção 7.
 - Passo da barra de horário (30 min): `componentes/datahora/datahora.js` → `passoFaixaHoras`.
 
 ## Arquivos
@@ -50,4 +60,5 @@ O cliente escolhe o tipo de serviço e vê os prestadores daquela área, do mais
 - ✅ Contato registrado e Pedir contato (testado no site publicado em 25/11/2026).
 - 🟠 Filtros, ordem, "Atende sua região" e voltar sem perder os filtros (v0.9.0) — falta testar com contas reais.
 - 🟠 Filtro por **avaliação** e nota por área (v0.9.2) — falta testar com contas reais.
-- 🟠 Etiquetas **Verificado** e **Destaque** e prestador suspenso fora da busca (v0.9.4) — testado com banco falso; falta regras v0.9.4 e conta real.
+- 🟠 Selos **Verificado** e **Destaque** e prestador suspenso fora da busca (v0.9.4) — testado com banco falso; falta regras v0.9.4 e conta real.
+- 🟠 Grade 2 × 2, blocos menores, marcar/desmarcar, mapa volta para você e selos em ícone (v0.9.5) — testado com banco falso (PC e celular, tema escuro); falta conferir no site publicado.
