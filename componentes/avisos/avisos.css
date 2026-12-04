@@ -20,8 +20,19 @@
 @media (max-width: 47.99rem) { .sino-painel { position: fixed; top: 3.6rem; right: .5rem; } }
 .sino-topo { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .5rem; }
 .sino-topo h2 { margin: 0; font-size: 1rem; }
-.sino-ler-todos { font: inherit; font-size: .8125rem; font-weight: 600; color: var(--cor-vinho); background: none; border: 0; cursor: pointer; text-decoration: underline; padding: .25rem; }
-[data-tema="escuro"] .sino-ler-todos { color: #F29A9A; }
+.sino-acoes { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 .25rem; }
+.sino-ler-todos, .sino-apagar-lidos { font: inherit; font-size: .8125rem; font-weight: 600; color: var(--cor-vinho); background: none; border: 0; cursor: pointer; text-decoration: underline; padding: .25rem; }
+[data-tema="escuro"] .sino-ler-todos, [data-tema="escuro"] .sino-apagar-lidos { color: #F29A9A; }
+.sino-ler-todos[hidden], .sino-apagar-lidos[hidden] { display: none; }
+/* v0.9.5: confirmação de "Apagar lidos" (dentro do painel) */
+.sino-confirmar { margin: 0 0 .5rem; padding: .625rem; background: var(--cor-atencao-fundo); border: 1px solid var(--cor-atencao); border-radius: var(--raio-botao); }
+.sino-confirmar[hidden] { display: none; }
+.sino-confirmar p { margin: 0 0 .5rem; font-size: .8125rem; font-weight: 600; }
+.sino-confirmar-botoes { display: flex; justify-content: flex-end; gap: .375rem; }
+.sino-apagar-sim { background: var(--cor-erro); color: #FFFFFF; border-color: var(--cor-erro); }
+[data-tema="escuro"] .sino-apagar-sim { color: #1A0000; }
+.sino-msg { margin: 0 0 .375rem; font-size: .8125rem; color: var(--cor-texto-secundario); }
+.sino-msg:empty { display: none; }
 .sino-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .375rem; }
 .sino-item a {
   display: flex; flex-direction: column; gap: .15rem; padding: .55rem .65rem;

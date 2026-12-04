@@ -126,6 +126,9 @@ body[data-logado="sim"] .previa-adm [data-visivel="visitante"] { display: block 
 
 /* Busca */
 .busca { display: flex; gap: .5rem; margin-top: 1.25rem; max-width: 44rem; }
+.busca[hidden] { display: none; }                      /* v0.9.5: desligada pelo comando do adm */
+.busca-desligada { margin: 1rem 0 0; font-size: .8125rem; color: var(--cor-texto-secundario); }
+.busca-desligada[hidden] { display: none; }
 .busca input {
   flex: 1; min-width: 0; min-height: 3rem; padding: .5rem 1rem; font: inherit;
   color: var(--cor-texto); background: var(--cor-superficie);

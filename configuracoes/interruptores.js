@@ -86,11 +86,11 @@
       comando: true, campo: "conferirDocumentos", grupo: "todos",
       avisoDesligado: "Modo teste ligado: CPF e CNPJ não estão sendo conferidos. Ligue de novo antes de abrir o site ao público."
     },
-    // v0.8.5: comando do site — mostra ou esconde TODOS os destaques pagos
+    // v0.8.5: comando do site — mostra ou esconde TODOS os destaques
     "mostrar-destaques": {
       nome: "Mostrar destaques",
       oQueFaz: "Mostra os prestadores marcados como destaque pelos administradores (contorno vermelho e etiqueta). Vale para o SITE TODO.",
-      ligado: "Prestadores em destaque aparecem com contorno vermelho e a etiqueta \"Destaque pago\".",
+      ligado: "Prestadores em destaque aparecem com contorno vermelho e o selo P (\"Destaque\").",
       desligado: "Nenhum destaque aparece: todos os prestadores aparecem normais.",
       padrao: true,
       quem: ["adm"],
@@ -98,10 +98,22 @@
       situacao: "ativo",
       comando: true, campo: "mostrarDestaques", grupo: "clientes"
     },
+    // v0.9.5: comando do site — caixa de pesquisa da Home dos clientes (DESLIGADA até existir IA/machine learning)
+    "pesquisa-inicio": {
+      nome: "Pesquisa página inicial",
+      oQueFaz: "Mostra a caixa de pesquisa na página inicial dos clientes. Hoje a pesquisa leva sempre para a mesma página (não entende o pedido): fica desligada até existir uma pesquisa inteligente. Vale para o SITE TODO.",
+      ligado: "A caixa de pesquisa aparece na página inicial dos clientes.",
+      desligado: "Sem caixa de pesquisa: o cliente escolhe o tipo de serviço nas caixas da página inicial.",
+      padrao: false,
+      quem: ["adm"],
+      onde: "Perfil do adm — aba Administração",
+      situacao: "ativo",
+      comando: true, campo: "pesquisaInicio", grupo: "clientes"
+    },
     "destaque": {
       nome: "Destaque",
       oQueFaz: "Marca o prestador como destaque (contorno vermelho e etiqueta). Assinatura mensal, cancelável.",
-      ligado: "Prestador aparece com contorno vermelho e a etiqueta \"Destaque pago\" na busca.",
+      ligado: "Prestador aparece com contorno vermelho e o selo P (\"Destaque\") na busca.",
       desligado: "Prestador aparece normal.",
       padrao: false,
       quem: ["adm"],
@@ -122,7 +134,7 @@
     "verificado": {
       nome: "Verificado",
       oQueFaz: "Selo de prestador conferido pela S.D (CNPJ/MEI ativo e dados conferidos pelo adm).",
-      ligado: "Etiqueta \"Verificado\" na busca e no perfil público do prestador.",
+      ligado: "Selo ✓ verde (\"Verificado\") na busca e etiqueta no perfil público do prestador.",
       desligado: "Sem etiqueta.",
       padrao: false,
       quem: ["adm"],

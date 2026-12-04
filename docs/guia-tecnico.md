@@ -148,13 +148,14 @@ Uma ou duas frases: para que serve.
 ✅ pronto · 🟠 pronto, falta teste real · ⬜ a fazer (com o Ciclo) · ⏸️ pago (depois do MVP)
 ```
 
-## 10. Destaque pago (tag `destaque`)
+## 10. Destaque (tag `destaque`)
 
 - No banco/API o prestador recebe a tag: `tags: ["destaque"]`.
 - No HTML: `data-tag="destaque"` → o `base.css` pinta o contorno de vermelho em qualquer elemento.
-- Etiqueta visível: `<span class="tag-destaque">Destaque pago</span>` (nunca esconder: é anúncio pago).
+- **v0.9.5:** na busca, o destaque e o verificado viram **selos em ícone** no canto do bloco (`.selos` / `.selo`, `base.css` seção 7): ✓ verde = Verificado · P vermelho = Destaque. O nome aparece no mouse ou no toque e vai em texto escondido para o leitor de tela.
+- Texto que o cliente vê: `config.js` → `destaque.rotulo` = **"Destaque"** (decisão de 04/12/2026; hoje o destaque é marcado pelo adm, sem cobrança). **Quando for cobrado**, o CDC (art. 36) exige que o anúncio seja fácil de reconhecer: trocar o texto (ex.: "Destaque · Patrocinado"). Os Termos já prometem isso (seção 2).
 - Em JS: `SD.ehDestaque(item)`. Nome da tag e texto ficam em `config.js` → `destaque`.
-- Quem liga e desliga: o administrador (página futura com filtros).
+- Quem liga e desliga: o administrador (aba Usuários; comando "Mostrar destaques" liga/desliga todos).
 
 ## 11. Serviços gratuitos (regra: grátis e sem prazo de validade)
 

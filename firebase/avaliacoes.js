@@ -20,7 +20,7 @@
 import { db, auth, pronto, meusDados, mensagemErro, COLECAO } from "./firebase.js";
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, collection, query, where, orderBy, limit, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore-lite.js";
 
 /* ---------- 1. LIMITES ← MUDE AQUI (iguais às regras do banco) ---------- */
 export const LIMITES = {

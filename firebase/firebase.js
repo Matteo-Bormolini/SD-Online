@@ -44,7 +44,7 @@ import {
 import {
   getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp,
   collection, query, where, limit, deleteField
-} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore-lite.js";
 
 /* ---------- 1. CONFIGURAÇÃO (cole aqui o bloco do console do Firebase) ----------
    Console → engrenagem → Configurações do projeto → Seus apps → SDOnline Web */
@@ -66,8 +66,9 @@ const COLECAO = { usuarios: "usuarios", documentos: "documentos", configuracoes:
 // Configurações gerais do site (configuracoes/site no banco; só o adm muda)
 // conferirDocumentos: true = confere CPF/CNPJ (dígitos + consulta do CNPJ do prestador)
 //                     false = MODO TESTE: aceita qualquer CPF/CNPJ com o tamanho certo
-// mostrarDestaques:   true = mostra os destaques pagos · false = ninguém aparece como destaque (v0.8.5)
-const CONFIG_SITE_PADRAO = { conferirDocumentos: true, mostrarDestaques: true };
+// mostrarDestaques:   true = mostra os destaques · false = ninguém aparece como destaque (v0.8.5)
+// pesquisaInicio:     true = caixa de pesquisa na Home dos clientes · false = escondida (v0.9.5, padrão)
+const CONFIG_SITE_PADRAO = { conferirDocumentos: true, mostrarDestaques: true, pesquisaInicio: false };
 // Tipos que a própria pessoa pode criar (adm só é marcado pelo console)
 const TIPOS_CADASTRO = ["cliente-cpf", "cliente-cnpj", "prestador"];
 // Campos que a pessoa NÃO pode mudar sozinha (as regras do banco também bloqueiam)
@@ -85,7 +86,7 @@ const INTERRUPTORES_SO_ADM = ["destaque", "verificado", "conta-ativa"];
 const MINUTOS_ULTIMO_ACESSO = 60;
 // Botões do adm que valem para o SITE TODO (salvos em configuracoes/site)
 // ← MUDE AQUI junto com configuracoes/interruptores.js (comando: true) e a área 40 das regras
-const INTERRUPTORES_DO_SITE = { "conferir-documentos": "conferirDocumentos", "mostrar-destaques": "mostrarDestaques" };
+const INTERRUPTORES_DO_SITE = { "conferir-documentos": "conferirDocumentos", "mostrar-destaques": "mostrarDestaques", "pesquisa-inicio": "pesquisaInicio" };
 // Chave da "sessão da tela" (mesma de configuracoes/config.js)
 const CHAVE_SESSAO = "sd-sessao";
 

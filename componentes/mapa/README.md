@@ -4,7 +4,9 @@ Mapa grátis, sem chave e sem cadastro: **MapLibre GL** (biblioteca) + **OpenFre
 
 ## O que mostra
 - Ponto **Você** (vinho), prestadores (preto) e destaque (vermelho).
-- Clicar num ponto seleciona o prestador na lista.
+- Clicar num ponto seleciona o prestador na lista; clicar de novo desmarca (v0.9.5).
+- `mapa.desmarcar()` (v0.9.5): tira o realce e volta para o ponto **Você** (sem ele: mostra todos).
+- `SDMapa.preparar()` (v0.9.5): só começa a baixar a biblioteca (a busca chama ao abrir a página).
 - Sem internet: aparece um aviso e a lista continua funcionando.
 
 ## Arquivos

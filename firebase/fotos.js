@@ -30,7 +30,7 @@
      await SDFotos.apagar(id);
    ===================================================================== */
 import { db, auth, pronto, COLECAO } from "./firebase.js";
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore-lite.js";
 
 /* ---------- 1. CONFIGURAÇÃO ← MUDE AQUI (mesmos limites das regras do banco) ---------- */
 export const FOTOS = {

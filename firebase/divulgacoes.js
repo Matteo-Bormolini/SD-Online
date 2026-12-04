@@ -36,7 +36,7 @@
 import { db, auth, pronto, meusDados, COLECAO } from "./firebase.js";
 import {
   getDocs, collection, query, where, doc, addDoc, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore-lite.js";
 
 /* ---------- 1. LIMITES ← MUDE AQUI (iguais às regras do banco, área 80) ---------- */
 const LIMITES = {

@@ -23,7 +23,7 @@
 import { db, auth, pronto, meusDados, mensagemErro, COLECAO } from "./firebase.js";
 import {
   getDocs, getDoc, collection, query, where, doc, updateDoc, deleteDoc, writeBatch, serverTimestamp, deleteField
-} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore-lite.js";
 import { sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 
 /* ---------- 1. LIMITES ← MUDE AQUI (iguais às regras do banco, áreas 21–24) ---------- */

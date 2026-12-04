@@ -4,6 +4,7 @@ A primeira página do site.
 
 ## Quem vê
 - **Visitante:** apresentação da S.D e a lista de serviços (só os nomes).
+- **Pesquisa da página inicial (v0.9.5):** **desligada** por padrão. Hoje ela não entende o pedido (sem IA/machine learning) e sempre abre a mesma página. O adm liga em **Meu perfil → Administração → Pesquisa página inicial**. Desligada: o cliente escolhe nas caixas de Serviços; o adm vê um aviso dizendo onde ligar.
 - **Cliente (CPF ou CNPJ):** Olá → **Comunicados da S.D** → **Anúncios** (etiqueta "Anúncio" sempre, v0.8.5) → Serviços → Prestadores perto de você. Comunicados e anúncios usam o **mesmo visual da Home do prestador** (`home-prestador.js`, visão "cliente").
 - **Adm (v0.8.5):** vê **tudo**: "O que os clientes veem" (comunicados e anúncios) e "O que os prestadores veem" (comunicados, divulgações, eventos e grupos), depois Serviços e Prestadores. Barra **Ver como** no topo (Visitante · Cliente CPF · Cliente CNPJ · Prestador). Lembra a escolha nesta aba.
   - **Espelho:** a prévia do adm **sempre lê o banco na hora** (não usa leitura guardada) e usa as mesmas regras de separar e a mesma ordem do cliente e do prestador. Se a leitura falhar, aparece o **motivo** na tela (ex.: o Firebase deste navegador está com outra conta) + "Tentar de novo".
@@ -42,6 +43,8 @@ Contatos, orçamentos e serviços ficam em **Seus Serviços** (v0.8.7; botão no
 - ✅ Comunicados e anúncios da Home dos clientes: conferidos com contas reais de cliente (25/11/2026).
 - ✅ Home do prestador: testada no site publicado (26/11) — o adm cadastrou eventos pela aba Divulgações; o prestador de Elétrica viu o evento de Elétrica e não o de Marcenaria.
 - 🟠 Barra **Ver como** do adm: falta 1 conferência depois da correção de 25/11 (ver `componentes/ver-como/README.md`).
+- 🟠 Pesquisa desligada pelo comando do adm (v0.9.5) — testado com banco falso; falta publicar as regras v0.9.5.
+- ⬜ Pesquisa que entende o pedido (IA/machine learning) e leva direto aos prestadores certos — depois do MVP.
 - ⬜ Na última versão antes do MVP: apagar pela aba Divulgações os **exemplos ilustrativos** (e as imagens `fotos/divulgacoes/exemplo-*.webp`) e os eventos de teste ("TESTE Claude… (apagar)").
 - ⬜ Depois do MVP (US64–US67): divulgação paga, capacitação, "Confirmar que vou". Ver `docs/backlog.md`.
 

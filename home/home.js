@@ -101,11 +101,13 @@
       <section class="boas-vindas" aria-labelledby="ola-titulo">
         <h1 id="ola-titulo">Olá${nome}! O que precisa resolver hoje?</h1>
         <p>Escolha um tipo de serviço ou veja os prestadores perto de você.</p>
-        <form class="busca" role="search" action="${CAMINHOS.buscarPrestador}" method="get">
+        <!-- v0.9.5: pesquisa DESLIGADA por padrão (comando do adm "Pesquisa página inicial") -->
+        <form class="busca" id="busca-inicio" role="search" action="${CAMINHOS.buscarPrestador}" method="get" hidden>
           <label class="visualmente-oculto" for="busca-q">Buscar serviço ou prestador</label>
           <input id="busca-q" name="q" type="search" placeholder="Ex.: vazamento no banheiro, motor do portão" autocomplete="off">
           <button class="btn btn-grande" type="submit">${icone("lupa")}<span>Buscar</span></button>
         </form>
+        ${ehAdm ? '<p class="nota busca-desligada" id="busca-desligada" hidden>Pesquisa da página inicial desligada para todos. Para ligar: Meu perfil → Administração → Pesquisa página inicial.</p>' : ""}
         <div class="atalhos">${atalhos}</div>
       </section>
 
@@ -135,11 +137,29 @@
       </section>`;
 
     alvo.hidden = false;
+    ligarPesquisa(alvo);
     if (ehCliente || ehAdm) carregarDivulgacoesCliente(alvo.querySelector("#hc-divulgacoes"), previa || ehAdm);
     // Adm: seções da Home do prestador (comunicados, eventos e grupos), lidas como adm
     if (ehAdm && window.SDHomePrestador) window.SDHomePrestador.montar(alvo.querySelector("#hc-prestadores-veem"), "",
       { semBoasVindas: true, previa: true, carregar: async () => (await esperarDivulgacoes()).listarPrevia("prestador") });
     carregarPrestadores(alvo);
+  }
+
+  /* ---------- 7. (cont.) PESQUISA DA PÁGINA INICIAL (v0.9.5) ----------
+     Hoje a pesquisa não entende o pedido (sem IA/machine learning) e sempre abre a mesma página.
+     Por isso fica ESCONDIDA até o adm ligar o comando "Pesquisa página inicial"
+     (configuracoes/interruptores.js → "pesquisa-inicio"; banco: configuracoes/site.pesquisaInicio).
+     Adm: vê um aviso no lugar dela dizendo onde ligar. */
+  async function ligarPesquisa(alvo) {
+    const form = alvo.querySelector("#busca-inicio");
+    if (!form) return;
+    const F = await new Promise((ok) => (window.SDFirebase ? ok(window.SDFirebase)
+      : document.addEventListener("sd:firebase-pronto", () => ok(window.SDFirebase), { once: true })));
+    let ligada = false;
+    try { ligada = !!(F && F.configSite && (await F.configSite()).pesquisaInicio === true); } catch (_) { /* sem resposta: fica desligada */ }
+    form.hidden = !ligada;
+    const nota = alvo.querySelector("#busca-desligada");
+    if (nota) nota.hidden = ligada;
   }
 
   /* ---------- 7a. COMUNICADOS DA S.D + ANÚNCIOS (Home do cliente, v0.8.5) ----------

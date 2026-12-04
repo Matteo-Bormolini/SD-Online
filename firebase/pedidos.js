@@ -24,7 +24,7 @@ import { db, auth, pronto, meusDados, mensagemErro, nomeCurto, COLECAO } from ".
 import {
   doc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, collection, query, where, limit,
   serverTimestamp, Timestamp, increment
-} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore-lite.js";
 
 /* ---------- 1. CONFIGURAÇÃO ← MUDE AQUI (prazos iguais aos das regras do banco) ---------- */
 export const REGRAS = {
@@ -459,6 +459,6 @@ window.SDPedidosDados = Object.freeze({
     const s = document.createElement("script"); s.src = new URL(arq, base).href; s.onload = ok; s.onerror = ok; document.head.append(s);
   });
   css("pedidos/pedidos.css"); css("avisos/avisos.css");
-  await js("pedidos/pedidos.js");
-  await js("avisos/avisos.js");
+  // v0.9.5: os 2 arquivos baixam AO MESMO TEMPO (antes um esperava o outro). O sino não depende das janelas.
+  await Promise.all([js("pedidos/pedidos.js"), js("avisos/avisos.js")]);
 })();

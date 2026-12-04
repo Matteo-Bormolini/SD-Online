@@ -4,6 +4,16 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 
 ## 1. Registro datado
 
+### 04/12/2026 — v0.9.5 · Ajustes das páginas + site mais rápido (pedidos do Matteo)
+- **Localizar prestador (computador):** grade 2 × 2 — **Filtros | Mapa** (mesma altura) · **Lista | Prestador selecionado** (mesma linha). Mapa e cartão **parados** (antes o mapa "andava" com a página); só a lista rola. Celular: Filtros → Lista → Mapa → Cartão (como antes).
+- **Blocos menores** para 40+ prestadores da mesma área: nome em 1 linha (cortado com "…") e 1 linha com bairro · km · nota · "Atende sua região". A cidade some quando é a mesma do cliente.
+- **Marcar/desmarcar:** 1º clique marca, 2º clique desmarca (também no ponto do mapa); **Limpar filtros** desmarca; filtro que esconde o marcado desmarca. Ao desmarcar, o mapa **volta para o ponto do cliente** (sem ponto: mostra todos).
+- **Selos em ícone** no canto superior direito do bloco e do cartão: **✓ verde** (estilo Instagram, em verde) = Verificado · **P em círculo vermelho** = Destaque. Nome aparece no mouse ou no toque. "Atende sua região" continua em texto.
+- **"Destaque pago" → "Destaque"** para o cliente (legenda, selo, Política de Privacidade, textos do adm). Hoje o destaque não é cobrado (marcado pelo adm). **Quando for cobrado:** o CDC (art. 36) exige que o anúncio seja fácil de reconhecer → trocar `config.js → destaque.rotulo` (ex.: "Destaque · Patrocinado"); os Termos já prometem isso.
+- **Pesquisa da página inicial desligada** até existir IA/machine learning que entenda o pedido. Comando novo do adm **Pesquisa página inicial** (aba Administração → Clientes), começa **desligado**; campo `configuracoes/site.pesquisaInicio` (regras v0.9.5, área 40).
+- **Sino:** botão **Apagar lidos** (com confirmação; só avisos do banco já lidos; lembretes ficam). Regras: já permitido desde a v0.8.0 (área 60).
+- **Lentidão (~5 s):** medida no site publicado em 04/12. Causa: tudo em fila e muito para baixar na 1ª visita — arquivos do GitHub Pages (~20 pequenos) → Firebase (~700 KB, só começava depois do `firebase.js`) → conferência do login no Google (~0,35 s) → leituras do banco uma depois da outra → **mapa (~1 MB) só depois da lista**. Não é falha de segurança. Solução grátis: Firestore **Lite**, Firebase baixado junto com a página, mapa baixado ao abrir a busca, leituras em paralelo. Próximo passo possível (não feito): hospedagem com cache longo (Firebase Hosting ou Cloudflare Pages, grátis) — o GitHub Pages guarda os arquivos só 10 min.
+
 ### 03/12/2026 — v0.9.4 · Aba Usuários do adm (pedidos do Matteo + sugestões do Claude que ele pode tirar)
 - **Separação mantida:** aba **Administração** = só comandos do site todo. Nova aba **Usuários** = tudo de cada pessoa. Tipo separado como na Administração: **Todos · Clientes (CPF/CNPJ) · Prestadores · Adm**.
 - **Uma página com todas as contas:** busca, tipo, situação, letra A–Z e ordem; cada linha com **criada em** e **último acesso**. A lista só é lida quando a aba é aberta (economiza leituras).

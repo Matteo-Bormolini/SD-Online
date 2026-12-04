@@ -3,6 +3,8 @@
 A única pasta que conversa com o **Firebase** (plano grátis Spark): login (Authentication) e banco (Firestore).
 As telas usam só `window.SDFirebase`. O site continua no **GitHub Pages**.
 
+**Velocidade (v0.9.5):** o banco usa o **Firestore Lite** (`firebase-firestore-lite.js`, ~36 KB compactado) no lugar do Firestore completo (~113 KB): mesmas funções, cada leitura é um pedido simples. O site não usa atualização ao vivo nem modo sem internet, que só o completo tem. As páginas começam a baixar o Firebase junto com o HTML (`modulepreload`). **Ao trocar a versão do Firebase (hoje 12.14.0): troque nos 6 arquivos desta pasta e no topo de cada página.**
+
 ## Arquivos
 | Arquivo | Para que serve |
 |---|---|
@@ -26,7 +28,7 @@ As telas usam só `window.SDFirebase`. O site continua no **GitHub Pages**.
 | Pessoa não consegue entrar (esqueceu a senha) | No site: aba **Usuários** → Gerenciar → **Enviar link de nova senha**. |
 | "Este CPF/CNPJ já tem uma conta" sem a pessoa ter conta | No site: aba **Usuários** → Situação **CPF/CNPJ sem conta** → Liberar. Se for de uma conta que existe: suspender e, confirmado o uso indevido, excluir. |
 | Publicar comunicado, anúncio, evento ou grupo | No site: Perfil do adm → aba **Divulgações**. |
-| Ligar/desligar Conferir CPF e CNPJ ou Mostrar destaques | No site: Perfil do adm → aba **Administração**. |
+| Ligar/desligar Conferir CPF e CNPJ, Mostrar destaques ou Pesquisa página inicial | No site: Perfil do adm → aba **Administração**. |
 | Excluir avaliação ofensiva (ou com dado pessoal/propaganda) | No site, como adm: página **Avaliações** → **Excluir** na avaliação. |
 | Apagar cadastro que nunca confirmou o e-mail | No site: aba **Usuários** → Situação **Esperando e-mail** → Apagar. O login some quando a pessoa tentar entrar de novo (ou apague em Authentication → **Usuários**). |
 | Excluir a conta de alguém (pedido da pessoa ou Termos) | No site: aba **Usuários** → Gerenciar → **Excluir conta**. O login some quando a pessoa tentar entrar de novo (ou apague em Authentication → **Usuários**). |
@@ -61,5 +63,7 @@ Detalhes técnicos (como entra nas páginas, configuração inicial, mapa das á
 - 🟠 Regras **v0.9.2**: Avaliações (área 90), "Serviços concluídos" +1 quando o cliente confirma (área 25) e fotos do serviço finalizado (áreas 00, 50 e 70) — publicar de novo (2ª parte) e testar com contas reais.
 - 🟠 Regras **v0.9.3**: aceite dos Termos (`aceite` no cadastro e no perfil; áreas 02, 10–13 e 20) — publicar e testar com contas reais.
 - 🟠 Regras **v0.9.4**: conta suspensa barrada (área 01), último acesso (02), suspensão só pelo adm e adm não exclui outro adm (20, 24), selo/destaque/suspensão no cartão público (25), prestador suspenso não recebe contato (50), adm apaga avisos ao excluir uma conta (60), apagar fotos sem consulta extra (70) — publicar e testar com contas reais.
+- 🟠 Regras **v0.9.5**: comando "Pesquisa página inicial" (área 40, campo `pesquisaInicio`) — publicar antes de subir os arquivos.
+- 🟠 Firestore Lite (v0.9.5): testado no navegador do Matteo (leitura do perfil e da busca com a conta de cliente, regras respeitadas) e com banco falso; falta usar o site publicado com as 4 contas.
 - ⬜ Revisão de segurança e LGPD — **Ciclo 5**. Login por CPF/CNPJ — depois do MVP.
 - ⏸️ Fotos no Storage, aviso por e-mail/celular, prazos automáticos sem abrir o site, cookie HttpOnly, selo automático, limpeza automática de contas e cadastros pendentes, consulta do CNPJ no servidor.

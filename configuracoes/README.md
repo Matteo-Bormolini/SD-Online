@@ -26,9 +26,11 @@ O "painel de controle" do site. Tudo que vale para o site inteiro fica aqui, **u
 - `config.js` → `api` fica vazio: é reservado para um servidor próprio no futuro (hoje o servidor é o Firebase).
 
 ## Situação
-✅ pronto · ⬜ a fazer
+✅ pronto · 🟠 pronto, falta teste real · ⬜ a fazer
 
 - ✅ Pronta e usada em todas as páginas.
 - ✅ Comandos do site (aba Administração do adm): **Conferir CPF e CNPJ** e **Mostrar destaques**.
+- 🟠 Comando novo (v0.9.5): **Pesquisa página inicial** (começa desligado) — falta publicar as regras v0.9.5.
+- 🟠 Selos em ícone (v0.9.5, `base.css` seção 7): ✓ verde = Verificado · P vermelho = Destaque; o cliente vê "Destaque" (`config.js → destaque.rotulo`).
 - ✅ Botões de cada pessoa cadastrados na lista (v0.9.4): **Conta ativa**, **Verificado** e **Destaque** — ficam só na aba Usuários do adm.
 - ⬜ Comandos novos: quando precisar (passo a passo no README do `perfil-adm/`).

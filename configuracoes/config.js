@@ -116,10 +116,12 @@
       }
     },
 
-    // DESTAQUE PAGO — a "tag" é a palavra usada no banco de dados e no HTML.
+    // DESTAQUE — a "tag" é a palavra usada no banco de dados e no HTML.
     // Dado do prestador:  tags: ["destaque"]   → HTML: data-tag="destaque"
     // O CSS (base.css, seção 7) pinta qualquer elemento com essa tag de vermelho.
-    destaque: { tag: "destaque", rotulo: "Destaque pago" },
+    // rotulo = nome que o CLIENTE vê (v0.9.5: "Destaque", sem "pago"). Quando o destaque
+    // passar a ser cobrado, a lei pede que o anúncio seja identificado (ex.: "Destaque · Patrocinado").
+    destaque: { tag: "destaque", rotulo: "Destaque" },
 
     // TEMA: a escolha (claro/escuro) fica salva neste navegador até clicar de novo
     chaveTema: "sd-tema",
@@ -338,7 +340,7 @@
     return `<a href="${esc(hrefItem(item))}"${atual}${extra}>${bloqueado ? ICONES.cadeado : ""}<span>${esc(item.texto)}</span></a>`;
   }
 
-  // Destaque pago: o item tem a tag "destaque"? (ex.: { tags: ["destaque"] })
+  // Destaque: o item tem a tag "destaque"? (ex.: { tags: ["destaque"] })
   const ehDestaque = (item) => !!item && Array.isArray(item.tags) && item.tags.includes(CONFIG.destaque.tag);
 
   // Serviços → tipos de serviço (ids das categorias) onde o prestador aparece na busca

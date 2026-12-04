@@ -1,5 +1,5 @@
 rules_version = '2';
-// S.D — REGRAS DO BANCO v0.9.4 (03/12/2026, aba Usuários do adm: suspender, selo, destaque, último acesso) · tudo que não está liberado aqui é PROIBIDO · 1 CPF/CNPJ = 1 conta
+// S.D — REGRAS DO BANCO v0.9.5 (04/12/2026, área 40: comando "Pesquisa página inicial") · tudo que não está liberado aqui é PROIBIDO · 1 CPF/CNPJ = 1 conta
 // Limite do Firebase: 1.000 cálculos por pedido → cada área confere só os SEUS campos e, ao editar, só os que mudaram.
 // Áreas: 00-05 Geral · 10-13 Cadastro · 20-24 Perfil · 25 Vitrine · 30 Reserva CPF/CNPJ · 40 Comandos do site
 //        50 Contatos/Orçamentos · 60 Avisos (sino) · 70 Fotos · 80 Divulgações (Home) · 90 Avaliações
@@ -374,8 +374,9 @@ service cloud.firestore {
     // ===== 40 · Comandos do site (todos leem; só o adm muda) ← MUDE AQUI ao criar comando novo =====
     match /configuracoes/{id} {
       allow read: if true;
-      allow write: if ehAdm() && id == 'site' && novo().keys().hasOnly(['conferirDocumentos', 'mostrarDestaques', 'atualizadoEm'])
-        && novo().get('conferirDocumentos', true) is bool && novo().get('mostrarDestaques', true) is bool;
+      allow write: if ehAdm() && id == 'site' && novo().keys().hasOnly(['conferirDocumentos', 'mostrarDestaques', 'pesquisaInicio', 'atualizadoEm'])
+        && novo().get('conferirDocumentos', true) is bool && novo().get('mostrarDestaques', true) is bool
+        && novo().get('pesquisaInicio', false) is bool;   // v0.9.5: Pesquisa página inicial
     }
 
     // ===== 50 · Contatos e orçamentos: id = pedidoId + "_" + prestadorUid (1 por prestador em cada pedido) =====

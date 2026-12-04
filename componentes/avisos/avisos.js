@@ -5,6 +5,8 @@
    - Lista os avisos da coleção "avisos" (apagados sozinhos em 30 dias) e os
      LEMBRETES do cliente (orçamentos sem "Fechei com este": 3º, 7º e 15º dia).
    - Clicar no aviso marca como lido e abre o perfil na aba Serviços.
+   - v0.9.5: "Apagar lidos" apaga do banco os avisos já lidos (com confirmação).
+     Os lembretes não são apagados: somem sozinhos quando o orçamento é resolvido.
    GRÁTIS: sem e-mail/notificação no celular (precisam de servidor pago).
    O aviso aparece quando a pessoa abre o site.
    ===================================================================== */
@@ -58,8 +60,19 @@
       <section class="sino-painel" id="sd-avisos-painel" hidden aria-labelledby="sd-avisos-titulo">
         <header class="sino-topo">
           <h2 id="sd-avisos-titulo">Avisos</h2>
-          <button type="button" class="sino-ler-todos" hidden>Marcar todos como lidos</button>
+          <span class="sino-acoes">
+            <button type="button" class="sino-ler-todos" hidden>Marcar todos como lidos</button>
+            <button type="button" class="sino-apagar-lidos" hidden>Apagar lidos</button>
+          </span>
         </header>
+        <div class="sino-confirmar" hidden role="group" aria-labelledby="sd-avisos-confirmar-texto">
+          <p id="sd-avisos-confirmar-texto"></p>
+          <div class="sino-confirmar-botoes">
+            <button type="button" class="btn btn-pequeno sino-cancelar">Cancelar</button>
+            <button type="button" class="btn btn-pequeno sino-apagar-sim">Apagar</button>
+          </div>
+        </div>
+        <p class="sino-msg" role="status" aria-live="polite"></p>
         <ul class="sino-lista"></ul>
         <p class="sino-vazio">Nenhum aviso por enquanto.</p>
         <p class="sino-rodape">Os avisos são apagados depois de 30 dias.</p>
@@ -80,11 +93,47 @@
       desenhar();
       await Promise.all(nao.map((a) => D.marcarLido(a.id).catch(() => null)));
     });
+    ligarApagarLidos(caixa);
     if (tocouAntes) abrir(true);
     return true;
   }
+
+  /* ---------- 2b. APAGAR LIDOS (v0.9.5) ----------
+     Só os avisos do banco já lidos (regras área 60: quem recebe pode apagar o próprio aviso).
+     Pede confirmação na própria caixa (não dá para desfazer). */
+  const lidosDoBanco = () => avisos.filter((a) => a.lido && !a.local);
+  function ligarApagarLidos(caixa) {
+    const botaoApagar = caixa.querySelector(".sino-apagar-lidos");
+    const confirmar = caixa.querySelector(".sino-confirmar");
+    const msg = caixa.querySelector(".sino-msg");
+    const fecharConfirmar = () => { confirmar.hidden = true; };
+    botaoApagar.addEventListener("click", () => {
+      const n = lidosDoBanco().length;
+      if (!n) return;
+      msg.textContent = "";
+      caixa.querySelector("#sd-avisos-confirmar-texto").textContent =
+        `Apagar ${n} ${n === 1 ? "aviso lido" : "avisos lidos"}? Não dá para desfazer.`;
+      confirmar.hidden = false;
+      caixa.querySelector(".sino-cancelar").focus();
+    });
+    caixa.querySelector(".sino-cancelar").addEventListener("click", () => { fecharConfirmar(); botaoApagar.focus(); });
+    caixa.querySelector(".sino-apagar-sim").addEventListener("click", async () => {
+      const alvo = lidosDoBanco();
+      fecharConfirmar();
+      avisos = avisos.filter((a) => !alvo.includes(a));          // some da tela na hora
+      desenhar();
+      const r = await Promise.allSettled(alvo.map((a) => D.apagarAviso(a.id)));
+      const falhas = r.filter((x) => x.status === "rejected").length;
+      if (falhas) {
+        msg.textContent = `${falhas} ${falhas === 1 ? "aviso não foi apagado" : "avisos não foram apagados"}. Tente de novo.`;
+        ultimaLeitura = 0;
+        atualizar();                                              // volta o que ficou no banco
+      } else msg.textContent = alvo.length === 1 ? "Aviso apagado." : `${alvo.length} avisos apagados.`;
+    });
+  }
   function abrir(sim) {
     painel.hidden = !sim;
+    if (!sim) { painel.querySelector(".sino-confirmar").hidden = true; painel.querySelector(".sino-msg").textContent = ""; }
     botao.setAttribute("aria-expanded", String(sim));
   }
 
@@ -98,6 +147,7 @@
     botao.setAttribute("aria-label", naoLidos ? `Avisos: ${naoLidos} não ${naoLidos === 1 ? "lido" : "lidos"}` : "Avisos");
     painel.querySelector(".sino-vazio").hidden = avisos.length > 0;
     painel.querySelector(".sino-ler-todos").hidden = !avisos.some((a) => !a.lido && !a.local);
+    painel.querySelector(".sino-apagar-lidos").hidden = !lidosDoBanco().length;      // v0.9.5
     lista.innerHTML = "";
     avisos.forEach((a) => {
       const li = document.createElement("li");

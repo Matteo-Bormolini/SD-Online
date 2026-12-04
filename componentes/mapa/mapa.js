@@ -11,7 +11,9 @@
      mapa.definirPontos(lista, { aoClicar: (id) => {} });
         lista = [{ id, nome, lat, lng, destaque: true|false }]
      mapa.selecionar(id);                              // centraliza e realça
+     mapa.desmarcar();                                 // v0.9.5: tira o realce e volta para o ponto "Você"
      mapa.ajustarVisao();                              // mostra todos os pontos
+     SDMapa.preparar();                                // v0.9.5: só baixa a biblioteca (abre a página mais rápido)
    Se o mapa não carregar (sem internet, navegador sem WebGL), criar()
    dá erro e a página mostra um aviso; a lista continua funcionando.
    ===================================================================== */
@@ -120,6 +122,13 @@
         // Só centraliza (aproxima um pouco se estiver longe), sem esconder os vizinhos
         mapa.easeTo({ center: [alvo.ponto.lng, alvo.ponto.lat], zoom: Math.max(mapa.getZoom(), 12.5), duration: 600 });
       },
+      // v0.9.5: prestador desmarcado → tira o realce e o mapa volta para o ponto do cliente
+      // (sem o ponto do cliente: mostra todos os prestadores)
+      desmarcar() {
+        pontos.forEach((p) => p.elemento.classList.remove("selecionado"));
+        if (api.usuario) mapa.easeTo({ center: [api.usuario.lng, api.usuario.lat], duration: 600 });
+        else api.ajustarVisao();
+      },
       ajustarVisao() {
         const todos = [...pontos.values()].map((p) => [p.ponto.lng, p.ponto.lat]);
         if (api.usuario) todos.push([api.usuario.lng, api.usuario.lat]);
@@ -136,5 +145,7 @@
     return api;
   }
 
-  window.SDMapa = Object.freeze({ criar });
+  // preparar(): começa a baixar a biblioteca sem criar o mapa (erro aqui é tratado no criar)
+  const preparar = () => { carregarBiblioteca().catch(() => {}); };
+  window.SDMapa = Object.freeze({ criar, preparar });
 })();
