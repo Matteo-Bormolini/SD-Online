@@ -80,15 +80,15 @@ Hoje (01/12/2026): **Ciclos 1, 2 e 3 concluídos (v0.6.0 a v0.8.7). Ciclo 4 em a
 - [x] Matteo: 9 arquivos antigos apagados do GitHub, regras **v0.9.2** publicadas e títulos das releases arrumados (01/12).
 - [x] **v0.9.2 · Filtro por avaliação** na busca (01/12): ★ 3, 4 ou 4,5 ou mais, média só no tipo de serviço; nota na lista e no cartão (US12).
 - [x] **v0.9.2 · Fotos do serviço finalizado** (01/12): cliente junta até 6 fotos ao confirmar ou depois em Serviços realizados; prestador vê em Prestados (US54, US25).
-- [ ] Matteo: publicar as regras v0.9.2 de novo (áreas 00, 50 e 70: fotos do serviço).
-- [ ] Matteo: testar com contas reais (cliente avalia, prestador responde, adm exclui; cliente confirma serviço → "Serviços concluídos" sobe).
+- [x] Matteo: publicar as regras v0.9.2 de novo (áreas 00, 50 e 70: fotos do serviço).
+- [x] Matteo: testar com contas reais (cliente avalia, prestador responde, adm exclui; cliente confirma serviço → "Serviços concluídos" sobe).
 - [x] **v0.9.3 · Termos de Uso e Política de Privacidade** (02/12): 1 documento em cada página, sumário, campos `[ ]` em `config.js → legal`; aceite obrigatório no cadastro + pop-up para contas existentes (US28).
-- [ ] Matteo: publicar as regras **v0.9.3** (aceite) **antes** de subir os arquivos e testar (cadastro novo + pop-up numa conta antiga).
+- [x] Matteo: publicar as regras **v0.9.3** (aceite) **antes** de subir os arquivos e testar (cadastro novo + pop-up numa conta antiga).
 - [x] **v0.9.4 · Aba Usuários do adm** (03/12, Ato final parte 1, item 2): todas as contas numa página (busca, tipo, situação, letra A–Z, ordem; criada em e último acesso); botões **Conta ativa** (suspender/reativar), **Verificado** e **Destaque**; editar dados básicos, link de nova senha, excluir conta; apagar cadastro pendente e liberar CPF/CNPJ sem conta (US10, US44).
-- [ ] Matteo: publicar as regras **v0.9.4** **antes** de subir os arquivos e testar com contas reais (suspender e entrar com a conta suspensa, selo e destaque na busca, excluir uma conta de teste).
+- [x] Matteo: publicar as regras **v0.9.4** **antes** de subir os arquivos e testar com contas reais (suspender e entrar com a conta suspensa, selo e destaque na busca, excluir uma conta de teste).
 - [ ] Matteo: decidir e preencher responsável, CPF/CNPJ, cidade e e-mail próprio da S.D (`config.js → legal`) antes de divulgar ao público.
 - [x] **v0.9.5 · Ajustes das páginas + site mais rápido** (04/12): busca em grade 2 × 2 com blocos menores, marcar/desmarcar, selos em ícone (✓ Verificado · P Destaque), "Destaque" sem "pago"; pesquisa da Home desligada (comando do adm); sino com **Apagar lidos**; Firestore Lite e downloads em paralelo.
-- [ ] Matteo: publicar as regras **v0.9.5** **antes** de subir os arquivos e conferir no site publicado (busca no PC e no celular, comando da pesquisa, Apagar lidos).
+- [x] Matteo: publicar as regras **v0.9.5** **antes** de subir os arquivos e conferir no site publicado (busca no PC e no celular, comando da pesquisa, Apagar lidos).
 
 ### ⬜ Depois (na ordem)
 - **Ciclo 5 · Segurança e LGPD (v0.10.0):** US32–US34 + correções de [`testes-e-seguranca.md`](testes-e-seguranca.md) + textos legais revisados e canal de contato (US28). **Segurança e LGPD terminam aqui** (decisão de 27/11).
