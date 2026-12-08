@@ -126,7 +126,7 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 - **CSP** (Content-Security-Policy) em todas as páginas. Explicação: `seguranca/csp.md`.
 - **E-mail já cadastrado:** o cadastro avisa que o e-mail já tem conta e indica "Esqueceu a senha?" (limite do Firebase; aceito).
 
-### 11/11/2026 (noite) — fechamento do Ciclo 2 (v0.7.5)
+### 11/11/2026 — fechamento do Ciclo 2 (v0.7.5)
 - **Nada pago no MVP.** Nem plano com cartão "grátis até um limite" (Blaze). O que só funciona pagando fica **pausado** em "Pós-MVP · precisa pagar" (backlog, seção 2): cookie HttpOnly, selo automático de CNPJ, limpeza automática de contas, fotos no Storage, SMS, domínio.
 - **Senha:** mínimo **6** fica (decisão do Matteo: facilidade de uso). Segunda verificação no login → pós-MVP (US60).
 - **Política de senha do Firebase:** modo **Exigir**, mínimo 6, máximo 128, sem exigências de caracteres (estava desligada).
@@ -152,7 +152,7 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 - **Domínio (decidido em 09/11):** não compra antes do Ciclo 2. No 1º ano fica o endereço grátis; .com.br (~R$ 40/ano) só se o projeto der resultado.
 - **Ciclo 1 concluído → v0.6.0.**
 
-### 09/11/2026 (tarde) — funcionamento do pedido
+### 09/11/2026 — funcionamento do pedido
 - **Pedido:** o cliente cria **uma solicitação** e, na página Localizar prestador, marca os prestadores que quer (depois de ver avaliações, serviços e localização). O mesmo pedido vai para todos os marcados.
 - **Fotos do pedido:** **3 obrigatórias** (ângulos diferentes), **limite de 6**.
 - **Contraproposta: retirada.** O contato do prestador é liberado quando ele **envia o orçamento**, com o aviso "Quer negociar preço ou material? Fale com o prestador antes de aceitar". A negociação acontece pelo WhatsApp; no site o cliente só aceita ou recusa.
@@ -164,7 +164,7 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 - **Textos legais (US28):** ficam para o fim, antes do lançamento (precisam de advogado). Saíram do Ciclo 1 e foram para o Ciclo 6.
 - **Página de parceiros e ofertas:** anotada para depois do MVP (detalhes no backlog, US55).
 
-### 09/11/2026 (manhã)
+### 09/11/2026 
 - **Projeto individual com Ciclos** (não Sprints). Lista Agora · Próximo · Depois em `backlog.md`.
 - **Dinheiro:** a S.D não terceiriza nem intermedeia o serviço e não mexe com o pagamento entre cliente e prestador. Cliente não paga nada. O prestador coloca um **informativo** de como cobra (fica no quadro dele e aparece ao cliente).
 - **Como a S.D ganha dinheiro (depois do MVP):** anúncios no site + **destaque** do prestador por assinatura mensal, cancelável a qualquer momento, sem juros ou multa, começando em **R$ 20/mês** e subindo com o tempo. Banco para receber: decidir depois do MVP (Itaú citado).
@@ -197,62 +197,3 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 |---|---|---|
 | Onde registrar acompanhante e nº de visitas (US48) | Avaliação · Serviços realizados · fechamento do pedido | Depois |
 | E-mail definitivo do Suporte | Manter o atual · e-mail do domínio da S.D | Ciclo 6 |
-
-## Decisões antigas (até 20/10/2026)
-
-> Algumas foram trocadas depois (ex.: menu em 06/11). Vale sempre a decisão mais nova acima.
-
-### Estrutura
-- Projeto reunido na pasta **SDOnline**, uma pasta por parte (ver README.md da raiz).
-- O antigo `global.css` foi dividido em `configuracoes/base.css`, `navbar/navbar.css` e `rodape/rodape.css`.
-- O antigo `global.js` foi dividido em `configuracoes/config.js` (configuração única e links), `navbar/navbar.js` e `rodape/rodape.js`.
-- Cada página fica em `<pasta>/index.html` e usa `data-raiz="../"`.
-- "Para clientes" → `localizar-prestador/`; "Seja um prestador" → `localizar-condominios/`.
-
-### Marca
-- Nome completo: "Serviços" (em cima) / "Digitais" (embaixo). Abreviação: S.D.
-- Logo: engrenagem com capacete de proteção em cima. SVG provisório (configuracoes/config.js e fotos/marca/). Trocar pelo arquivo oficial quando existir.
-
-### Público / perfis
-- 4 tipos de usuário: Administrador (adm), Cliente CPF (casas), Cliente CNPJ (empresas/condomínios), Prestador de Serviços.
-
-### Perfil do Administrador
-- Acesso total à plataforma (manutenção, reparos, ajustes, ajuda). Vê dados sigilosos (e-mail, telefone, localização...). NUNCA vê senha (guardada com hash no servidor).
-- Cartão branco com contorno fino preto e cantos arredondados; vão entre NavBar e cartão.
-- Abas "Perfil" e "Administração"; trocam por clique, arrastar com o mouse, deslizar no celular/trackpad e setas do teclado. Sem botões de seta.
-- Ordem dos dados: Login, Nome completo, Cargo ("Administrador - <cargo do líder>"), CPF/CNPJ (inalterável e único), E-mail, WhatsApp/Telefone (+ secundários, máx. 4), Localização em células (Endereço, Número, Complemento, Bairro, CEP), Avaliações (estrelas = link para avaliações), Senha.
-- Linha Senha: só "••••••••" + botão de olho (mostra/esconde aviso de segurança). Nova senha só dentro de Editar perfil.
-- Editar perfil (sanfona): texto digitado é mantido ao fechar; campos vazios mantêm o valor anterior; botão único "Confirmar alteração" centralizado.
-- Excluir perfil: pop-up "Certeza que deseja excluir seu perfil?" + aviso de irreversível.
-- Foto à direita (no celular vai para cima): "Editar foto de perfil" e "+" (galeria, máx. 12, JPG/PNG/WEBP até 5 MB).
-- Aba Administração: só "Work in progress" / "em desenvolvimento".
-
-### Foco atual
-- Manutenções + itens que o cliente precisa (ex.: teto com infiltração → prestador; TV de monitoramento quebrou → comparar melhores preços do mercado).
-- Categorias ocultas (guardadas para o futuro, NÃO excluir): Serviços domésticos, Aulas, Eventos, Beleza e bem-estar, Automóveis, Pets.
-
-### Diferencial
-- Busca de prestadores por: proximidade/localização, avaliação, contato, recomendações/avaliações (recomendações pagas = destaque) e busca normal.
-- Destaques pagos devem aparecer identificados.
-
-### Fluxo do pedido
-- Versão aprovada e completa: `docs/backlog.md`, seção 3 (até 4 orçamentos por pedido; contato por WhatsApp ou e-mail liberado pelo prestador).
-
-### Visual
-- Fundo principal #F2ECE6. Sempre abre no tema claro; escuro só se o usuário escolher.
-- Navbar e rodapé em vinho #800000, textos brancos.
-- Botões da barra: hover #5C0000 com contorno branco.
-- Menu compacto (3 riscos) abaixo de 1260px.
-- Rodapé: "Baixe o app" só no SITE (?plataforma=app ou standalone esconde).
-- Números (demo): somente números, sem gráficos e sem emojis.
-
-### Menu e acesso
-- 7 itens: Início, Serviços, Para clientes 🔒, Seja um prestador 🔒, Sobre nós, Políticas, Suporte.
-- 🔒 = bloqueado até o login (visitante vai para o login com destino).
-- Visitante: Entrar + Criar conta. Logado: Meu perfil + Sair.
-
-### Rodapé
-- Navegação: Serviços · Para clientes (🔒) · Seja um prestador (🔒) · Sobre nós · Suporte.
-- Políticas: Política da empresa · Termos de uso · Termo de responsabilidade.
-- Aviso: Suporte só para erros e melhorias; não é canal de reclamação.
-- Base: © ano S.D Serviços Digitais · Termos · Privacidade.
