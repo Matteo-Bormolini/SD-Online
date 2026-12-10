@@ -9,5 +9,7 @@ Planejamento e regras. Leia o [README principal](../README.md) primeiro.
 | [`versoes.md`](versoes.md) | Como as versões são numeradas e o histórico de cada uma. |
 | [`testes-e-seguranca.md`](testes-e-seguranca.md) | Resultado dos testes (navegadores, logins, ataques) e riscos jurídicos e de impostos. |
 | [`guia-tecnico.md`](guia-tecnico.md) | Regras para mexer no código sem quebrar o padrão. |
-| [`padrao-global.md`](padrao-global.md) | Padrão visual do site. |
-| [`prompt-mestre-padrao-visual.md`](prompt-mestre-padrao-visual.md) | Texto para passar a uma IA o padrão visual. |
+| [`padrao-global.md`](padrao-global.md) | Padrão visual do site (identidade, botões, toque e letras). |
+| [`facilidade-de-uso.md`](facilidade-de-uso.md) | **v0.9.6** Testes de facilidade de uso: regras, resultado antes/depois e as 6 tarefas principais. |
+| [`divulgacao-sem-custo.md`](divulgacao-sem-custo.md) | **v0.9.6** Como divulgar a S.D sem gastar: o que está no site, o que fazer fora dele, Google, hospedagem, **recrutar prestadores** e **provar que funciona**. |
+| [`regras-pendentes.md`](regras-pendentes.md) | **v0.9.6** O que falta nas regras do banco (denúncias e tempo de resposta). As regras não foram mexidas. |

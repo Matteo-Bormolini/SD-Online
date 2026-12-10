@@ -10,7 +10,7 @@
   background: var(--cor-divisoria); border-radius: 999px; overflow: hidden;
 }
 .senha-barra > span { display: block; height: 100%; width: 0; border-radius: inherit; transition: width .2s ease; }
-.senha-forca { font-size: .8125rem; font-weight: 600; }
+.senha-forca { font-size: var(--texto-pequeno); font-weight: 600; }
 .senha-medidor[data-nivel="0"] .senha-barra > span,
 .senha-medidor[data-nivel="1"] .senha-barra > span { background: var(--cor-erro); }
 .senha-medidor[data-nivel="2"] .senha-barra > span { background: var(--cor-atencao); }

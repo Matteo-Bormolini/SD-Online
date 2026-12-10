@@ -35,7 +35,7 @@
 .mapa-marcador-destaque.selecionado { box-shadow: 0 0 0 3px var(--cor-destaque), 0 2px 8px rgba(0, 0, 0, .5); }
 
 /* Legenda abaixo do mapa */
-.mapa-legenda { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: .5rem 0 0; padding: 0; list-style: none; font-size: .8125rem; color: var(--cor-texto-secundario); }
+.mapa-legenda { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: .5rem 0 0; padding: 0; list-style: none; font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); }
 .mapa-legenda li { display: inline-flex; align-items: center; gap: .375rem; }
 .mapa-legenda .mapa-marcador { width: .875rem; height: .875rem; border-width: 2px; cursor: default; }
 .mapa-legenda .mapa-marcador-voce { width: .875rem; height: .875rem; box-shadow: none; }

@@ -5,17 +5,19 @@ O "painel de controle" do site. Tudo que vale para o site inteiro fica aqui, **u
 ## Arquivos
 | Arquivo | Para que serve |
 |---|---|
-| `base.css` | Cores (claro e escuro), letras, botões, links, mensagens, pop-ups e **botões liga/desliga**. |
+| `base.css` | **Identidade visual inteira** (v0.9.6): fonte da marca, cores (claro e escuro), cantos, sombras, título das páginas, botões (normal, **principal**, **perigo**), links, mensagens, pop-ups e **botões liga/desliga**. Manual: `docs/padrao-global.md`. |
+| `fontes/` | **v0.9.6** Fonte Inter 5.3.1 (só caracteres latinos, ~48 KB) + licença livre `LICENCA-Inter-OFL.txt`. Todas as páginas pré-carregam (`<link rel="preload">`). |
 | `config.js` | Links das páginas, itens do menu e do rodapé, ícones, tema escuro salvo, sessão da tela a **lista única de serviços** (área principal + atividades secundárias + aviso de taxa) e os **dados legais** (`legal`: versão dos Termos, responsável e e-mail). |
 | `interruptores.js` | **Lista de todos os botões liga/desliga**: nome, o que faz, se começa ligado ou desligado, quem tem e onde fica. |
 
 ## Como mudar
-- Uma cor → `base.css`, seção 1 (claro) e 2 (escuro).
+- Uma cor → `base.css`, seção 1 (claro) e 2 (escuro). Vinho de texto/ícone (muda no escuro) → `--cor-vinho-texto`.
+- Cantos, sombras, tamanho do título das páginas → `base.css`, seção 1 (tokens `--raio-*`, `--sombra-*`, `--titulo-pagina`, `--texto-intro`).
 - Um link ou item do menu → `config.js`, parte `paginas` ou `menu`.
 - Se um botão começa ligado ou desligado → `interruptores.js`, campo `padrao` (`true` = ligado).
 - Aviso que aparece quando o botão está desligado → campo `avisoDesligado`.
 - Ver todos os botões → Perfil do adm → aba **Administração**.
-- Responsável, CPF/CNPJ, cidade e e-mail dos Termos e da Privacidade → `config.js`, parte `legal`. Nova versão dos textos → `legal.versao` (todos aceitam de novo).
+- Responsável, CPF/CNPJ, cidade e e-mail dos Termos, da Privacidade e do Suporte → `config.js`, parte `legal` (`documento` vazio = linha escondida). Nova versão dos textos → `legal.versao` (todos aceitam de novo).
 
 ## Padrão dos botões liga/desliga
 - Desligado = **cinza escuro**. Ligado = **vinho**.

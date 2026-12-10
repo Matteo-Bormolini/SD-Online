@@ -44,7 +44,7 @@
 .tabela-servico {
   width: 100%;
   border-collapse: separate; border-spacing: 0;
-  border: 1px solid var(--cor-divisoria); border-radius: 10px;
+  border: 1px solid var(--cor-divisoria); border-radius: var(--raio-interno);
   overflow: hidden;
   background: var(--cor-superficie);
   font-size: .9375rem;
@@ -68,8 +68,8 @@
 .servico-expandir {
   grid-column: 1 / -1; justify-self: end;
   display: inline-flex; align-items: center; gap: .375rem;
-  min-height: 2.25rem; margin-top: -.25rem; padding: .25rem .5rem;
-  font: inherit; font-size: .8125rem; font-weight: 600;
+  min-height: 2.25rem; margin-top: -.25rem; padding: .25rem .5rem;   /* celular: 44 px (fim do arquivo) */
+  font: inherit; font-size: var(--texto-pequeno); font-weight: 600;
   color: var(--cor-vinho); background: transparent;
   border: 0; border-radius: 6px; cursor: pointer;
   text-decoration: underline; text-underline-offset: .2em;
@@ -116,3 +116,9 @@
 /* v0.9.2: fotos do serviço finalizado (carregando + botão "Adicionar fotos") */
 .servico-carregando { margin: .5rem 0; font-size: .875rem; color: var(--cor-texto-secundario); }
 .servico-mais-fotos { margin-top: .625rem; }
+
+/* v0.9.6: toque no celular (44 px) */
+@media (max-width: 47.99rem) { .servico-expandir { min-height: var(--toque-minimo); } }
+
+/* v0.9.6: tela vazia do cliente (nenhum pedido ainda) — visual em configuracoes/base.css (.tela-vazia) */
+.servicos-comecar { margin-bottom: 1.5rem; }

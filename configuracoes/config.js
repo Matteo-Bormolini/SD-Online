@@ -24,7 +24,26 @@
   /* ---------- 1. CONFIGURAÇÃO (editar aqui) ---------- */
   const CONFIG = {
     nome: "S.D Serviços Digitais",
-    logo: "fotos/marca/logo.svg",            // usado como ícone da aba
+    // v0.9.6 (parte 5): 2 imagens oficiais (escolha do Matteo, 10/12/2026). Arquivos em fotos/marca/:
+    //   LOGO DA MARCA (losangos vinho com borda creme e dourada): logo.webp (barra e rodapé) ·
+    //     logo-256.png (Google) · logo-oficial.png (original recortado, só para guardar) · compartilhar.jpg
+    //   ÍCONE DO APP (quadrado vinho com losangos brancos): favicon.png (aba) · apple-touch-icon.png
+    //     (atalho no celular) · icone-app-192.png e icone-app-512.png (para o app/PWA) · icone-app-original.png
+    logo: "fotos/marca/logo.webp",
+    favicon: "fotos/marca/favicon.png",
+    iconeCelular: "fotos/marca/apple-touch-icon.png",
+
+    // v0.9.6 DIVULGAÇÃO ← MUDE AQUI quando o site mudar de endereço (Firebase Hosting / domínio próprio).
+    //   enderecoPublico: endereço que vai nas mensagens de indicação (WhatsApp).
+    //   indicar: texto pronto de cada botão "Indicar" (a pessoa pode editar antes de enviar).
+    //   Os <meta property="og:..."> das páginas públicas também têm o endereço (lista em docs/divulgacao-sem-custo.md).
+    enderecoPublico: "https://matteo-bormolini.github.io/SD-Online/",
+    indicar: {
+      cliente:   "Conheci a S.D Serviços Digitais: lá você encontra prestadores de serviço perto de casa e pede orçamentos grátis. Veja:",
+      prestador: "Agora estou na S.D Serviços Digitais! Lá você me encontra, vê minhas avaliações e pede orçamento grátis. Veja:",
+      // v0.9.6: cliente convida um profissional que ainda não está na S.D (busca vazia)
+      convidarPrestador: "Você presta serviço? Cadastre-se grátis na S.D Serviços Digitais e receba pedidos de clientes da sua região:"
+    },
 
     // Login: sempre o REAL pelo Firebase (firebase/firebase.js).
     // O modo demonstração (dados fictícios) foi retirado na v0.7.9.
@@ -76,14 +95,16 @@
     // DOCUMENTOS LEGAIS (Termos de Uso e Política de Privacidade) ← MUDE AQUI
     //   versao: data da versão em vigor (AAAA-MM-DD). Ao mudar, toda conta logada vê o
     //           pop-up para aceitar de novo (firebase/firebase.js, seção 10d).
-    //   Campos entre [ ] ainda não foram decididos (MVP): aparecem assim nas 2 páginas
-    //   até serem trocados aqui (politica-privacidade/politicas.js preenche).
+    //   politica-privacidade/politicas.js preenche as 2 páginas com estes campos.
+    //   documento vazio = a linha "CPF ou CNPJ" some (v0.9.6: decidido não mostrar CPF;
+    //   com CNPJ, preencher aqui, ex.: "12.345.678/0001-90").
+    //   email = ÚNICO e-mail público da S.D (Termos, Privacidade, denúncias e Suporte).
     legal: {
-      versao:      "2026-12-02",
-      responsavel: "[NOME DO RESPONSÁVEL]",
-      documento:   "[CPF OU CNPJ]",
-      cidade:      "[CIDADE/UF]",
-      email:       "[E-MAIL DE CONTATO]"
+      versao:      "2026-12-10",
+      responsavel: "Matteo Carrion Bormolini",
+      documento:   "",
+      cidade:      "Indaiatuba/SP",
+      email:       "sd.online.suporte@gmail.com"
     },
     // Lojas: deixar href vazio até o app ser publicado (mostra "Em breve").
     // selo = arquivo OFICIAL baixado da Apple/Google (não desenhar nem recolorir).
@@ -210,8 +231,6 @@
   const svg = (conteudo, traco = 2) =>
     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${traco}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${conteudo}</svg>`;
   const ICONES = {
-    // Logo provisória: engrenagem com capacete (trocar pelo arquivo oficial)
-    logo: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" focusable="false"><circle cx="24" cy="29" r="9"/><circle cx="24" cy="29" r="3.5"/><path d="M24 16v3M24 39v3M11 29h3M34 29h3M14.8 19.8l2.1 2.1M31.1 36.1l2.1 2.1M14.8 38.2l2.1-2.1M31.1 21.9l2.1-2.1"/><path d="M12 15a12 9 0 0 1 24 0Z" fill="currentColor" stroke="none"/><path d="M9 15.5h30"/></svg>',
     cadeado: svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', 2.2).replace("<svg ", '<svg class="cadeado" '),
     lua:     svg('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>'),
     sol:     svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
@@ -221,6 +240,7 @@
     menu:    svg('<path d="M4 6h16M4 12h16M4 18h16"/>', 2.2),
     fechar:  svg('<path d="M18 6 6 18M6 6l12 12"/>', 2.2),
     celular: svg('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>'),
+    bandeira: svg('<path d="M5 21V4"/><path d="M5 4h12l-2.5 4 2.5 4H5"/>'),   // v0.9.6: Denunciar
     whatsapp: svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5Z"/>'),
     local:   svg('<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/>')
   };
@@ -351,20 +371,54 @@
     return [...ids];
   }
 
-  // Ícone da aba do navegador (se a página não tiver um)
-  if (!document.querySelector('link[rel~="icon"]') && document.head) {
-    const icone = document.createElement("link");
-    icone.rel = "icon";
-    icone.type = "image/svg+xml";
-    icone.href = caminho(CONFIG.logo);
-    document.head.appendChild(icone);
+  // Ícone da aba do navegador e do atalho no celular (se a página não tiver um)
+  if (document.head) {
+    if (!document.querySelector('link[rel~="icon"]')) {
+      const icone = document.createElement("link");
+      icone.rel = "icon"; icone.type = "image/png"; icone.sizes = "48x48";
+      icone.href = caminho(CONFIG.favicon);
+      document.head.appendChild(icone);
+    }
+    if (!document.querySelector('link[rel="apple-touch-icon"]')) {
+      const atalho = document.createElement("link");
+      atalho.rel = "apple-touch-icon"; atalho.href = caminho(CONFIG.iconeCelular);
+      document.head.appendChild(atalho);
+    }
+  }
+
+  // v0.9.6: logo oficial em <img> (barra e rodapé). alt vazio: o link em volta já tem o nome da S.D.
+  // Tamanho real do arquivo 113 × 160 (o CSS define a altura na tela).
+  const logoHtml = () =>
+    `<img class="marca-logo" src="${caminho(CONFIG.logo)}" alt="" width="113" height="160" decoding="async">`;
+
+  /* ---------- 5a. TEMPO DE RESPOSTA (v0.9.6) ----------
+     Horas → texto curto. Usado na busca, no perfil público e na comparação de orçamentos.
+     Na busca e no perfil só aparece com pelo menos "minimo" respostas (poucos contatos enganam). */
+  const RESPOSTA_MINIMO = 3;
+  function tempoResposta(horas) {
+    if (horas === null || horas === undefined || !isFinite(horas)) return "—";
+    if (horas < 1) return "menos de 1 hora";
+    if (horas < 24) { const h = Math.round(horas); return `${h} ${h === 1 ? "hora" : "horas"}`; }
+    const d = Math.round(horas / 24); return `${d} ${d === 1 ? "dia" : "dias"}`;
+  }
+  // vitrine.resposta = { horas, total } (gravado pelo adm na aba Indicadores) → frase ou "" (poucos dados)
+  const textoResposta = (r) => (r && Number(r.total) >= RESPOSTA_MINIMO && isFinite(r.horas)
+    ? `Costuma responder em ${tempoResposta(Number(r.horas))}` : "");
+
+  /* ---------- 5b. INDICAR A S.D (v0.9.6) ----------
+     Link do WhatsApp com a mensagem pronta (o WhatsApp abre e a pessoa escolhe para quem enviar).
+     Grátis, sem cadastro em outro serviço e sem guardar nada. publico = "cliente" | "prestador". */
+  function linkIndicar(publico) {
+    const texto = (CONFIG.indicar[publico] || CONFIG.indicar.cliente) + " " + CONFIG.enderecoPublico;
+    return "https://wa.me/?text=" + encodeURIComponent(texto);
   }
 
   /* ---------- 6. EXPORTA PARA navbar.js, rodape.js e páginas ---------- */
   window.SD = Object.freeze({
-    config: CONFIG, icones: ICONES, sessao, tema, iconeCategoria, ehDestaque, categoriasDe,
+    config: CONFIG, icones: ICONES, sessao, tema, iconeCategoria, ehDestaque, categoriasDe, logoHtml,
+    tempoResposta, textoResposta, RESPOSTA_MINIMO,
     iconesCategoria: Object.freeze({ ...ICONES_CATEGORIA }),
     esc, iniciais, caminho, urlPagina, urlPerfil, hrefItem, linkMenu, itemVisivel, pode,
-    logado, paginaAtual, tipoUsuario, ehApp
+    logado, paginaAtual, tipoUsuario, ehApp, linkIndicar
   });
 })();

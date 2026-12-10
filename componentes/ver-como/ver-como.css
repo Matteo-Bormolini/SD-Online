@@ -11,8 +11,8 @@
 .ver-como-rotulo { font-weight: 700; font-size: .875rem; }
 .ver-como-opcoes { display: flex; flex-wrap: wrap; gap: .375rem; }
 .ver-como-opcao[aria-pressed="true"] { background: var(--cor-vinho); color: #FFFFFF; border-color: var(--cor-vinho); }
-.ver-como-nota { flex-basis: 100%; font-size: .8125rem; }
+.ver-como-nota { flex-basis: 100%; font-size: var(--texto-pequeno); }
 @media (max-width: 47.99rem) {
   .ver-como { padding: .5rem; }
-  .ver-como-opcao { padding: .375rem .5rem; font-size: .8125rem; }
+  .ver-como-opcao { padding: .375rem .5rem; font-size: var(--texto-pequeno); }
 }

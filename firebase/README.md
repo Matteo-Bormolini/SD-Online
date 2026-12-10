@@ -14,6 +14,8 @@ As telas usam só `window.SDFirebase`. O site continua no **GitHub Pages**.
 | `divulgacoes.js` | Comunicados, anúncios, eventos e grupos da Home (coleção `divulgacoes`). |
 | `avaliacoes.js` | Avaliações (coleções `avaliacoes` e `avaliacoesFeitas`): avaliar, editar, excluir, responder e média. |
 | `usuarios-adm.js` | **v0.9.4** Aba Usuários do adm: listar contas, suspender/reativar, Verificado, Destaque, editar, excluir conta, link de nova senha, cadastro pendente e CPF/CNPJ sem conta. |
+| `indicadores.js` | **v0.9.6** Aba Indicadores do adm: lê contas, vitrine, orçamentos e avaliações para os gráficos; publica o tempo de resposta na vitrine (precisa das regras novas). Baixado só quando a aba abre. |
+| `denuncias.js` | **v0.9.6** Coleção `denuncias`: enviar (qualquer conta), listar e resolver (adm). Precisa das regras novas (`docs/regras-pendentes.md`). |
 | `firestore.indexes.json` | Índice da coleção `divulgacoes` (já criado no console). |
 | `firestore.rules` | Regras de segurança do banco. Só valem depois de coladas e publicadas no console. |
 

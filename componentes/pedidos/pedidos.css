@@ -16,10 +16,7 @@
   color: var(--cor-atencao); background: var(--cor-atencao-fundo); border-radius: var(--raio-botao); }
 .pd-mensagem-cliente { margin: 0; padding: .75rem 1rem; font-size: .9375rem; white-space: pre-wrap; overflow-wrap: anywhere;
   background: var(--cor-superficie-2); border-left: 4px solid var(--cor-vinho); border-radius: 0 var(--raio-botao) var(--raio-botao) 0; }
-.pd-btn-principal { background: var(--cor-vinho); color: #FFFFFF; border-color: var(--cor-vinho); }
-.pd-btn-principal:hover { background: var(--cor-vinho-escuro); }
-.pd-btn-perigo { color: var(--cor-erro); }
-[data-tema="escuro"] .pd-btn-perigo { color: #A11B1B; }
+/* Botões principal e de perigo: .btn-principal / .btn-perigo (configuracoes/base.css, v0.9.6) */
 
 /* ---------- 2. CAMPOS (as janelas abrem em qualquer página) ---------- */
 .pd-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .875rem 1rem; }
@@ -36,8 +33,8 @@
 .pd-check { flex-direction: row; align-items: center; gap: .5rem; }
 .pd-check input { width: 1.25rem; height: 1.25rem; accent-color: var(--cor-vinho); }
 .pd-obrig { color: var(--cor-erro); }
-.pd-dica { font-size: .8125rem; color: var(--cor-texto-secundario); }
-.pd-erro { font-size: .8125rem; font-weight: 600; color: var(--cor-erro); }
+.pd-dica { font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); }
+.pd-erro { font-size: var(--texto-pequeno); font-weight: 600; color: var(--cor-erro); }
 .pd-erro:empty { display: none; }
 @media (max-width: 35.99rem) { .pd-form { grid-template-columns: 1fr; } }
 
@@ -60,7 +57,7 @@
 
 /* ---------- 3. AVISO RÁPIDO (canto da tela) ---------- */
 .pd-aviso-rapido { position: fixed; z-index: 60; left: 50%; bottom: 1rem; transform: translateX(-50%);
-  width: min(32rem, calc(100vw - 2rem)); box-shadow: 0 8px 28px rgba(0, 0, 0, .25); }
+  width: min(32rem, calc(100vw - 2rem)); box-shadow: var(--sombra-flutuante); }
 
 /* ---------- 4. BLOCO "EM ORÇAMENTO" (perfil do cliente, aba Serviços) ---------- */
 .pd-em-orcamento { display: grid; gap: 1rem; margin-bottom: 1.5rem; }
@@ -69,7 +66,7 @@
 .pd-bloco-andamento { border-style: solid; }
 .pd-bloco-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; flex-wrap: wrap; }
 .pd-bloco-topo h4 { margin: 0 0 .35rem; font-size: 1rem; }
-.pd-bloco-conta { font-size: .8125rem; color: var(--cor-texto-secundario); }
+.pd-bloco-conta { font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); }
 .pd-bloco-rodape { display: flex; justify-content: flex-end; margin-top: .75rem; }
 .pd-bloco-rodape:empty { display: none; }
 .pd-selo { display: inline-block; padding: .1rem .55rem; font-size: .75rem; font-weight: 700; border-radius: 999px;
@@ -87,10 +84,50 @@
 .pd-cartao-nome .link { overflow-wrap: anywhere; }
 .pd-cartao-resumo { display: flex; flex-direction: column; gap: .15rem; }
 .pd-valor { font-size: 1.125rem; font-weight: 700; }
-.pd-linha { font-size: .8125rem; color: var(--cor-texto-secundario); }
+.pd-linha { font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); }
 .pd-cartao-acoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; }
 .pd-btn-zap { display: inline-flex; align-items: center; gap: .35rem; }
 .pd-btn-zap svg { width: 1.1rem; height: 1.1rem; }
 /* Aviso sutil (10 dias sem resposta, lembretes) */
-.pd-sutil { margin: .25rem 0 0; font-size: .8125rem; color: var(--cor-texto-secundario); }
+.pd-sutil { margin: .25rem 0 0; font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); }
 .pd-lembrete { padding: .4rem .6rem; background: var(--cor-info-fundo); color: var(--cor-info); border-radius: var(--raio-botao); }
+
+/* ---------- 5. LINHA DO TEMPO DO PEDIDO (v0.9.6) ----------
+   5 bolinhas ligadas por uma linha: feita (vinho cheio, ✓), atual (contorno vinho grosso), próxima (cinza). */
+.pd-etapas { list-style: none; margin: .875rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.pd-etapa { position: relative; display: flex; flex-direction: column; align-items: center; gap: .25rem; text-align: center; min-width: 0; }
+/* linha até a próxima etapa */
+.pd-etapa:not(:last-child)::after {
+  content: ""; position: absolute; top: .9375rem; left: calc(50% + 1rem); right: calc(-50% + 1rem); height: 2px;
+  background: var(--cor-divisoria);
+}
+.pd-etapa-feita:not(:last-child)::after { background: var(--cor-vinho); }
+.pd-etapa-bola {
+  display: inline-grid; place-items: center; width: 1.875rem; height: 1.875rem; border-radius: 50%;
+  font-size: var(--texto-pequeno); font-weight: 700; color: var(--cor-texto-secundario);
+  background: var(--cor-superficie); border: 2px solid var(--cor-divisoria);
+}
+.pd-etapa-feita .pd-etapa-bola { color: #FFFFFF; background: var(--cor-vinho); border-color: var(--cor-vinho); }
+.pd-etapa-atual .pd-etapa-bola { color: var(--cor-vinho-texto); border: 3px solid var(--cor-vinho-texto); }
+.pd-etapa-nome { font-size: var(--texto-etiqueta); font-weight: 600; color: var(--cor-texto-secundario); overflow-wrap: anywhere; }
+.pd-etapa-feita .pd-etapa-nome, .pd-etapa-atual .pd-etapa-nome { color: var(--cor-texto); }
+.pd-etapa-data { font-size: var(--texto-etiqueta); color: var(--cor-texto-secundario); }
+.pd-etapa-agora { margin: .5rem 0 0; font-size: var(--texto-pequeno); color: var(--cor-texto); }
+/* Celular estreito: só o nome da etapa atual (a frase "Etapa X de 5" explica) */
+@media (max-width: 29.99rem) {
+  .pd-etapa:not(.pd-etapa-atual) .pd-etapa-nome, .pd-etapa-data { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* ---------- 6. COMPARAR ORÇAMENTOS LADO A LADO (v0.9.6) ---------- */
+.pd-comparar-chamada { margin-top: .75rem; }
+.pd-janela-comparar { width: min(62rem, calc(100vw - 1.5rem)); }
+.pd-comparar-rolagem { overflow-x: auto; border: 1px solid var(--cor-divisoria); border-radius: var(--raio-interno); }
+.pd-comparar-rolagem:focus-visible { outline: 3px solid var(--cor-vinho); outline-offset: 2px; }
+.pd-comparar { width: 100%; min-width: 34rem; border-collapse: collapse; font-size: .9375rem; }
+.pd-comparar th, .pd-comparar td { padding: .5rem .625rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--cor-divisoria); overflow-wrap: anywhere; }
+.pd-comparar thead th { font-size: 1rem; background: var(--cor-superficie-2); }
+.pd-comparar tbody th { width: 9.5rem; font-weight: 600; color: var(--cor-texto-secundario); }
+/* 1ª coluna parada ao rolar para os lados (celular) */
+.pd-comparar tbody th, .pd-comparar thead td { position: sticky; left: 0; z-index: 1; background: var(--cor-superficie); }
+.pd-comparar thead td { background: var(--cor-superficie-2); }
+.pd-comparar-acoes td, .pd-comparar-acoes th { border-bottom: 0; }

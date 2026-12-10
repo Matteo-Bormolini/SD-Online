@@ -11,13 +11,12 @@
 /* ---------- 1. ESTRUTURA DA PÁGINA ---------- */
 .pagina-perfil {
   max-width: 75rem;
-  margin: 2.5rem auto 3.5rem;     /* vão entre a NavBar e o cartão */
+  margin: 1.5rem auto 3.5rem;     /* vão entre a NavBar e o título (v0.9.6: igual às outras páginas) */
   padding: 0 1rem;
   color: var(--cor-texto);
 }
 .perfil-cabecalho { margin-bottom: 1rem; }
-.perfil-cabecalho h1 { font-size: 1.75rem; font-weight: 700; margin: 0 0 .25rem; }
-.perfil-cabecalho p  { margin: 0; color: var(--cor-texto-secundario); font-size: .875rem; }
+.perfil-cabecalho p  { margin: 0; max-width: 46rem; color: var(--cor-texto-secundario); font-size: var(--texto-intro); }   /* título: main h1 (base.css) */
 
 /* Cartão externo (branco, contorno fino preto, cantos arredondados) */
 .perfil-cartao {
@@ -69,7 +68,7 @@
 .tabela-dados {
   width: 100%;
   border-collapse: separate; border-spacing: 0;
-  border: 1px solid var(--cor-divisoria); border-radius: 10px;
+  border: 1px solid var(--cor-divisoria); border-radius: var(--raio-interno);
   overflow: hidden;
   font-size: .9375rem;
 }
@@ -80,7 +79,7 @@
 }
 .tabela-dados tr:last-child th, .tabela-dados tr:last-child td { border-bottom: 0; }
 .tabela-dados th {
-  width: 11rem; font-size: .8125rem; font-weight: 600;
+  width: 11rem; font-size: var(--texto-pequeno); font-weight: 600;
   color: var(--cor-texto-secundario); background: var(--cor-superficie-2);
   text-transform: uppercase; letter-spacing: .03em;
 }
@@ -130,7 +129,7 @@
 .senha-mascara { letter-spacing: .2em; font-weight: 700; }
 .btn-olho.btn-olho-linha { position: static; transform: none; color: var(--cor-texto-secundario); }
 .btn-olho-linha svg { width: 1.25rem; height: 1.25rem; }
-.nota { font-size: .8125rem; color: var(--cor-texto-secundario); margin: .25rem 0 0; }
+.nota { font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); margin: .25rem 0 0; }
 
 /* Botões Editar / Excluir */
 .perfil-acoes { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1.25rem; }
@@ -140,7 +139,7 @@
 /* ---------- 4. SANFONA: FORMULÁRIO DE EDIÇÃO ---------- */
 .sanfona {
   margin-top: 1rem;
-  border: 1px solid var(--cor-divisoria); border-radius: 10px;
+  border: 1px solid var(--cor-divisoria); border-radius: var(--raio-interno);
   background: var(--cor-superficie-2);
   padding: 1.25rem;
 }
@@ -169,7 +168,7 @@
 .bloco-topo { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
 .bloco-topo h2 { font-size: 1.125rem; font-weight: 600; margin: 0; display: inline-flex; align-items: center; flex-wrap: wrap; gap: .25rem; }
 .bloco-topo .etiqueta { margin-left: .25rem; }
-.bloco-total { font-size: .8125rem; color: var(--cor-texto-secundario); font-variant-numeric: tabular-nums; }
+.bloco-total { font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); font-variant-numeric: tabular-nums; }
 .bloco-texto { margin: .5rem 0 0; max-width: 62rem; font-size: .875rem; }
 .bloco-fotos-conteudo {
   display: grid; grid-template-columns: minmax(0, 1fr) 16rem;
@@ -181,7 +180,7 @@
 .bloco-fotos-controles {
   display: flex; flex-direction: column; gap: .75rem;
   padding: 1rem;
-  border: 1px solid var(--cor-divisoria); border-radius: 10px;
+  border: 1px solid var(--cor-divisoria); border-radius: var(--raio-interno);
   background: var(--cor-superficie-2);
 }
 .bloco-fotos-controles label .nota { font-weight: 400; margin-left: .25rem; }
@@ -193,8 +192,8 @@
   margin-bottom: 1rem;
 }
 .servicos-topo h2 { font-size: 1.125rem; font-weight: 600; margin: 0; }
-.servicos-total { font-size: .8125rem; color: var(--cor-texto-secundario); }
-.servicos-dica { margin: -.5rem 0 1rem; font-size: .8125rem; color: var(--cor-texto-secundario); }
+.servicos-total { font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); }
+.servicos-dica { margin: -.5rem 0 1rem; font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); }
 
 /* ---------- 7b. INTERRUPTOR LIGA/DESLIGA ----------
    Estilo padrão em configuracoes/base.css (seção 10). Aqui só a posição no perfil:
@@ -217,7 +216,6 @@
 
 /* Celular: foto em cima, dados embaixo; tabela vira lista */
 @media (max-width: 47.99rem) {
-  .pagina-perfil { margin-top: 1.5rem; }
   .perfil-abas { padding: .75rem 1rem; }
   .painel-perfil { grid-template-columns: 1fr; grid-template-areas: "foto" "dados"; padding: 1rem; }
   .tabela-dados, .tabela-dados tbody, .tabela-dados tr, .tabela-dados th, .tabela-dados td { display: block; width: auto; }

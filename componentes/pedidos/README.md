@@ -28,3 +28,4 @@ Arquivos: `pedidos.js`, `pedidos.css` (prefixo `pd-`).
 - 🟠 Fotos do serviço finalizado (v0.9.2) — testado só no computador de testes; falta publicar as regras e testar com contas reais.
 - ⏸️ Fotos do serviço finalizado obrigatórias (2) — só com o Storage (pago).
 - ⏸️ Fotos do "Pedir contato" obrigatórias (3) — só com o Storage (pago).
+- 🟠 v0.9.6 parte 5: `compararOrcamentos()` (tabela lado a lado, Menor valor, Fechei com este por coluna), `etapasPedido()` (linha do tempo), tempo de resposta (`horasResposta`, `SD.tempoResposta`) e `avisarPorWhatsApp()` (Fechei com este, orçamento salvo, Concluído). Testado com banco falso.

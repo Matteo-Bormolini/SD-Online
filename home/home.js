@@ -70,10 +70,17 @@
   const iniciais = SD.iniciais;
 
 
-  /* ---------- 6. VISITANTE ---------- */
+  /* ---------- 6. VISITANTE ----------
+     v0.9.6: os tipos de serviço viram o "como começo" da página. Mesmo cartão do
+     cliente logado (.categoria). Leva ao login com destino = busca + categoria;
+     depois de entrar (ou de concluir o cadastro), a pessoa cai na busca daquele serviço. */
   function montarVisitante(raiz) {
     const lista = raiz.querySelector('[data-lista="categorias-visitante"]');
-    if (lista) lista.innerHTML = CATEGORIAS.map((c) => `<li>${esc(c.nome)}</li>`).join("");
+    if (!lista) return;
+    lista.innerHTML = CATEGORIAS.map((c) => `
+      <li><a class="categoria" href="${esc(CAMINHOS.login)}?destino=clientes&amp;categoria=${encodeURIComponent(c.id)}">
+        ${icone(c.icone)}<strong>${esc(c.nome)}</strong><span>${esc(c.desc)}</span>
+      </a></li>`).join("");
   }
 
   /* ---------- 7. LOGADO ----------
@@ -94,7 +101,9 @@
     const atalhos = [
       `<a class="btn" href="${CAMINHOS.buscarPrestador}">Pedir orçamento</a>`,
       !ehCliente && `<a class="btn" href="${CAMINHOS.seusServicos}">Seus Serviços</a>`,
-      `<a class="btn" href="${esc(SD.urlPagina("avaliacoes"))}">Avaliações</a>`              // v0.9.1
+      `<a class="btn" href="${esc(SD.urlPagina("avaliacoes"))}">Avaliações</a>`,             // v0.9.1
+      // v0.9.6: indicação pelo WhatsApp (divulgação boca a boca, sem custo)
+      `<a class="btn" href="${esc(SD.linkIndicar("cliente"))}" target="_blank" rel="noopener noreferrer">Indicar a S.D<span class="visualmente-oculto"> (abre o WhatsApp)</span></a>`
     ].filter(Boolean).join("");
 
     alvo.innerHTML = `

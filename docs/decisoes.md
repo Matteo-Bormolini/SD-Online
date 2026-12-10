@@ -4,6 +4,34 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 
 ## 1. Registro datado
 
+### 10/12/2026 — v0.9.6 parte 5 · Marca oficial, prova de que funciona e confiança (pedidos do Matteo)
+- **O que a S.D é:** liga cliente e prestador (intermedia o **contato**). **Não faz manutenção** e **não é só de Indaiatuba** (cidade inicial; serve qualquer região). Nenhum título fala de manutenção ou de cidade.
+- **Título da Home (escolha do Matteo):** "O profissional certo, perto de você." · frase: "Compare orçamentos e chame direto no WhatsApp. Grátis para quem contrata."
+- **2 motivos para usar a S.D (bloco "Por que a S.D?"):** 1) só avalia quem contratou pela S.D e confirmou o serviço; 2) orçamentos lado a lado e conversa direta no WhatsApp, sem intermediário e sem pagar nada para usar. Só promete o que o site já faz (não promete vendas).
+- **2 imagens oficiais:** **logo da marca** = losangos vinho com borda creme e dourada (barra, rodapé, Google, prévia do link); **ícone do app** = quadrado vinho com losangos brancos (aba do navegador, atalho no celular, futuro app). Fundo branco da logo não existe (só os losangos).
+- **Avisos fora do site:** agora pelo **WhatsApp com mensagem pronta** (grátis, sem servidor) depois de "Fechei com este", do orçamento salvo e do "Concluído". **Push no celular** junto com o app instalável (PWA, Ato final parte 2): precisa de servidor grátis (ex.: Cloudflare Workers) e, no iPhone, do app instalado. A S.D continua **sem guardar o telefone do cliente**: o prestador escolhe a conversa no WhatsApp.
+- **Tempo de resposta:** calculado com as datas do servidor (contato → resposta), **mediana**, mostrado na busca e no perfil só com **3 ou mais respostas**. Quem grava é o **adm** (aba Indicadores), não o prestador (não dá para inventar). Precisa das regras novas.
+- **Denunciar:** botão nos lugares que o cliente mais vê (perfil do prestador, cartão da busca, orçamento, avaliações). 1 denúncia por pessoa para cada alvo; só o adm lê; apagada em 1 ano. Sem as regras novas, vai por e-mail.
+- **Painel do adm (aba Indicadores):** números reais por semana, sem estimativa. Contato conta na semana em que o cliente chamou. Gráficos feitos à mão (SVG, sem biblioteca). Cores: 1 série = vinho; 2–3 séries = azul, laranja, verde-água (testadas para daltonismo).
+- **Prazo do prestador para responder:** **10 dias** (`firebase/pedidos.js → REGRAS.diasParaResponder`). O anti-spam (mesmo cliente + mesmo prestador) é que é de 7 dias.
+- **Cobrança:** nada é cobrado enquanto o site é versão de teste.
+- **Regras do banco:** não mexidas (pedido do Matteo). Lista do que falta: `docs/regras-pendentes.md`.
+
+### 10/12/2026 — v0.9.6 · Organização, identidade e dados legais (pedidos do Matteo)
+- **Responsável (controlador):** Matteo Carrion Bormolini, Indaiatuba/SP. **Sem CPF nas páginas** (a LGPD, art. 9º, pede identificação e contato do controlador; para o site grátis, nome + cidade + e-mail bastam). Sem CNPJ por enquanto; se abrir, preencher `config.js → legal.documento` e a linha volta sozinha. Revisar com advogado antes de cobrar o Destaque (Decreto 7.962/2013 pede CPF/CNPJ de quem vende pela internet).
+- **E-mail público único:** `sd.online.suporte@gmail.com` (Termos, Privacidade, denúncias e Suporte), em `config.js → legal.email`. O Gmail não aceita hífen nem "_" no nome (só letras, números e ponto). **Criar a conta ANTES de subir a v0.9.6.** O e-mail da faculdade saiu do site.
+- **CPF:** o Matteo confirmou de novo (10/12) que o CPF **não** aparece nas páginas.
+- **Versão dos textos:** `legal.versao` = 2026-12-10 (o responsável mudou de `[ ]` para o nome) → contas logadas aceitam de novo pelo pop-up.
+- **Home em 3 segundos (objetivo da primeira impressão):** o visitante precisa responder O que é? (plataforma para encontrar prestadores de serviço) · Para que serve? (encontrar profissionais e pedir orçamentos) · Como começo? (escolhendo o serviço). Topo novo: título "Encontre prestadores de serviço perto de você" + cartões dos 9 serviços.
+- **Como o visitante começa:** escolhe o serviço → entra ou cria a conta → cai na busca daquele serviço. **Continua sem ver prestadores sem conta** (regras do banco e Política de Privacidade não mudam).
+- **Linguagem igual:** "Criar conta" em todo o site (saiu "Criar login"); tipos de conta com 1 linha dizendo para quem é.
+- **Identidade visual ("vamos ser reconhecidos pela aparência"):** todas as páginas precisam parecer do mesmo site. Fonte **Inter dentro do site** (igual em todo aparelho). Cores bege/vinho/branco/preto mantidas. **3 cantos só** (12 px cartão · 8 px caixa interna · 8 px botão e campo). **4 tipos de botão** (normal, principal, perigo, escolhido). **Mesmo topo** em todas as páginas (título 28/24 px à esquerda). Regra de ouro: cor, canto, sombra e botão só pelos tokens do `base.css` (manual: `docs/padrao-global.md`).
+- **Celular:** barra com no máximo 3 botões, nenhum ícone sem nome; tema e Sair dentro do menu.
+- **Fotos padrão dos perfis** (pessoa, prédio, engrenagem) e as iniciais do adm ficam como estão (mesmo estilo vinho sobre bege).
+- **Facilidade de uso comprovada (parte 4):** regras fixas — botão ≥ 44 px no celular, letra ≥ 14 px (etiquetas 12 px), erro do formulário ao sair do campo, 0 problemas no axe-core. Exceção: 2ª linha da busca em 13 px (blocos compactos, 04/12).
+- **Divulgação sem custo (parte 4):** prévia do link, dados para o Google, sitemap e botões de indicação pelo WhatsApp no site. A S.D **não** se qualifica para o Perfil da Empresa no Google (só para quem atende pessoalmente); os prestadores sim. Sem ferramenta de análise (a Política diz que não há cookies de análise).
+- **Hospedagem:** o GitHub Pages não permite site comercial → antes de lançar/cobrar, mudar para o Firebase Hosting (grátis, plano Spark). Fica para a Parte 2 do Ato final; regras do banco não são tocadas agora (pedido do Matteo).
+
 ### 04/12/2026 — v0.9.5 · Ajustes das páginas + site mais rápido (pedidos do Matteo)
 - **Localizar prestador (computador):** grade 2 × 2 — **Filtros | Mapa** (mesma altura) · **Lista | Prestador selecionado** (mesma linha). Mapa e cartão **parados** (antes o mapa "andava" com a página); só a lista rola. Celular: Filtros → Lista → Mapa → Cartão (como antes).
 - **Blocos menores** para 40+ prestadores da mesma área: nome em 1 linha (cortado com "…") e 1 linha com bairro · km · nota · "Atende sua região". A cidade some quando é a mesma do cliente.
@@ -169,7 +197,7 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 - **Dinheiro:** a S.D não terceiriza nem intermedeia o serviço e não mexe com o pagamento entre cliente e prestador. Cliente não paga nada. O prestador coloca um **informativo** de como cobra (fica no quadro dele e aparece ao cliente).
 - **Como a S.D ganha dinheiro (depois do MVP):** anúncios no site + **destaque** do prestador por assinatura mensal, cancelável a qualquer momento, sem juros ou multa, começando em **R$ 20/mês** e subindo com o tempo. Banco para receber: decidir depois do MVP (Itaú citado).
 - **Sobre nós:** fica para depois do MVP (história ainda não escrita).
-- **E-mail do Suporte:** matteo.bormolini228@al.unieduk.com.br (um só para tudo, por enquanto).
+- **E-mail do Suporte:** matteo.bormolini228@al.unieduk.com.br (um só para tudo, por enquanto). *(Substituído em 10/12/2026: sd.online.suporte@gmail.com, em `config.js → legal.email`.)*
 - **Quadro do prestador:** nova etapa **A orçar**; no celular as etapas abrem/fecham (sanfona); nova área **Encerrados** (sem serviço), apagada 1 ano depois, com lixeira. Substitui "Arquivados após 30 dias".
 - **Padrão:** todo botão de **excluir ou editar** pede confirmação ("Tem certeza?").
 - **Padrão:** botões liga/desliga **cinza escuro = desligado**, **vinho = ligado**; todos cadastrados em `configuracoes/interruptores.js` e visíveis na aba Administração do Perfil do adm (v0.8.5).
@@ -196,4 +224,6 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 | Decisão | Opções | Até |
 |---|---|---|
 | Onde registrar acompanhante e nº de visitas (US48) | Avaliação · Serviços realizados · fechamento do pedido | Depois |
-| E-mail definitivo do Suporte | Manter o atual · e-mail do domínio da S.D | Ciclo 6 |
+| E-mail definitivo da S.D | Gmail próprio (sem hífen) · e-mail do domínio da S.D | Antes de divulgar |
+| Publicar as regras novas (denúncias e tempo de resposta) | Lista em `docs/regras-pendentes.md` | Quando o Matteo pedir |
+| Ícone do app em alta resolução | Arquivo de 1024 px ou mais (o atual tem 234 px; o de 512 px foi aumentado) | Antes do app (PWA) |

@@ -10,12 +10,17 @@
      renderizarEmOrcamento()  bloco "Em orçamento" em Serviços (perfil do cliente):
                         um bloco por pedido, um cartão por prestador, "Fechei com este".
      realizados()       lista para "Serviços realizados" (serviços confirmados).
+     compararOrcamentos() v0.9.6: orçamentos do mesmo pedido LADO A LADO (tabela) + "Fechei com este".
+     etapasPedido()     v0.9.6: linha do tempo visual (Contato → Orçamento → Fechado → Realizado → Avaliado).
      confirmarServico() v0.9.2: "O serviço foi realizado?" + fotos do serviço finalizado (opcionais*).
      adicionarFotos()   v0.9.2: mais fotos do serviço depois, em Serviços realizados.
    PRESTADOR
      perguntarPendentes()  janela "Você fez orçamento para …?" ao entrar no site.
      abrirOrcamento()   formulário do orçamento (informativo).
      paraKanban()       cartões do quadro (componentes/kanban-servicos).
+   AVISO FORA DO SITE (v0.9.6)
+     avisarPorWhatsApp() depois de "Fechei com este", do orçamento e do "Concluído": mensagem pronta
+                        no WhatsApp (grátis). Notificação no celular (push) fica para o app (PWA).
 
    * US13 e US54: fotos OPCIONAIS enquanto não houver Storage pago
      (REGRAS.fotosPedidoObrigatorias e REGRAS.fotosServicoObrigatorias).
@@ -59,6 +64,14 @@
   const urlPerfilPrestador = (id, categoria) => `${SD.urlPagina("perfilPrestador")}?visao=cliente&id=${encodeURIComponent(id)}${categoria ? "&categoria=" + encodeURIComponent(categoria) : ""}`;
   const ICONE_ZAP = SD.icones && SD.icones.whatsapp ? SD.icones.whatsapp : "";
 
+  // v0.9.6: TEMPO DE RESPOSTA = do contato até o prestador responder (orçou ou "não fiz"). Datas do servidor.
+  const horasResposta = (o) => {
+    const a = D.ms(o.contatoEm), b = D.ms(o.respondidoEm);
+    return a && b && b >= a ? (b - a) / 36e5 : null;
+  };
+  // 0,4 h → "menos de 1 hora" · 5 h → "5 horas" · 30 h → "1 dia" (configuracoes/config.js)
+  const tempoTexto = (horas) => SD.tempoResposta(horas);
+
   // Aviso curto no canto da tela (some sozinho)
   function avisoRapido(texto, tipo = "sucesso") {
     let caixa = document.getElementById("pd-aviso-rapido");
@@ -88,7 +101,7 @@
       d.innerHTML = `
         <h2 id="pd-janela-titulo">${esc(titulo)}</h2>
         <div class="pd-janela-corpo">${corpo || ""}</div>
-        <div class="modal-acoes">${acoes.map((a, i) => `<button type="button" class="btn${a.principal ? " pd-btn-principal" : ""}${a.perigo ? " pd-btn-perigo" : ""}" data-i="${i}">${esc(a.texto)}</button>`).join("")}</div>`;
+        <div class="modal-acoes">${acoes.map((a, i) => `<button type="button" class="btn${a.principal ? " btn-principal" : ""}${a.perigo ? " btn-perigo" : ""}" data-i="${i}">${esc(a.texto)}</button>`).join("")}</div>`;
       if (rotulo) d.setAttribute("aria-label", rotulo);
       document.body.append(d);
       let valor = null;
@@ -301,7 +314,8 @@
         botao.disabled = true; botao.textContent = "Salvando…";
         try {
           await D.salvarOrcamento(o.id, dados);
-          avisoRapido("Orçamento salvo. O cliente foi avisado.");
+          avisoRapido("Orçamento salvo. O cliente foi avisado no site.");
+          setTimeout(() => avisarClienteOrcamento(o, Number(dados.valorTotal)), 0);   // v0.9.6: depois que esta janela fechar
           return true;
         } catch (e) {
           botao.disabled = false; botao.textContent = "Salvar orçamento";
@@ -333,10 +347,17 @@
     return `<table class="pd-tabela"><tbody>${linhas.map(([r, t]) => `<tr><th scope="row">${r}</th><td>${t}</td></tr>`).join("")}</tbody></table>`;
   }
   function verOrcamento(o) {
+    // v0.9.6: cliente pode denunciar o prestador daqui (componentes/denunciar)
+    const podeDenunciar = D.papel() === "cliente" && window.SDDenunciar;
     return janela({
       titulo: `Orçamento de ${o.prestadorNome}`,
-      corpo: `<p class="pd-sub">${esc(o.servico)}</p>${tabelaOrcamento(o)}<p class="pd-nota">${esc(TEXTO.semNegociacao)}</p>`,
-      acoes: [{ texto: "Fechar", valor: true, principal: true }]
+      corpo: `<p class="pd-sub">${esc(o.servico)}</p>${tabelaOrcamento(o)}
+        ${horasResposta(o) !== null ? `<p class="pd-nota">Respondeu em ${tempoTexto(horasResposta(o))}.</p>` : ""}
+        <p class="pd-nota">${esc(TEXTO.semNegociacao)}</p>`,
+      acoes: [...(podeDenunciar ? [{ texto: "Denunciar", valor: "denunciar" }] : []), { texto: "Fechar", valor: true, principal: true }]
+    }).then((v) => {
+      if (v === "denunciar") window.SDDenunciar.abrir({ alvoTipo: "prestador", alvoId: o.prestadorUid, alvoNome: o.prestadorNome });
+      return v;
     });
   }
 
@@ -473,6 +494,22 @@
     return p;
   }
 
+  /* "Fechei com este" (cartão e tabela de comparação) + aviso pelo WhatsApp do prestador */
+  async function fecharCom(o, aoMudar) {
+    const ok = await confirmar({ tipo: "editar", titulo: `Fechou com ${o.prestadorNome}?`,
+      texto: "Os outros prestadores deste pedido serão avisados de que você escolheu outro. O serviço fica \"em andamento\" até ser concluído.", sim: "Sim, fechei" });
+    if (!ok) return false;
+    try { await D.escolher(o.id); }
+    catch (e) { avisoRapido("Não foi salvo: " + D.mensagemErro(e), "erro"); return false; }
+    avisoRapido("Pronto! O prestador foi avisado no site.");
+    if (aoMudar) aoMudar();
+    const v = await vitrineDe(o.prestadorUid);
+    const numero = (v && v.whatsapp) || o.whatsapp;
+    if (numero) avisarPorWhatsApp({ quem: o.prestadorNome, numero,
+      texto: `Olá, ${o.prestadorNome}! Fechei com você o serviço "${o.servico || "Serviço"}" pela S.D Serviços Digitais. Vamos combinar os detalhes?` });
+    return true;
+  }
+
   function cartaoPrestador(o, pedido, aoMudar) {
     const li = document.createElement("li");
     li.className = `pd-cartao pd-sit-${o.situacao}`;
@@ -482,7 +519,8 @@
     const resumo = a
       ? `<span class="pd-valor">${moeda(a.valorTotal)}</span>
          <span class="pd-linha">${[a.inicioPrevisto ? "Início " + isoBR(a.inicioPrevisto) : "", a.duracaoDias ? a.duracaoDias + (a.duracaoDias === 1 ? " dia" : " dias") : "",
-           o.situacao === S.orcado && validoAte ? "válido até " + new Date(validoAte).toLocaleDateString("pt-BR") : ""].filter(Boolean).join(" · ")}</span>`
+           o.situacao === S.orcado && validoAte ? "válido até " + new Date(validoAte).toLocaleDateString("pt-BR") : ""].filter(Boolean).join(" · ")}</span>
+         ${horasResposta(o) !== null ? `<span class="pd-linha">Respondeu em ${tempoTexto(horasResposta(o))}</span>` : ""}`
       : `<span class="pd-linha">${o.situacao === S.contato ? "Contato em " + dataBR(o.contatoEm) : ""}</span>`;
     li.innerHTML = `
       <div class="pd-cartao-topo">
@@ -518,18 +556,124 @@
       acoes.prepend(link);
     });
     if (pedido.estado === "orcamento" && D.ABERTAS.includes(o.situacao)) {
-      botao("Fechei com este", "pd-btn-principal", async () => {
-        const ok = await confirmar({ tipo: "editar", titulo: `Fechou com ${o.prestadorNome}?`,
-          texto: "Os outros prestadores deste pedido serão avisados de que você escolheu outro. O serviço fica \"em andamento\" até ser concluído.", sim: "Sim, fechei" });
-        if (!ok) return;
-        try { await D.escolher(o.id); avisoRapido("Pronto! O prestador foi avisado."); aoMudar(); }
-        catch (e) { avisoRapido("Não foi salvo: " + D.mensagemErro(e), "erro"); }
-      });
+      botao("Fechei com este", "btn-principal", () => fecharCom(o, aoMudar));
     }
     if (o.situacao === S.concluido) {
-      botao("Confirmar que o serviço foi feito", "pd-btn-principal", () => confirmarServico(o).then((ok) => { if (ok) aoMudar(); }));
+      botao("Confirmar que o serviço foi feito", "btn-principal", () => confirmarServico(o).then((ok) => { if (ok) aoMudar(); }));
     }
     return li;
+  }
+
+  /* ---------- 8a. LINHA DO TEMPO DO PEDIDO (v0.9.6) ----------
+     5 etapas: Contato → Orçamento → Fechado → Realizado → Avaliado. Feita = ✓ e data; atual = destaque + o que fazer.
+     Só lê o que já existe no pedido (nada novo no banco). */
+  const ETAPAS = ["Contato", "Orçamento", "Fechado", "Realizado", "Avaliado"];
+  function etapasPedido(p) {
+    const itens = p.itens, A = window.SDAvaliacoesDados;
+    const menor = (lista) => { const v = lista.filter(Boolean); return v.length ? Math.min(...v) : 0; };
+    const comOrc = itens.filter((o) => o.orcamento);
+    const escolhido = itens.find((o) => D.ANDAMENTO.includes(o.situacao) || o.situacao === S.prestado);
+    const prestado = itens.find((o) => o.situacao === S.prestado);
+    const avaliado = prestado && A && A.notaDoServico ? !!A.notaDoServico(prestado.id) : false;
+    const datas = [
+      menor(itens.map((o) => D.ms(o.contatoEm))),
+      menor(comOrc.map((o) => D.ms(o.respondidoEm))),
+      escolhido ? D.ms(escolhido.decididoEm) : 0,
+      prestado ? D.ms(prestado.prestadoEm) : 0,
+      0
+    ];
+    const feitas = [true, comOrc.length > 0, !!escolhido, !!prestado, avaliado];
+    const atual = feitas.indexOf(false);                       // -1 = tudo feito
+    const agora = escolhido && escolhido.situacao === S.concluido ? "Confirme que o serviço foi feito"
+      : ["", "Aguardando orçamento", "Compare e marque \"Fechei com este\"", "Aguardando o serviço", "Avalie o prestador"][atual] || "";
+    const dia = (m) => (m ? new Date(m).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : "");
+    return `
+      <ol class="pd-etapas" aria-label="Andamento do pedido">
+        ${ETAPAS.map((nome, i) => {
+          const estado = feitas[i] ? "feita" : i === atual ? "atual" : "proxima";
+          const desc = feitas[i] ? `feita${datas[i] ? " em " + dia(datas[i]) : ""}` : i === atual ? "agora" : "depois";
+          return `<li class="pd-etapa pd-etapa-${estado}"${i === atual ? ' aria-current="step"' : ""}>
+            <span class="pd-etapa-bola" aria-hidden="true">${feitas[i] ? "✓" : i + 1}</span>
+            <span class="pd-etapa-nome">${nome}</span>
+            <span class="visualmente-oculto">: ${desc}</span>
+            ${feitas[i] && datas[i] ? `<span class="pd-etapa-data" aria-hidden="true">${dia(datas[i])}</span>` : ""}
+          </li>`;
+        }).join("")}
+      </ol>
+      ${atual >= 0 ? `<p class="pd-etapa-agora"><strong>Etapa ${atual + 1} de ${ETAPAS.length}:</strong> ${esc(agora)}</p>` : ""}`;
+  }
+
+  /* ---------- 8b. COMPARAR ORÇAMENTOS LADO A LADO (v0.9.6) ----------
+     Tabela: 1 coluna por prestador que já orçou. Menor valor marcado. "Fechei com este" em cada coluna. */
+  async function compararOrcamentos(p, aoMudar) {
+    const orcados = p.itens.filter((o) => o.orcamento && o.situacao === S.orcado);
+    if (orcados.length < 2) return false;
+    const vits = await Promise.all(orcados.map((o) => vitrineDe(o.prestadorUid)));
+    const menorValor = Math.min(...orcados.map((o) => Number(o.orcamento.valorTotal) || Infinity));
+    const valido = (o) => somarDias(o.respondidoEm || o.atualizadoEm, o.orcamento.validadeDias);
+    const linhas = [
+      ["Valor total", (o) => `<strong>${moeda(o.orcamento.valorTotal)}</strong>${Number(o.orcamento.valorTotal) === menorValor ? ' <span class="pd-selo pd-selo-orcado">Menor valor</span>' : ""}`],
+      ["Visita técnica", (o) => (o.orcamento.cobraVisita ? moeda(o.orcamento.valorVisita) : "Não cobra")],
+      ["Materiais", (o) => esc(MATERIAIS[o.orcamento.materiaisPor || ""]) + (o.orcamento.valorMateriais ? ` · ${moeda(o.orcamento.valorMateriais)}` : "")],
+      ["Mão de obra", (o) => (o.orcamento.valorMaoDeObra ? moeda(o.orcamento.valorMaoDeObra) : "—")],
+      ["Início previsto", (o) => (o.orcamento.inicioPrevisto ? isoBR(o.orcamento.inicioPrevisto) : "—")],
+      ["Duração", (o) => (o.orcamento.duracaoDias ? `${o.orcamento.duracaoDias} ${o.orcamento.duracaoDias === 1 ? "dia" : "dias"}` : "—")],
+      ["Válido até", (o) => (valido(o) ? new Date(valido(o)).toLocaleDateString("pt-BR") : "—")],
+      ["Respondeu em", (o) => tempoTexto(horasResposta(o))],
+      ["Serviços feitos pela S.D", (o, v) => String((v && v.servicosConcluidos) || 0)],
+      ["Verificado pela S.D", (o, v) => (v && v.verificado ? "Sim" : "Não")],
+      ["O que será feito", (o) => esc(o.orcamento.descricao || "—")],
+      ["Observações", (o) => esc(o.orcamento.observacao || "—")]
+    ];
+    const corpo = `
+      <p class="pd-sub">${esc(p.servico || "Serviço")} · ${orcados.length} orçamentos</p>
+      <div class="pd-comparar-rolagem" tabindex="0" role="region" aria-label="Tabela de comparação (role para os lados no celular)">
+        <table class="pd-comparar">
+          <caption class="visualmente-oculto">Orçamentos de ${esc(p.servico || "Serviço")} lado a lado</caption>
+          <thead><tr><td></td>${orcados.map((o) => `<th scope="col"><a class="link" href="${esc(urlPerfilPrestador(o.prestadorUid, o.categoria))}">${esc(o.prestadorNome)}</a></th>`).join("")}</tr></thead>
+          <tbody>
+            ${linhas.map(([rotulo, fn]) => `<tr><th scope="row">${rotulo}</th>${orcados.map((o, i) => `<td>${fn(o, vits[i])}</td>`).join("")}</tr>`).join("")}
+            ${p.estado === "orcamento" ? `<tr class="pd-comparar-acoes"><th scope="row"><span class="visualmente-oculto">Escolher</span></th>${orcados.map((o, i) =>
+              `<td><button type="button" class="btn btn-pequeno btn-principal" data-fechar="${i}">Fechei com este</button></td>`).join("")}</tr>` : ""}
+          </tbody>
+        </table>
+      </div>
+      <p class="pd-nota">${esc(TEXTO.semNegociacao)}</p>`;
+    return janela({
+      titulo: "Comparar orçamentos", corpo, classe: "pd-janela-comparar",
+      acoes: [{ texto: "Fechar", valor: true, principal: true }],
+      aoAbrir: (d) => d.querySelectorAll("[data-fechar]").forEach((b) => b.addEventListener("click", async () => {
+        const ok = await fecharCom(orcados[Number(b.dataset.fechar)], aoMudar);
+        if (ok && d.open) d.close();
+      }))
+    });
+  }
+
+  /* ---------- 8c. AVISO FORA DO SITE: WHATSAPP COM MENSAGEM PRONTA (v0.9.6) ----------
+     numero = WhatsApp de quem vai receber (com DDD) · sem número = a pessoa escolhe a conversa no WhatsApp.
+     Grátis e sem servidor. A S.D NÃO guarda o telefone do cliente (LGPD): o prestador escolhe a conversa. */
+  function avisarPorWhatsApp({ quem, numero, texto }) {
+    const link = numero ? `https://wa.me/55${soDigitos(numero)}?text=${encodeURIComponent(texto)}` : `https://wa.me/?text=${encodeURIComponent(texto)}`;
+    return janela({
+      titulo: `Avisar ${quem || "a pessoa"} pelo WhatsApp?`,
+      corpo: `<p>O aviso já foi para o sino do site. Para a pessoa ver mesmo fora do site, mande esta mensagem pronta${numero ? "" : " (escolha a conversa no WhatsApp)"}:</p>
+        <blockquote class="pd-mensagem-cliente">${esc(texto)}</blockquote>`,
+      acoes: [{ texto: "Agora não", valor: false }, { texto: "Abrir WhatsApp", valor: true, principal: true }],
+      aoClicar: (v) => { if (v) window.open(link, "_blank", "noopener,noreferrer"); }   // abre DENTRO do clique
+    });
+  }
+  // Prestador: depois de salvar o orçamento / marcar "Concluído" (só quando o cliente chamou pelo WhatsApp:
+  // a conversa já existe no celular do prestador)
+  const endereco = () => (SD.config.enderecoPublico || "");
+  function avisarClienteOrcamento(o, valor) {
+    if (o.origem !== "whatsapp") return null;
+    return avisarPorWhatsApp({ quem: o.clienteNome,
+      texto: `Olá, ${o.clienteNome || ""}! Enviei o orçamento de "${o.servico || "serviço"}" pela S.D Serviços Digitais${valor ? ` (${moeda(valor)})` : ""}. Você vê e compara em Serviços, no seu perfil: ${endereco()}` });
+  }
+  function avisarClienteConcluido(o) {
+    if (!o || o.origem !== "whatsapp") return null;
+    return avisarPorWhatsApp({ quem: o.clienteNome,
+      texto: `Olá, ${o.clienteNome || ""}! Terminei o serviço "${o.servico || "serviço"}". Pode confirmar na S.D Serviços Digitais (Serviços, no seu perfil)? Assim ele fica no seu histórico e você pode avaliar: ${endereco()}` });
   }
 
   /* alvo = elemento onde o bloco é montado · aoMudar = chamado depois de cada ação */
@@ -559,11 +703,22 @@
           </div>
           <span class="pd-bloco-conta">${p.estado === "andamento" ? "" : `${p.itens.length} ${p.itens.length === 1 ? "prestador" : "prestadores"} · ${orcados} ${orcados === 1 ? "orçamento" : "orçamentos"}`}</span>
         </header>
+        ${etapasPedido(p)}
         ${lembrete ? `<p class="pd-sutil pd-lembrete">Você tem ${lembrete.qtd} ${lembrete.qtd === 1 ? "orçamento" : "orçamentos"} há ${lembrete.dias} dias. Já fechou com alguém? Marque em "Fechei com este".</p>` : ""}
+        <div class="pd-comparar-chamada" hidden></div>
         <ul class="pd-cartoes"></ul>
         <footer class="pd-bloco-rodape"></footer>`;
       const ul = sec.querySelector(".pd-cartoes");
       visiveis.forEach((o) => ul.append(cartaoPrestador(o, p, redesenhar)));
+      // v0.9.6: 2 ou mais orçamentos → "Comparar lado a lado"
+      if (p.estado === "orcamento" && orcados >= 2) {
+        const chamada = sec.querySelector(".pd-comparar-chamada");
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "btn btn-principal pd-btn-comparar";
+        b.textContent = `Comparar os ${orcados} orçamentos lado a lado`;
+        b.addEventListener("click", () => compararOrcamentos(p, redesenhar));
+        chamada.append(b); chamada.hidden = false;
+      }
       const rodape = sec.querySelector(".pd-bloco-rodape");
       if (p.estado === "orcamento") {
         const abertos = p.itens.some((o) => D.ABERTAS.includes(o.situacao));
@@ -667,7 +822,9 @@
     TEXTO, textoCobranca, resumoVisita, linkWhats,
     chamarWhatsApp, pedirContato,
     abrirOrcamento, verOrcamento, tabelaOrcamento, perguntarPendentes, responderContato, paraKanban, fotosDoPedido,
-    renderizarEmOrcamento, realizados, confirmarServico, adicionarFotos, avisoRapido, janela
+    renderizarEmOrcamento, realizados, confirmarServico, adicionarFotos, avisoRapido, janela,
+    // v0.9.6
+    etapasPedido, compararOrcamentos, avisarPorWhatsApp, avisarClienteConcluido, horasResposta, tempoTexto
   });
 
   // Início: carrega os dados da pessoa e, se for prestador, pergunta os pendentes

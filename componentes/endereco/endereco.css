@@ -26,7 +26,7 @@
 .grade-local {
   display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px;
   background: var(--cor-divisoria);
-  border: 1px solid var(--cor-divisoria); border-radius: 8px; overflow: hidden;
+  border: 1px solid var(--cor-divisoria); border-radius: var(--raio-interno); overflow: hidden;
 }
 .grade-local .celula { padding: .5rem .75rem; background: var(--cor-superficie); min-width: 0; }
 .celula-rotulo { display: block; font-size: .75rem; color: var(--cor-texto-secundario); margin-bottom: .125rem; }

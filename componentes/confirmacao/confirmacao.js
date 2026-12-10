@@ -56,6 +56,8 @@
     d.querySelector("#sd-confirmacao-titulo").textContent = opcoes.titulo || "Tem certeza?";
     d.querySelector("#sd-confirmacao-texto").textContent = opcoes.texto || "";
     d.querySelector('[data-resposta="sim"]').textContent = opcoes.sim || (tipo === "editar" ? "Sim, salvar" : "Sim, excluir");
+    // v0.9.6: botão de confirmar no padrão do site (excluir = perigo · editar = principal)
+    d.querySelector('[data-resposta="sim"]').className = "btn " + (tipo === "editar" ? "btn-principal" : "btn-perigo");
 
     return new Promise((resolver) => {
       let resposta = false;

@@ -17,7 +17,7 @@
 .form-grade .largura-total { grid-column: 1 / -1; }
 .form-grade-interna, .form-grade-tres { margin-top: 0; }
 .form-grade-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-fieldset.grupo { border: 1px solid var(--cor-divisoria); border-radius: 8px; padding: 1rem; margin: 0; min-width: 0; }
+fieldset.grupo { border: 1px solid var(--cor-divisoria); border-radius: var(--raio-interno); padding: 1rem; margin: 0; min-width: 0; }
 fieldset.grupo legend { font-size: .875rem; font-weight: 600; padding: 0 .375rem; }
 
 /* ---------- 2. CAMPOS (input, select, textarea) com o mesmo visual ---------- */
@@ -28,7 +28,7 @@ fieldset.grupo legend { font-size: .875rem; font-weight: 600; padding: 0 .375rem
   padding: .5rem .75rem;
   font: inherit; font-size: .9375rem;
   color: var(--cor-texto); background: var(--cor-superficie);
-  border: 1px solid var(--cor-campo-borda); border-radius: 8px;
+  border: 1px solid var(--cor-campo-borda); border-radius: var(--raio-botao);
 }
 .campo textarea { resize: vertical; line-height: 1.5; }
 .campo input::placeholder, .campo textarea::placeholder { color: var(--cor-texto-secundario); opacity: .85; }
@@ -39,7 +39,7 @@ fieldset.grupo legend { font-size: .875rem; font-weight: 600; padding: 0 .375rem
 [data-tema="escuro"] .campo select:focus-visible,
 [data-tema="escuro"] .campo textarea:focus-visible { outline-color: var(--cor-texto); }
 .campo [aria-invalid="true"] { border-color: var(--cor-erro); border-width: 2px; }
-.campo-erro { font-size: .8125rem; color: var(--cor-erro); font-weight: 600; }
+.campo-erro { font-size: var(--texto-pequeno); color: var(--cor-erro); font-weight: 600; }
 .campo-erro:empty { display: none; }
 .obrigatorio { color: var(--cor-erro); font-weight: 700; }   /* asterisco de campo obrigatório */
 
@@ -58,6 +58,7 @@ fieldset.grupo legend { font-size: .875rem; font-weight: 600; padding: 0 .375rem
   color: var(--cor-texto-secundario); background: transparent; border: 0; border-radius: 6px; cursor: pointer;
 }
 .btn-olho:hover { color: var(--cor-vinho); }
+@media (max-width: 47.99rem) { .btn-olho { min-width: var(--toque-minimo); min-height: var(--toque-minimo); } }   /* v0.9.6: toque */
 .btn-olho:focus-visible { outline: 3px solid var(--cor-vinho); }
 .btn-olho svg { width: 1.25rem; height: 1.25rem; }
 

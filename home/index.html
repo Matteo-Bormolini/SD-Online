@@ -14,9 +14,32 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore-lite.js">
 <link rel="modulepreload" href="../firebase/firebase.js">
-<title>Início — S.D Serviços Digitais</title>
-<meta name="description" content="S.D Serviços Digitais: encontre prestadores de manutenção perto de você, compare orçamentos e combine direto pelo WhatsApp ou e-mail.">
+<title>S.D Serviços Digitais — o profissional certo, perto de você</title>
+<meta name="description" content="O profissional certo, perto de você: compare orçamentos lado a lado e chame direto no WhatsApp. Grátis para quem contrata.">
+<!-- v0.9.6 DIVULGAÇÃO: prévia do link (WhatsApp, Facebook, Google). Endereço absoluto: se o site mudar de
+     endereço (Firebase Hosting / domínio próprio), troque "https://matteo-bormolini.github.io/SD-Online/" em todas as páginas
+     (lista em docs/divulgacao-sem-custo.md). -->
+<link rel="canonical" href="https://matteo-bormolini.github.io/SD-Online/home/index.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="S.D Serviços Digitais">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="S.D Serviços Digitais — o profissional certo, perto de você">
+<meta property="og:description" content="O profissional certo, perto de você: compare orçamentos lado a lado e chame direto no WhatsApp. Grátis para quem contrata.">
+<meta property="og:url" content="https://matteo-bormolini.github.io/SD-Online/home/index.html">
+<meta property="og:image" content="https://matteo-bormolini.github.io/SD-Online/fotos/marca/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="S.D Serviços Digitais: o profissional certo, perto de você.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- v0.9.6: dados para o Google entender quem é a S.D (não roda nada; só informa). Atende o Brasil todo (não só Indaiatuba). -->
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://matteo-bormolini.github.io/SD-Online/#organizacao", "name": "S.D Serviços Digitais", "alternateName": "S.D", "url": "https://matteo-bormolini.github.io/SD-Online/", "logo": "https://matteo-bormolini.github.io/SD-Online/fotos/marca/logo-256.png", "description": "Conecta quem precisa de um serviço a prestadores perto de você: compare orçamentos e combine direto com o profissional. Grátis para quem contrata.", "areaServed": {"@type": "Country", "name": "Brasil"}}, {"@type": "WebSite", "@id": "https://matteo-bormolini.github.io/SD-Online/#site", "name": "S.D Serviços Digitais", "url": "https://matteo-bormolini.github.io/SD-Online/", "inLanguage": "pt-BR", "publisher": {"@id": "https://matteo-bormolini.github.io/SD-Online/#organizacao"}}]}</script>
+
+<!-- v0.9.6: ícone do app (aba do navegador e atalho no celular). A logo da marca fica na barra. -->
+<link rel="icon" type="image/png" sizes="48x48" href="../fotos/marca/favicon.png">
+<link rel="apple-touch-icon" href="../fotos/marca/apple-touch-icon.png">
 <!-- Padrão do site (mesma ordem em todas as páginas) -->
+<!-- v0.9.6: fonte da marca baixa junto com a página (sem "pular" de fonte) -->
+<link rel="preload" href="../configuracoes/fontes/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../configuracoes/base.css">
 <link rel="stylesheet" href="../navbar/navbar.css">
 <link rel="stylesheet" href="../rodape/rodape.css">
@@ -50,65 +73,76 @@
        ============================================================= -->
   <div class="visao-visitante" data-visivel="visitante">
 
-    <!-- 1. Destaque principal -->
+    <!-- 1. Destaque principal (v0.9.6): em 3 segundos o visitante entende
+         O QUE É (título) · PARA QUE SERVE (frase) · COMO COMEÇA (escolher o serviço).
+         Cada cartão leva ao login/cadastro e, depois de entrar, direto à busca daquele serviço. -->
     <section class="hero" aria-labelledby="hero-titulo">
       <div class="hero-texto">
-        <p class="sobretitulo">Manutenção para casas, condomínios e empresas</p>
-        <h1 id="hero-titulo">Quebrou, vazou ou parou? <span class="destaque">Conectamos você ao profissional ideal.</span></h1>
-        <p class="hero-sub">Escolha o serviço, peça orçamentos aos prestadores da sua região e combine direto pelo WhatsApp ou e-mail.</p>
-        <div class="hero-acoes">
-          <a class="btn btn-grande" data-link="cadastro" href="../login-cadastro/index.html?acao=criar-conta">Criar conta grátis</a>
-          <a class="btn btn-grande" data-link="login" href="../login-cadastro/index.html">Já tenho conta</a>
-        </div>
+        <p class="sobretitulo">Quebrou, vazou ou parou?</p>
+        <!-- v0.9.6 (parte 5): título escolhido pelo Matteo. Sem "manutenção" e sem cidade: a S.D liga cliente e prestador em qualquer região. -->
+        <h1 id="hero-titulo">O profissional certo, <span class="destaque">perto de você.</span></h1>
+        <p class="hero-sub">Compare orçamentos e chame direto no WhatsApp. Grátis para quem contrata.</p>
         <ul class="hero-garantias" aria-label="Vantagens">
-          <li>Prestadores por proximidade</li>
+          <li>Do mais perto ao mais longe</li>
           <li>Avaliações de quem já contratou</li>
-          <li>Destaques pagos sempre identificados</li>
+          <li>Orçamentos lado a lado</li>
         </ul>
       </div>
 
-      <!-- Prévia bloqueada: mostra que existe conteúdo, sem mostrar dados -->
-      <div class="previa-bloqueada" aria-hidden="true">
-        <div class="previa-cartoes">
-          <div class="previa-cartao"><span class="esq-circulo"></span><span class="esq-linha l1"></span><span class="esq-linha l2"></span><span class="esq-estrelas">★★★★★</span></div>
-          <div class="previa-cartao"><span class="esq-circulo"></span><span class="esq-linha l1"></span><span class="esq-linha l2"></span><span class="esq-estrelas">★★★★☆</span></div>
-          <div class="previa-cartao"><span class="esq-circulo"></span><span class="esq-linha l1"></span><span class="esq-linha l2"></span><span class="esq-estrelas">★★★★★</span></div>
-        </div>
-        <div class="previa-aviso">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-          <strong>Prestadores, avaliações e fotos de trabalhos</strong>
-          <span>Disponíveis depois de entrar na conta</span>
-        </div>
+      <div class="hero-inicio">
+        <h2 id="servicos-titulo-visitante" class="hero-inicio-titulo">Comece escolhendo o serviço</h2>
+        <!-- Preenchido pelo home.js com SD.config.categorias (mesma lista da busca) -->
+        <ul class="categorias categorias-inicio" data-lista="categorias-visitante" aria-labelledby="servicos-titulo-visitante"></ul>
+        <p class="texto-apoio">Depois é só entrar ou criar sua conta grátis: você cai direto nos prestadores do serviço escolhido.</p>
+        <p class="hero-links">
+          <span>Já tem conta? <a class="link" data-link="login" href="../login-cadastro/index.html">Entrar</a></span>
+          <span>Oferece serviços? <a class="link" data-link="cadastroPrestador" href="../login-cadastro/index.html?acao=criar-conta&amp;perfil=prestador">Cadastre-se como prestador</a></span>
+        </p>
       </div>
     </section>
 
-    <!-- 2. Como funciona (fluxo do cliente aprovado) -->
+    <!-- 1b. Por que a S.D (v0.9.6, parte 5): 2 motivos claros para escolher a S.D em vez de outros sites.
+         Só promete o que o site já faz (avaliação só de serviço confirmado; comparação e conversa direta). -->
+    <section class="secao porque" aria-labelledby="porque-titulo">
+      <h2 id="porque-titulo" class="secao-titulo">Por que a S.D?</h2>
+      <ol class="porque-lista">
+        <li class="porque-item">
+          <span class="porque-numero" aria-hidden="true">1</span>
+          <div>
+            <h3>Só avalia quem contratou de verdade</h3>
+            <p>A nota do prestador vem de clientes que fecharam o serviço pela S.D e confirmaram que ele foi feito. Quem nunca contratou não avalia.</p>
+          </div>
+        </li>
+        <li class="porque-item">
+          <span class="porque-numero" aria-hidden="true">2</span>
+          <div>
+            <h3>Você compara e fala direto com o profissional</h3>
+            <p>Os orçamentos ficam lado a lado no seu perfil e a conversa é direto no WhatsApp. Sem intermediário e sem pagar nada para usar.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 2. Como funciona (fluxo do cliente aprovado; v0.9.6: na ordem em que a pessoa faz) -->
     <section class="secao" aria-labelledby="como-titulo">
       <h2 id="como-titulo" class="secao-titulo">Como funciona</h2>
       <ol class="passos">
         <li class="passo">
           <span class="passo-numero" aria-hidden="true">1</span>
-          <h3>Peça orçamentos</h3>
-          <p>Escolha o tipo de serviço, filtre e chame os prestadores mais perto de você pelo WhatsApp (ou use "Pedir contato").</p>
+          <h3>Escolha o serviço</h3>
+          <p>Veja os prestadores da sua região, do mais perto ao mais longe, com avaliações de quem já contratou.</p>
         </li>
         <li class="passo">
           <span class="passo-numero" aria-hidden="true">2</span>
-          <h3>Compare e decida</h3>
-          <p>Os orçamentos ficam juntos no seu perfil, em Serviços. Quando fechar com um prestador, marque "Fechei com este".</p>
+          <h3>Peça orçamentos</h3>
+          <p>Chame pelo WhatsApp ou use "Pedir contato". Os orçamentos ficam juntos no seu perfil, em Serviços.</p>
         </li>
         <li class="passo">
           <span class="passo-numero" aria-hidden="true">3</span>
-          <h3>Combine direto</h3>
-          <p>Antes de chamar, você vê se o prestador cobra visita. Preço, material e pagamento são combinados direto com ele.</p>
+          <h3>Compare e combine</h3>
+          <p>Escolha o melhor e marque "Fechei com este". Preço, material e pagamento são combinados direto com o profissional.</p>
         </li>
       </ol>
-    </section>
-
-    <!-- 3. Serviços (só os nomes; detalhes, fotos e prestadores ficam para quem entra) -->
-    <section class="secao" id="servicos" aria-labelledby="servicos-titulo-visitante">
-      <h2 id="servicos-titulo-visitante" class="secao-titulo">O que você resolve aqui</h2>
-      <ul class="etiquetas" data-lista="categorias-visitante"></ul>
-      <p class="texto-apoio">Entre para ver os prestadores de cada serviço perto de você.</p>
     </section>
 
     <!-- 4. Propostas: cliente e prestador -->

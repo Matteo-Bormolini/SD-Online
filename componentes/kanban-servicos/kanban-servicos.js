@@ -230,7 +230,7 @@
         acoes.append(b);
       };
       if (s.etapa === "contatos") {
-        botao("Fiz orçamento", "orcar", "kanban-avancar");
+        botao("Fiz orçamento", "orcar", "btn-principal kanban-avancar");
         botao(s.origem === "pedido" ? "Não vou orçar" : "Não fiz", "nao-fiz", "kanban-encerrar");
       } else if (s.etapa === "orcado") {
         botao("Editar orçamento", "editar");
@@ -241,7 +241,7 @@
           nota.textContent = "Você marcou como concluído. Quando o cliente confirmar, o serviço vai para Prestados.";
           acoes.append(nota);
         } else {
-          botao("Marcar como concluído", "concluir", "kanban-avancar");
+          botao("Marcar como concluído", "concluir", "btn-principal kanban-avancar");
           botao("Editar orçamento", "editar");
           botao("Encerrar sem serviço", "encerrar", "kanban-encerrar");
         }

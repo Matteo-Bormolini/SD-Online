@@ -370,6 +370,8 @@
             <a class="btn" href="${esc(SD.urlPagina("seusServicos"))}">Seus Serviços</a>
             <a class="btn" href="${esc(SD.urlPagina("avaliacoes"))}">Avaliações</a>
             <a class="btn" href="${esc(SD.urlPerfil())}">Meu perfil</a>
+            <!-- v0.9.6: o prestador chama os próprios clientes para a S.D (mais avaliações e mais pedidos) -->
+            <a class="btn" href="${esc(SD.linkIndicar("prestador"))}" target="_blank" rel="noopener noreferrer">Divulgar meu trabalho<span class="visualmente-oculto"> (abre o WhatsApp)</span></a>
           </div>
         </section>`}
         <div class="hp-estado" role="status" aria-live="polite"><p>${esc(txt.carregando)}</p></div>

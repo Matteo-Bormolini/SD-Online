@@ -13,12 +13,12 @@ Os 2 documentos legais da S.D, em linguagem simples.
 | `termos.html` | **Termos de Uso** (12 seções; a 8, Limitação de responsabilidade, fica em destaque). Juntou o antigo "Termo de responsabilidade". |
 | `privacidade.html` | **Política de Privacidade** (12 seções, com tabelas de dados, controles, serviços externos, prazos e cookies). Juntou a antiga "Política da empresa". |
 | `politicas.css` | Visual: sumário, seções, destaque e tabelas (no celular cada linha vira um bloco). |
-| `politicas.js` | Preenche nome, CPF/CNPJ, cidade, e-mail e data a partir de `configuracoes/config.js` → `legal`. |
+| `politicas.js` | Preenche nome, CPF/CNPJ, cidade, e-mail e data a partir de `configuracoes/config.js` → `legal`. Trecho com `data-legal-se="documento"` só aparece se o campo tiver valor (v0.9.6). |
 
 Rodapé: **Termos de Uso** · **Política de Privacidade** (`configuracoes/config.js` → `rodapeDocumentos`).
 
 ## Como mudar
-- **Dados do responsável e e-mail** (hoje entre `[ ]`): só em `configuracoes/config.js` → `legal`. Aparecem nas 2 páginas.
+- **Dados do responsável e e-mail:** só em `configuracoes/config.js` → `legal`. Aparecem nas 2 páginas e no Suporte (e-mail). `documento` vazio = sem a linha "CPF ou CNPJ" (v0.9.6: sem CPF).
 - **Mudou o texto de forma importante?** Troque a data em `legal.versao` (AAAA-MM-DD) **e** avise nos Comunicados. Toda conta logada verá o pop-up para aceitar de novo.
 - Mudou um dado, uma tela ou um serviço externo do site? Atualize a tabela certa da Privacidade.
 
@@ -31,5 +31,6 @@ Rodapé: **Termos de Uso** · **Política de Privacidade** (`configuracoes/confi
 ✅ pronto · 🟠 pronto, falta teste real · ⬜ a fazer
 
 - 🟠 Textos dos 2 documentos e aceite (cadastro + pop-up) — v0.9.3. Testado com banco falso; falta testar com as regras publicadas.
-- ⬜ Preencher os campos `[ ]` (responsável, CPF/CNPJ, cidade e e-mail próprio da S.D) antes de divulgar ao público.
+- ✅ Campos `[ ]` preenchidos (v0.9.6): Matteo Carrion Bormolini · Indaiatuba/SP · sd.online.suporte@gmail.com · sem CPF.
+- ⬜ Trocar pelo e-mail próprio da S.D quando existir (só `legal.email`).
 - ⬜ Revisão com advogado — antes da v1.0.0.

@@ -10,7 +10,7 @@
 /* ---------- 1. JANELA COM AS FOTOS ---------- */
 .carrossel-janela {
   position: relative;
-  border: 1px solid var(--cor-divisoria); border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--cor-divisoria); border-radius: var(--raio-interno); overflow: hidden;
   background: var(--cor-superficie-2);
   box-shadow: var(--sombra-imagem);
 }
@@ -40,7 +40,7 @@
 .carrossel-slide figcaption {
   position: absolute; left: 0; right: 0; bottom: 0;
   padding: .375rem .75rem;
-  font-size: .8125rem; font-weight: 600; color: #FFFFFF;
+  font-size: var(--texto-pequeno); font-weight: 600; color: #FFFFFF;
   background: rgba(20, 16, 14, .78);
 }
 
@@ -78,7 +78,7 @@
 .carrossel-vazio {
   margin: 0; padding: 1.5rem 1rem; text-align: center;
   font-size: .875rem; color: var(--cor-texto-secundario);
-  border: 1px dashed var(--cor-divisoria); border-radius: 10px;
+  border: 1px dashed var(--cor-divisoria); border-radius: var(--raio-interno);
 }
 
 /* ---------- 4. TEMA ESCURO: vinho sem contraste no fundo escuro → pontos na cor do texto ---------- */
@@ -90,7 +90,7 @@
 
 /* ---------- 5. CELULAR: setas menores ---------- */
 @media (max-width: 47.99rem) {
-  .carrossel-ant, .carrossel-prox { width: 2.25rem; min-height: 2.25rem; }
+  .carrossel-ant, .carrossel-prox { width: var(--toque-minimo); min-height: var(--toque-minimo); }   /* v0.9.6: 44 px para o dedo */
   .carrossel-ant  { left: .375rem; }
   .carrossel-prox { right: .375rem; }
 }
