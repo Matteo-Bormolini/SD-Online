@@ -5,8 +5,7 @@
 
 /* ---------- 1. CABEÇALHO ---------- */
 .ss-cabecalho { margin-bottom: 1.25rem; }
-.ss-cabecalho h1 { margin: 0 0 .25rem; font-size: 1.75rem; font-weight: 700; }
-.ss-cabecalho p { margin: 0; font-size: .875rem; color: var(--cor-texto-secundario); }
+.ss-cabecalho p { margin: 0; max-width: 46rem; font-size: var(--texto-intro); color: var(--cor-texto-secundario); }   /* título: main h1 (base.css) */
 .seus-servicos > .mensagem:empty { display: none; }
 
 /* Carregando / adm / erro */
@@ -24,8 +23,8 @@
 }
 .ss-bloco-topo { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; margin-bottom: .875rem; }
 .ss-bloco-topo h2 { margin: 0; font-size: 1.25rem; font-weight: 600; }
-.ss-total { font-size: .8125rem; color: var(--cor-texto-secundario); }
-.ss-dica { margin: -.375rem 0 1rem; font-size: .8125rem; color: var(--cor-texto-secundario); }
+.ss-total { font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); }
+.ss-dica { margin: -.375rem 0 1rem; font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); }
 .ss-bloco .kanban-resumo { margin: 0; }
 
 /* Encerrados: o bloco já é a moldura (sem a caixa tracejada do componente) */
@@ -34,5 +33,4 @@
 /* ---------- 3. CELULAR ---------- */
 @media (max-width: 47.99rem) {
   .ss-bloco { padding: 1rem; }
-  .ss-cabecalho h1 { font-size: 1.5rem; }
 }

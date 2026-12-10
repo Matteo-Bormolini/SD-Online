@@ -1,100 +1,49 @@
 /* =====================================================================
    S.D — PÁGINA SUPORTE (suporte/suporte.css)
-   Usa os tokens de configuracoes/base.css (claro e escuro). Cada token tem
-   valor de reserva, para a página continuar legível se base.css não carregar.
-   Seções: 0. reserva · 1. layout · 2. botões · 3. balões · 4. perguntas e dicas
-           5. e-mails · 6. popup · 7. celular   (v0.8.7: assistente retirado)
+   Só estilos desta página. Cores, fonte, botões, mensagens e pop-up vêm do
+   padrão (configuracoes/base.css). v0.9.6: mesma cara das outras páginas
+   (título à esquerda, botões do padrão, raios e sombras dos tokens).
+   Seções: 1. layout · 2. botões Dúvidas | Sugestões · 3. balões · 4. perguntas e dicas
+           5. e-mail · 6. popup · 7. celular
    ===================================================================== */
 
-/* ---------- 0. RESERVA (cópia mínima do base.css; com ele carregado, nada muda) ---------- */
-.sup, .sup-popup { font-family: var(--fonte, Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif); line-height: 1.5; }
-.sup *, .sup *::before, .sup *::after, .sup-popup *, .sup-popup *::before, .sup-popup *::after { box-sizing: border-box; }
-.sup [hidden], .sup-popup [hidden] { display: none !important; }
-.sup .visualmente-oculto, .sup-popup .visualmente-oculto {
-  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-}
-.sup .btn, .sup-popup .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  min-height: 2.75rem; padding: .5rem 1.125rem;
-  font: inherit; font-size: .9375rem; font-weight: 600; line-height: 1.2;
-  color: #1F1A17; background: var(--cor-branco, #FFFFFF);
-  border: 1px solid var(--cor-borda-botoes, #000000);
-  cursor: pointer; text-decoration: none;
-}
-.sup .btn:hover, .sup-popup .btn:hover { background: var(--cor-vinho, #800000); color: #FFFFFF; }
-.sup .btn:focus-visible, .sup-popup .btn:focus-visible { outline: 3px solid var(--cor-vinho, #800000); outline-offset: 2px; }
-[data-tema="escuro"] .sup .btn:focus-visible, [data-tema="escuro"] .sup-popup .btn:focus-visible { outline-color: #FFFFFF; }
-.sup .btn:disabled, .sup-popup .btn:disabled { cursor: not-allowed; opacity: .55; border-style: dashed; background: var(--cor-branco, #FFFFFF); color: #1F1A17; }
-.sup .btn-pequeno { min-height: 2.25rem; padding: .25rem .875rem; font-size: .875rem; }
-.sup .mensagem, .sup-popup .mensagem {
-  display: flex; gap: .5rem; align-items: flex-start; margin-top: 1rem; padding: .75rem 1rem;
-  font-size: .875rem; border-radius: 8px; border: 1px solid currentColor;
-}
-.sup .mensagem:empty, .sup-popup .mensagem:empty { display: none; }
-.sup .mensagem.sucesso, .sup-popup .mensagem.sucesso { color: var(--cor-sucesso, #1E6B3A); background: var(--cor-sucesso-fundo, #E6F2EA); }
-.sup .mensagem.erro, .sup-popup .mensagem.erro { color: var(--cor-erro, #A11B1B); background: var(--cor-erro-fundo, #FBE7E7); }
-.sup .mensagem.info, .sup-popup .mensagem.info { color: var(--cor-info, #1D4E89); background: var(--cor-info-fundo, #E5EEF8); }
-.sup .mensagem.atencao, .sup-popup .mensagem.atencao { color: var(--cor-atencao, #8A5A00); background: var(--cor-atencao-fundo, #FBF1DC); }
-.sup .selo-demo {
-  display: inline-flex; align-items: center; margin: 0; padding: .25rem .625rem; font-size: .75rem; font-weight: 600;
-  color: var(--cor-atencao, #8A5A00); background: var(--cor-atencao-fundo, #FBF1DC);
-  border: 1px solid currentColor; border-radius: 999px;
-}
-
-/* ---------- 1. LAYOUT (mesma largura da NavBar; textos centralizados) ---------- */
-.sup { width: 100%; max-width: var(--largura-conteudo, 75rem); margin: 0 auto; padding: 1.5rem 1rem 3rem; color: var(--cor-texto, #1F1A17); }
-.sup-topo { text-align: center; margin: .75rem auto 2rem; max-width: 40rem; }
-.sup-topo h1 { margin: 0 0 .5rem; font-size: clamp(1.875rem, 1.5rem + 1.4vw, 2.5rem); line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; }
-.sup-intro { margin: 0 0 .375rem; font-size: 1.125rem; text-wrap: balance; }
-.sup-nota { margin: 0; text-wrap: balance; color: var(--cor-texto-secundario, #5E5650); font-size: .9375rem; }
-.sup-centro { text-align: center; }
+/* ---------- 1. LAYOUT (igual às outras páginas: largura da NavBar, título à esquerda) ---------- */
+.sup { width: 100%; max-width: var(--largura-conteudo); margin: 0 auto; padding: 1.5rem 1rem 3rem; color: var(--cor-texto); }
+.sup-topo { margin: 0 0 1.25rem; max-width: 46rem; }
+.sup-intro { margin: 0; font-size: var(--texto-intro); color: var(--cor-texto-secundario); }
+.sup-nota { margin: .25rem 0 0; color: var(--cor-texto-secundario); font-size: var(--texto-intro); }
+.sup-centro { text-align: left; }
 .sup-bloco { margin-top: 2rem; }
-.sup-titulo-secao { text-align: center; margin: 0 0 .25rem; font-size: 1.375rem; }
+.sup-titulo-secao { margin: 0 0 .25rem; font-size: 1.25rem; font-weight: 700; }
 
 /* Ícones da página (traço, cor herdada) */
 .sup svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Botões arredondados (padrão do site + borda redonda) */
-.sup-redondo, .sup-popup .btn { border-radius: 999px; }
-.sup .sup-perigo:hover, .sup-popup .sup-perigo:hover { background: var(--cor-erro, #A11B1B); border-color: var(--cor-erro, #A11B1B); color: #FFFFFF; }
-
-/* ---------- 2. BOTÕES DÚVIDAS | SUGESTÕES (unidos, linha inteira, brilho suave) ---------- */
-.sup-abas {
-  display: grid; grid-template-columns: 1fr 1fr; width: 100%;
-  border-radius: 999px; overflow: hidden;
-  border: 1px solid var(--cor-vinho-escuro, #5C0000);
-  box-shadow: 0 2px 6px rgba(92, 0, 0, .22);
-}
+/* ---------- 2. BOTÕES DÚVIDAS | SUGESTÕES ----------
+   v0.9.6: botões do padrão (branco, borda preta, vinho no mouse). Aberto = vinho + sublinhado
+   (igual aos tipos de conta do cadastro e às abas do perfil). */
+.sup-abas { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; width: 100%; max-width: 46rem; }
 .sup-aba {
-  position: relative; min-height: 3.5rem; padding: .75rem 1rem;
-  font: inherit; font-size: 1.0625rem; font-weight: 700; letter-spacing: .02em;
-  color: #FFFFFF; cursor: pointer; border: 0; border-radius: 0;
-  background: linear-gradient(180deg, #8E0A0A 0%, var(--cor-vinho, #800000) 60%, #730000 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22);       /* leve brilho em cima */
-  transition: background-color .15s ease, filter .15s ease;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 3.25rem; padding: .5rem 1rem;
+  font: inherit; font-size: 1rem; font-weight: 700; line-height: 1.2;
+  color: #1F1A17; background: var(--cor-branco);
+  border: 1px solid var(--cor-borda-botoes); border-radius: var(--raio-botao);
+  cursor: pointer; transition: background-color .15s ease, color .15s ease;
 }
-.sup-aba + .sup-aba { border-left: 1px solid rgba(255, 255, 255, .35); }  /* divisória */
-.sup-aba:hover { filter: brightness(1.1); }
-.sup-aba:focus-visible { outline: 3px solid #FFFFFF; outline-offset: -6px; border-radius: 999px; }
-/* Aberto: mais escuro, afundado e com marca branca embaixo */
-.sup-aba[aria-expanded="true"] {
-  background: var(--cor-vinho-escuro, #5C0000);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .35);
-}
-.sup-aba[aria-expanded="true"]::after {
-  content: ""; position: absolute; left: 50%; bottom: .45rem; width: 2rem; height: 3px;
-  transform: translateX(-50%); border-radius: 3px; background: #FFFFFF;
-}
+.sup-aba:hover { background: var(--cor-vinho); color: #FFFFFF; }
+.sup-aba:focus-visible { outline: 3px solid var(--cor-vinho); outline-offset: 2px; }
+[data-tema="escuro"] .sup-aba:focus-visible { outline-color: #FFFFFF; }
+.sup-aba[aria-expanded="true"] { background: var(--cor-vinho); color: #FFFFFF; text-decoration: underline; text-underline-offset: .3em; }
 
 /* ---------- 3. BALÕES (descem ao abrir; o texto continua guardado ao fechar) ---------- */
 .sup-painel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .3s ease, visibility 0s linear .3s; }
 .sup-painel.aberto { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .3s ease; }
 .sup-painel-interno { overflow: hidden; min-height: 0; }
 .sup-balao {
-  position: relative; margin: 1.125rem 0 .25rem; padding: 1.125rem 1.125rem .875rem;
+  position: relative; max-width: 46rem; margin: 1.125rem 0 .25rem; padding: 1.125rem 1.125rem .875rem;
   background: var(--cor-superficie, #FFFFFF); color: var(--cor-texto, #1F1A17);
-  border: 1px solid var(--cor-contorno, #000000); border-radius: 22px;
+  border: 1px solid var(--cor-contorno, #000000); border-radius: var(--raio-cartao);
 }
 .sup-balao::before {   /* "biquinho" apontando para o botão de origem */
   content: ""; position: absolute; top: -9px; width: 16px; height: 16px; background: inherit;
@@ -108,13 +57,13 @@
   display: block; width: 100%; min-height: 7.5rem; resize: vertical;
   padding: .75rem .875rem; font: inherit; line-height: 1.45;
   color: var(--cor-texto, #1F1A17); background: var(--cor-superficie-2, #FAF7F4);
-  border: 1px solid var(--cor-campo-borda, #8C837C); border-radius: 14px;
+  border: 1px solid var(--cor-campo-borda, #8C837C); border-radius: var(--raio-botao);
 }
 .sup textarea:focus-visible { outline: 3px solid var(--cor-vinho, #800000); outline-offset: 1px; }
 [data-tema="escuro"] .sup textarea:focus-visible { outline-color: #FFFFFF; }
 .sup-balao-rodape { display: flex; align-items: center; gap: .75rem; margin-top: .75rem; }
 .sup-balao-rodape .btn { margin-left: auto; min-width: 7rem; }
-.sup-contador { font-size: .8125rem; color: var(--cor-texto-secundario, #5E5650); }
+.sup-contador { font-size: var(--texto-pequeno); color: var(--cor-texto-secundario, #5E5650); }
 
 /* Botão lixeira (redondo, só ícone) */
 .sup-lixo {
@@ -131,7 +80,7 @@
 [data-tema="escuro"] .sup-lixo:focus-visible { outline-color: #FFFFFF; }
 
 /* ---------- 4. PERGUNTAS FREQUENTES (sanfona) E DICAS ---------- */
-.sup-perguntas, .sup-dicas { max-width: 48rem; margin: 1rem auto 0; }
+.sup-perguntas, .sup-dicas { max-width: 46rem; margin: 1rem 0 0; }
 .sup-perguntas { display: grid; gap: .5rem; }
 .sup-pergunta {
   background: var(--cor-superficie, #FFFFFF);
@@ -163,10 +112,11 @@
 .sup-prazo { display: block; margin-top: .25rem; color: var(--cor-texto, #1F1A17); }
 
 /* ---------- 5. E-MAILS ---------- */
-.sup-contatos { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+/* v0.9.6: 1 e-mail só (vale para 1 ou mais cartões) */
+.sup-contatos { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 26rem)); justify-content: start; gap: 1rem; }
 .sup-contato {
-  display: flex; flex-direction: column; align-items: center; gap: .25rem; height: 100%;
-  padding: 1rem; text-align: center;
+  display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; height: 100%;
+  padding: 1rem 1.25rem;
   background: var(--cor-superficie, #FFFFFF); border: 1px solid var(--cor-contorno, #000000); border-radius: var(--raio-cartao, 12px);
 }
 .sup-contato h3 { margin: 0; font-size: 1rem; }
@@ -179,20 +129,16 @@
   width: min(28rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); overflow-y: auto;
   padding: 1.5rem; margin: auto;
   color: var(--cor-texto, #1F1A17); background: var(--cor-superficie, #FFFFFF);
-  border: 1px solid var(--cor-contorno, #000000); border-top: 4px solid var(--cor-vinho, #800000); border-radius: 16px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, .25);
+  border: 1px solid var(--cor-contorno); border-radius: var(--raio-cartao);
+  box-shadow: var(--sombra-flutuante);       /* v0.9.6: igual ao pop-up do site (.modal) */
 }
-.sup-popup::backdrop { background: rgba(20, 10, 10, .55); }
+.sup-popup::backdrop { background: var(--cor-fundo-popup); }
 .sup-popup h2 { margin: 0 0 .5rem; font-size: 1.25rem; }
 .sup-popup p { margin: 0 0 1rem; }
 .sup-popup-botoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
 
 /* ---------- 7. TELAS MENORES ---------- */
-@media (max-width: 61.99rem) { .sup-contatos { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 35.99rem) {
-  .sup { padding-top: 1rem; }
-  .sup-aba { min-height: 3.25rem; font-size: 1rem; }
-  .sup-contatos { grid-template-columns: 1fr; }
   .sup-popup { padding: 1.25rem 1rem; }
   .sup-dicas { padding-left: 2.25rem; }
 }

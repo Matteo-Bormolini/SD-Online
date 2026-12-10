@@ -42,3 +42,4 @@ A "vitrine" do prestador: empresa, fotos e avaliações.
 - ✅ Quadro movido para **Seus Serviços** (v0.8.7).
 - 🟠 Avaliações (v0.9.1) e "Serviços concluídos" automático (v0.9.2) — regras v0.9.2 publicadas (01/12); falta testar com contas reais.
 - 🟠 Selo **"Verificado pela S.D"** embaixo do nome (dado pelo adm) e prestador suspenso = "não encontrado" (v0.9.4) — testado com banco falso; falta conta real.
+- 🟠 v0.9.6 parte 5 (visão do cliente): "Costuma responder em … (N contatos)" quando o adm publicar o tempo de resposta, e botão **Denunciar**. Testado com banco falso.

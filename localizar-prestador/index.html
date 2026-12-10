@@ -17,8 +17,11 @@
 <!-- Mapa (MapLibre + OpenFreeMap): abre a conexão cedo -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<meta name="robots" content="noindex">   <!-- v0.9.6: página que pede login; não aparece no Google -->
 <title>Localizar prestador — S.D Serviços Digitais</title>
 <!-- Padrão do site (mesma ordem em todas as páginas) -->
+<!-- v0.9.6: fonte da marca baixa junto com a página (sem "pular" de fonte) -->
+<link rel="preload" href="../configuracoes/fontes/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../configuracoes/base.css">
 <link rel="stylesheet" href="../navbar/navbar.css">
 <link rel="stylesheet" href="../rodape/rodape.css">
@@ -32,6 +35,7 @@
 <script src="../rodape/rodape.js" defer></script>
 <script src="../componentes/mapa/mapa.js" defer></script>
 <script src="../componentes/datahora/datahora.js" defer></script>
+<script src="../componentes/denunciar/denunciar.js" defer></script><!-- v0.9.6: botão Denunciar no cartão -->
 <script src="localizar-prestador.js" defer></script>
 <!-- Firebase (login e banco). Sempre o ÚLTIMO script, com type="module" -->
 <script type="module" src="../firebase/firebase.js"></script>
@@ -150,7 +154,15 @@
       <!-- Lista (rola sozinha no computador). Clicar de novo no prestador marcado desmarca. -->
       <div class="coluna-lista area-lista">
         <ol class="lista-prestadores" id="lista-prestadores" aria-labelledby="resultados-titulo"></ol>
-        <p class="lista-vazia" id="lista-vazia" hidden>Ainda não há prestadores deste tipo perto de você. Tente outro tipo de serviço.</p>
+        <!-- v0.9.6: TELA VAZIA com saída — serviços parecidos, todos os tipos e convidar um profissional -->
+        <div class="lista-vazia" id="lista-vazia" hidden>
+          <p class="lista-vazia-texto" id="lista-vazia-texto">Ainda não há prestadores deste tipo perto de você.</p>
+          <div class="lista-vazia-saidas" id="lista-vazia-saidas">
+            <p class="lista-vazia-sub">Tente um serviço parecido:</p>
+            <ul class="lista-vazia-outros" id="lista-vazia-outros" aria-label="Serviços parecidos"></ul>
+            <p class="lista-vazia-sub">Conhece um bom profissional? <a class="link" id="lista-vazia-convidar" href="#" target="_blank" rel="noopener noreferrer">Convide pelo WhatsApp</a> para ele se cadastrar grátis.</p>
+          </div>
+        </div>
         <p class="lista-vazia" id="lista-filtrada-vazia" hidden>Nenhum prestador com esses filtros. <button type="button" class="link-botao" id="filtro-limpar-2">Limpar filtros</button></p>
       </div>
 

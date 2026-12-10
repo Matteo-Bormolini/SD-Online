@@ -7,10 +7,11 @@ A porta de entrada: aqui a pessoa entra na conta ou cria uma nova.
 
 ## O que tem
 - **Entrar** com **e-mail** + senha (MVP; CPF/CNPJ voltam depois). Login real pelo Firebase (`firebase/firebase.js`).
-- **Criar conta** em 3 tipos: Cliente CPF (casas), Cliente CNPJ (empresas e condomínios) e Prestador (CNPJ ou MEI).
+- **Criar conta** em 3 tipos, cada botão com 1 linha dizendo para quem é (v0.9.6): **Cliente CPF** "Para sua casa ou apartamento" · **Cliente CNPJ** "Para empresa ou condomínio" · **Prestador** "Ofereço serviços (CNPJ ou MEI)". O cabeçalho virou **Criar conta** (antes "Criar login"), igual ao botão do topo.
+- **Veio de um cartão de serviço da Home** (v0.9.6, `?destino=clientes&categoria=<id>`): aviso "Para ver os prestadores de <serviço> perto de você, entre ou crie sua conta grátis." Ao entrar, o cliente abre a busca já no serviço. O cadastro leva a categoria junto até o passo 2 (mesma aba). Só ids da lista oficial (`config.js → categorias`); outro valor é ignorado.
 - E-mail obrigatório. Endereço com CEP automático. Senha com 6 caracteres ou mais.
 - Prestador: botão **Mostrar meus contatos** já vem **ligado** (com aviso se desligar).
-- **Esqueceu a senha / o login?** em pop-ups (o progresso não se perde ao fechar).
+- **Esqueceu a senha? / Não lembra o e-mail?** em pop-ups (o progresso não se perde ao fechar). v0.9.6: erro de CPF, CNPJ, telefone e e-mail aparece **ao sair do campo**.
 - **Aceite obrigatório** (v0.9.3): "Li e aceito os Termos de Uso, li a Política de Privacidade e declaro ter 18 anos ou mais" (links abrem em outra aba). Versão e hora ficam no perfil (`aceite`).
 - Depois de criar a conta: aviso para **confirmar o e-mail** + botão de reenviar.
 - **Conta suspensa** (v0.9.4): o login é recusado com o aviso "Esta conta está suspensa. Fale com o Suporte…"; quem já estava conectado é levado para cá com o mesmo aviso.
@@ -33,4 +34,5 @@ A porta de entrada: aqui a pessoa entra na conta ou cria uma nova.
 - ✅ Cadastro que parou no meio não prende o e-mail: é reaproveitado ou apagado (11/11/2026).
 - 🟠 Caixa de aceite dos Termos nos 3 cadastros — v0.9.3 (testada com banco falso; falta conta real).
 - 🟠 Aviso de conta suspensa — v0.9.4 (testado com banco falso; falta conta real).
+- 🟠 Categoria da Home até a busca + descrições dos tipos de conta — v0.9.6 (testado com banco falso; falta conta real). O link de confirmação do e-mail aberto em outro aparelho não leva a categoria (abre o Início).
 - ⬜ Entrar com CPF/CNPJ — depois do MVP (já preparado em `servicos/identificadores.js`).

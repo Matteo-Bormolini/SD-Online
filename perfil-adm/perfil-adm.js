@@ -169,7 +169,7 @@
     });
     iniciarFotos();
     P.iniciarExclusao();
-    P.iniciarAbas({ abas: ["#aba-perfil", "#aba-admin", "#aba-usuarios", "#aba-divulgacoes"] });
+    P.iniciarAbas({ abas: ["#aba-perfil", "#aba-indicadores", "#aba-admin", "#aba-usuarios", "#aba-divulgacoes"] });   // v0.9.6: Indicadores (mesma ordem dos painéis)
     iniciarComandos();
   });
 })();

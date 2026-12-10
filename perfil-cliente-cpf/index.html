@@ -17,6 +17,8 @@
 <title>Meu perfil (Cliente CPF) — S.D Serviços Digitais</title>
 <meta name="robots" content="noindex">
 <!-- Padrão do site -->
+<!-- v0.9.6: fonte da marca baixa junto com a página (sem "pular" de fonte) -->
+<link rel="preload" href="../configuracoes/fontes/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../configuracoes/base.css">
 <link rel="stylesheet" href="../navbar/navbar.css">
 <link rel="stylesheet" href="../rodape/rodape.css">
@@ -39,6 +41,7 @@
 <script src="../componentes/perfil-base/perfil-base.js" defer></script>
 <script src="../componentes/carrossel/carrossel.js" defer></script>
 <script src="../componentes/servicos-realizados/servicos-realizados.js" defer></script>
+<script src="../componentes/denunciar/denunciar.js" defer></script><!-- v0.9.6: Denunciar no orçamento -->
 <script src="perfil-cliente-cpf.js" defer></script>
 <!-- Firebase (login e banco). Sempre o ÚLTIMO script, com type="module" -->
 <script type="module" src="../firebase/firebase.js"></script>
@@ -232,6 +235,15 @@
 
       <!-- ===================== PAINEL SERVIÇOS REALIZADOS ===================== -->
       <div class="painel painel-servicos" role="tabpanel" id="painel-servicos" aria-labelledby="aba-servicos" tabindex="0">
+        <!-- v0.9.6: TELA VAZIA — nenhum pedido e nenhum serviço ainda → como começar -->
+        <section class="tela-vazia servicos-comecar" id="servicos-comecar" aria-labelledby="t-servicos-comecar" hidden>
+          <h2 id="t-servicos-comecar">Você ainda não pediu nenhum serviço</h2>
+          <p>Escolha o tipo de serviço, veja os prestadores perto e chame pelo WhatsApp. Os orçamentos aparecem aqui, lado a lado, para você comparar.</p>
+          <div class="tela-vazia-acoes">
+            <a class="btn btn-principal" href="../localizar-prestador/index.html">Procurar prestador</a>
+            <a class="btn" href="../avaliacoes/index.html">Ver avaliações</a>
+          </div>
+        </section>
         <!-- 1º: pedidos em orçamento / em andamento (componentes/pedidos). Some quando não há nenhum. -->
         <div class="pd-em-orcamento" id="em-orcamento" hidden></div>
         <!-- 2º: serviços realizados -->

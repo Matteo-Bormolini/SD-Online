@@ -17,6 +17,8 @@
 <title>Perfil do prestador — S.D Serviços Digitais</title>
 <meta name="robots" content="noindex">
 <!-- Padrão do site -->
+<!-- v0.9.6: fonte da marca baixa junto com a página (sem "pular" de fonte) -->
+<link rel="preload" href="../configuracoes/fontes/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../configuracoes/base.css">
 <link rel="stylesheet" href="../navbar/navbar.css">
 <link rel="stylesheet" href="../rodape/rodape.css">
@@ -42,6 +44,7 @@
 <script src="../componentes/carrossel/carrossel.js" defer></script>
 <script src="../componentes/datahora/datahora.js" defer></script>
 <script src="../componentes/lista-escolha/lista-escolha.js" defer></script>
+<script src="../componentes/denunciar/denunciar.js" defer></script><!-- v0.9.6 -->
 <script src="perfil-prestador.js" defer></script>
 <!-- Firebase (login e banco). Sempre o ÚLTIMO script, com type="module" -->
 <script type="module" src="../firebase/firebase.js"></script>
@@ -151,6 +154,9 @@
             </a>
             <p class="nota" id="contato-nota" hidden>Este prestador libera o contato depois do orçamento. Use "Pedir contato".</p>
             <p class="nota" id="contato-visita"></p>
+            <!-- v0.9.6: tempo de resposta (só com 3 ou mais respostas) e Denunciar -->
+            <p class="nota" id="contato-resposta" hidden></p>
+            <div class="contato-denunciar" id="contato-denunciar"></div>
           </div>
 
           <!-- Dados da empresa (preenchidos pelo perfil-prestador.js) -->

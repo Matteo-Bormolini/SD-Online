@@ -21,12 +21,12 @@
 .lojas { display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
 .loja {
   display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .375rem .875rem;
-  color: #FFFFFF; text-decoration: none; border: 1px solid rgba(255, 255, 255, .7); border-radius: 8px;
+  color: #FFFFFF; text-decoration: none; border: 1px solid rgba(255, 255, 255, .7); border-radius: var(--raio-botao);
 }
 .loja:hover { background: var(--cor-vinho-escuro); border-color: #FFFFFF; }
 .loja[aria-disabled="true"] { cursor: not-allowed; opacity: .85; border-style: dashed; }
 .loja[aria-disabled="true"]:hover { background: transparent; }
-.loja small { display: block; font-size: .7rem; opacity: .85; }
+.loja small { display: block; font-size: var(--texto-etiqueta); opacity: .85; }
 .loja svg { width: 1.25rem; height: 1.25rem; flex: none; }
 .loja-texto { display: inline-flex; align-items: center; gap: .5rem; }
 /* Selo oficial da loja (arquivo em fotos/marca/lojas/): enquanto carrega, mostra o texto */
@@ -39,8 +39,8 @@
 .loja.selo-ok:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 2px; border-radius: 8px; }
 
 .rodape-aviso {
-  margin: 1.5rem 0 0; padding: .75rem 1rem; font-size: .8125rem;
-  border: 1px solid rgba(255, 255, 255, .35); border-radius: 8px; background: rgba(0, 0, 0, .12);
+  margin: 1.5rem 0 0; padding: .75rem 1rem; font-size: var(--texto-pequeno);
+  border: 1px solid rgba(255, 255, 255, .35); border-radius: var(--raio-interno); background: rgba(0, 0, 0, .12);
 }
 .rodape-base {
   display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; justify-content: space-between; align-items: center;
@@ -53,11 +53,11 @@
 
 /* Computador (992px ou mais): faixa compacta, itens espalhados de ponta a ponta */
 @media (min-width: 62rem) {
-  .rodape { font-size: .8125rem; }
+  .rodape { font-size: var(--texto-pequeno); }
   .rodape-conteudo { padding: 1rem 1rem .625rem; }
   .rodape-colunas { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem 2rem; }
   .rodape-marca { flex: none; }
-  .rodape-marca .marca svg { width: 2rem; height: 2rem; }
+  .rodape-marca .marca-logo { height: 2.5rem; }
   .rodape h2 { font-size: .75rem; margin-bottom: .375rem; }
   .rodape ul { gap: .125rem; }
   .rodape-colunas > nav { flex: 1 1 20rem; max-width: 28rem; }
@@ -66,7 +66,7 @@
   .rodape li a { min-height: 1.375rem; }
   .lojas { flex-direction: row; gap: .5rem; }
   .loja { min-height: 2.25rem; padding: .25rem .625rem; white-space: nowrap; line-height: 1.2; }
-  .loja small { font-size: .625rem; }
+  .loja small { font-size: var(--texto-etiqueta); }
   .rodape-aviso { margin-top: .75rem; padding: .375rem .75rem; font-size: .75rem; }
   .rodape-base { margin-top: .5rem; padding-top: .5rem; font-size: .75rem; }
   .rodape .rodape-documentos { gap: 0; }

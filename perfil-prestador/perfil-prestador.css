@@ -48,16 +48,16 @@
 .vitrine-numeros div {
   padding: .625rem .75rem;
   background: var(--cor-superficie-2);
-  border: 1px solid var(--cor-divisoria); border-radius: 10px;
+  border: 1px solid var(--cor-divisoria); border-radius: var(--raio-interno);
 }
-.vitrine-numeros dt { font-size: .6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--cor-texto-secundario); }
+.vitrine-numeros dt { font-size: var(--texto-etiqueta); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--cor-texto-secundario); }
 .vitrine-numeros dd { margin: .125rem 0 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* Etiquetas (especialidades / certificações) */
 .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .375rem; }
 .chips li {
   padding: .25rem .625rem;
-  font-size: .8125rem; font-weight: 600;
+  font-size: var(--texto-pequeno); font-weight: 600;
   background: var(--cor-superficie-2);
   border: 1px solid var(--cor-divisoria); border-radius: 999px;
 }
@@ -90,10 +90,10 @@
   display: flex; flex-direction: column; gap: .375rem;
   padding: .875rem 1rem;
   background: var(--cor-superficie-2);
-  border: 1px solid var(--cor-divisoria); border-radius: 10px;
+  border: 1px solid var(--cor-divisoria); border-radius: var(--raio-interno);
 }
 .avaliacao-topo { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
-.avaliacao-item .estrelas { color: var(--cor-vinho); gap: .375rem; font-size: .8125rem; font-weight: 600; }
+.avaliacao-item .estrelas { color: var(--cor-vinho); gap: .375rem; font-size: var(--texto-pequeno); font-weight: 600; }
 .avaliacao-item .estrelas svg { width: 1rem; height: 1rem; }
 .avaliacao-item time { font-size: .75rem; color: var(--cor-texto-secundario); }
 .avaliacao-item p { margin: 0; font-size: .875rem; }
@@ -125,3 +125,8 @@
 
 /* ---------- 8. v0.8.7: perfil sem abas (quadro em "Seus Serviços") ---------- */
 #perfil-trilho { cursor: auto; }   /* um painel só: nada para arrastar */
+
+/* v0.9.6: Denunciar (visão do cliente) — discreto, numa linha própria, sem ocupar a largura toda */
+.contato-denunciar { flex-basis: 100%; }
+.contato-denunciar:empty { display: none; }
+.contato-cliente .contato-denunciar .btn { width: auto; }

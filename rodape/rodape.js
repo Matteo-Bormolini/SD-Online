@@ -21,15 +21,19 @@
      Se o arquivo ainda não existir, volta para o botão de texto com ícone de celular. */
   function htmlLoja(l) {
     const emBreve = !l.href;
-    const texto = `${I.celular}<span>${emBreve ? "<small>Em breve</small>" : ""}${SD.esc(l.nome)}</span>`;
+    // v0.9.6: espaço depois de "Em breve" (o leitor de tela lê "Em breve Google Play", igual ao que aparece)
+    const texto = `${I.celular}<span>${emBreve ? "<small>Em breve</small> " : ""}${SD.esc(l.nome)}</span>`;
     const selo = l.selo
       ? `<img class="loja-selo" src="${SD.esc(SD.caminho(l.selo))}" alt="" height="40" data-reserva="1">`
       : "";
-    const rotulo = emBreve ? `${l.nome} — em breve` : `Baixar na ${l.nome}`;
+    // v0.9.6: o nome lido pelo leitor de tela começa pelo texto visível ("Em breve Google Play")
+    const rotulo = emBreve ? `Em breve ${l.nome}` : `Baixar na ${l.nome}`;
     const atributos = emBreve
       ? `role="link" aria-disabled="true"`
       : `href="${SD.esc(l.href)}" target="_blank" rel="noopener noreferrer"`;
-    return `<a class="loja${l.selo ? " com-selo" : ""}" ${atributos} aria-label="${SD.esc(rotulo)}">${selo}<span class="loja-texto">${texto}</span></a>`;
+    // Sem selo: o próprio texto visível é o nome (sem aria-label, que ficava diferente do que aparece)
+    const nome = l.selo ? ` aria-label="${SD.esc(rotulo)}"` : "";
+    return `<a class="loja${l.selo ? " com-selo" : ""}" ${atributos}${nome}>${selo}<span class="loja-texto">${texto}</span></a>`;
   }
 
   function htmlLojas() {
@@ -62,7 +66,7 @@
       <div class="rodape-conteudo">
         <div class="rodape-colunas">
           <div class="rodape-marca">
-            <a class="marca" href="${SD.esc(SD.urlPagina("inicio"))}" aria-label="${SD.esc(C.nome)} — página inicial">${I.logo}<span class="marca-texto" aria-hidden="true">Serviços<br>Digitais</span></a>
+            <a class="marca" href="${SD.esc(SD.urlPagina("inicio"))}" aria-label="${SD.esc(C.nome)} — página inicial">${SD.logoHtml()}<span class="marca-texto" aria-hidden="true">Serviços<br>Digitais</span></a>
           </div>
           <nav aria-label="Navegação do rodapé">
             <h2>Navegação</h2>

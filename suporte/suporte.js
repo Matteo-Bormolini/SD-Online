@@ -9,20 +9,15 @@
 (function () {
   "use strict";
 
-  /* ---------- 1. E-MAILS E PRAZO (editar aqui; e-mail vazio = "E-mail em definição") ---------- */
-  const EMAILS = {
-    // 09/11/2026: por enquanto um e-mail só para tudo (definido pelo Matteo). Trocar aqui quando houver e-mails próprios.
-    suporte:         "matteo.bormolini228@al.unieduk.com.br",   // dúvidas da plataforma (botão Dúvidas)
-    sugestoes:       "matteo.bormolini228@al.unieduk.com.br",   // botão Sugestões
-    desenvolvimento: "matteo.bormolini228@al.unieduk.com.br",   // equipe técnica
-    reserva:         "matteo.bormolini228@al.unieduk.com.br"    // usado se os outros não responderem
-  };
-  // Cartões do fim da página (ordem de exibição)
+  /* ---------- 1. E-MAIL E PRAZO ----------
+     v0.9.6: um e-mail só, o mesmo dos Termos e da Privacidade →
+     configuracoes/config.js → legal.email (mude LÁ). Vazio ou com [ ] = "E-mail em definição". */
+  const LEGAL = (window.SD && SD.config && SD.config.legal) || {};
+  const EMAIL_SD = /^[^\s@[\]]+@[^\s@[\]]+\.[^\s@[\]]+$/.test(LEGAL.email || "") ? LEGAL.email : "";
+  const EMAILS = { suporte: EMAIL_SD, sugestoes: EMAIL_SD };
+  // Cartão do fim da página (antes eram 4 cartões com o mesmo e-mail)
   const CONTATOS = [
-    { chave: "suporte",         titulo: "Suporte",         descricao: "Acesso e uso do site." },
-    { chave: "sugestoes",       titulo: "Sugestões",       descricao: "Ideias de melhoria." },
-    { chave: "desenvolvimento", titulo: "Desenvolvimento", descricao: "Erros e falhas técnicas." },
-    { chave: "reserva",         titulo: "E-mail reserva",  descricao: "Se não houver retorno." }
+    { chave: "suporte", titulo: "E-mail da S.D", descricao: "Dúvidas, sugestões, erros do site, denúncias e pedidos sobre seus dados." }
   ];
   const ASSUNTOS = { duvidas: "[S.D] Dúvida sobre a plataforma", sugestoes: "[S.D] Sugestão de melhoria" };
   const PRAZO_RESPOSTA = "Respondemos em até 3 dias úteis.";                 // ← MUDE AQUI

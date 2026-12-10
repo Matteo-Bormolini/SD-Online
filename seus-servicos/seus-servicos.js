@@ -30,12 +30,21 @@
     try {
       if (acao === "orcar" || acao === "editar") await T.abrirOrcamento(s._orig);
       else if (acao === "nao-fiz") await D.responderNao(s.id);
-      else if (acao === "concluir") await D.concluir(s.id);
+      else if (acao === "concluir") { await D.concluir(s.id); T.avisarClienteConcluido(s._orig); }   // v0.9.6: aviso pelo WhatsApp
       else if (acao === "encerrar") await D.encerrarPeloPrestador(s.id);
       else if (acao === "arquivar") await D.arquivar(s.id);
     } catch (e) {
       U.mostrarMensagem($("#msg-geral"), "erro", "Não foi salvo: " + D.mensagemErro(e));
     }
+  }
+
+  /* ---------- 2b. TELA VAZIA (v0.9.6): nenhum contato ainda → o que fazer para receber o 1º ---------- */
+  function vazio(servicos) {
+    const caixa = $("#ss-vazio");
+    if (!caixa) return;
+    caixa.hidden = servicos.length > 0;
+    const zap = $("#ss-divulgar");
+    if (zap && SD.linkIndicar) zap.href = SD.linkIndicar("prestador");
   }
 
   /* ---------- 3. INÍCIO ---------- */
@@ -51,13 +60,14 @@
     if (D.papel() !== "prestador") { estado("Esta página é só para contas de prestador."); return; }
 
     estado("");
+    vazio(T.paraKanban());
     quadro = window.SDKanban.criar({
       alvo: $("#kanban"), resumo: $("#kanban-resumo"), total: $("#servicos-total"), anuncio: $("#kanban-anuncio"),
       encerrados: $("#kanban-encerrados"),
       servicos: T.paraKanban(), aoAcao: acaoQuadro,
       umaPorVez: true                                    // celular: uma etapa aberta por vez
     });
-    document.addEventListener("sd:pedidos-mudou", () => quadro.atualizar(T.paraKanban()));
+    document.addEventListener("sd:pedidos-mudou", () => { quadro.atualizar(T.paraKanban()); vazio(T.paraKanban()); });
   });
 
   // Gancho só para testes automatizados

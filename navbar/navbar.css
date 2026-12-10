@@ -11,7 +11,8 @@
 
 /* Marca (logo + "Serviços / Digitais") — também usada no rodapé */
 .marca { display: flex; align-items: center; gap: .5rem; color: #FFFFFF; text-decoration: none; line-height: 1.05; flex: none; }
-.marca svg { width: 2.25rem; height: 2.25rem; }
+/* v0.9.6: logo oficial (losangos, mais alta que larga): só a altura; a largura segue a proporção */
+.marca-logo { display: block; height: 2.75rem; width: auto; }
 .marca-texto { font-weight: 700; font-size: .95rem; }
 .marca:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 3px; border-radius: 6px; }
 
@@ -34,7 +35,7 @@
   min-width: 2.5rem; min-height: 2.5rem; padding: .375rem .75rem;
   font: inherit; font-size: .875rem; font-weight: 600; white-space: nowrap;
   color: #FFFFFF; background: transparent;
-  border: 1px solid rgba(255, 255, 255, .7); border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, .7); border-radius: var(--raio-botao);
   cursor: pointer; text-decoration: none;
 }
 .nav-btn:hover { background: var(--cor-vinho-escuro); border-color: #FFFFFF; }
@@ -55,6 +56,7 @@
   .nav-btn[aria-current="page"]:hover { background: var(--cor-vinho-escuro); border-color: #FFFFFF; }
   .nav-btn-destaque:hover { background: #FFFFFF; color: var(--cor-vinho); border-color: #FFFFFF; }
   .menu a:hover { background: transparent; text-decoration: none; }
+  .menu-acao:hover { background: transparent; text-decoration: none; }
   .menu a[aria-current="page"]:hover { background: var(--cor-vinho-escuro); }
   .nav-btn:active, .menu a:active { background: var(--cor-vinho-escuro); }
 }
@@ -73,19 +75,35 @@
   .menu.aberto { display: flex; }
   .menu a { padding: .75rem; }
 }
-/* Celular: textos longos viram só ícone (o nome continua no aria-label) */
+/* Itens do menu que só existem no celular (tema e Sair). Botão com cara de link do menu. */
+.menu-celular { display: none; }
+.menu-acao {
+  display: flex; align-items: center; gap: .5rem; width: 100%; padding: .75rem;
+  font: inherit; font-size: .9375rem; font-weight: 500; text-align: left;
+  color: #FFFFFF; background: transparent; border: 0; border-radius: 6px; cursor: pointer;
+}
+.menu-acao svg, .menu-celular a svg { width: 1.125rem; height: 1.125rem; flex: none; }
+.menu-acao:hover { background: var(--cor-vinho-escuro); text-decoration: underline; }
+.menu-acao:focus-visible { background: var(--cor-vinho-escuro); outline: 2px solid #FFFFFF; outline-offset: -2px; }
+
+/* Celular (v0.9.6): no máximo 3 botões na barra e nenhum ícone sem nome.
+   Visitante: Entrar · Criar conta · ☰  |  Logado: Sino · Meu perfil · ☰ (tema e Sair dentro do menu) */
 @media (max-width: 47.99rem) {
   .rotulo-oculto-celular { display: none; }
+  .nav-some-celular { display: none; }
+  .menu-celular { display: block; }
+  .menu-celular-primeiro { margin-top: .375rem; padding-top: .375rem; border-top: 1px solid rgba(255, 255, 255, .25); }
   .navbar-conteudo { gap: .5rem; padding-left: .75rem; padding-right: .75rem; }
   .nav-direita { gap: .375rem; }
-  .nav-btn { padding: .375rem .5rem; }
+  .nav-btn { padding: .375rem .5rem; min-width: var(--toque-minimo); min-height: var(--toque-minimo); }   /* v0.9.6: 44 px */
+  .marca { min-height: var(--toque-minimo); }
 }
 /* Celulares comuns (até 399px): espaços menores para tudo caber em uma linha */
 @media (max-width: 24.99rem) {
   .navbar-conteudo { gap: .375rem; padding-left: .5rem; padding-right: .5rem; }
   .nav-direita { gap: .25rem; }
   .marca { gap: .375rem; }
-  .marca svg { width: 2rem; height: 2rem; }
+  .marca-logo { height: 2.5rem; }
   .marca-texto { font-size: .875rem; }
 }
 /* Celulares muito estreitos (até 359px): esconde o texto da marca, fica só a logo */

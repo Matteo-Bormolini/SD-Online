@@ -28,5 +28,6 @@ Espaço de empresas, condomínios e MEI: dados da empresa, quem atende o prestad
 - 🟠 Fotos do serviço finalizado (v0.9.2, US25/US54): até 6, ao confirmar o serviço ou depois em Serviços realizados ("Adicionar fotos") — falta teste real.
 - ⬜ "Baixar meus dados" (LGPD) — **Ciclo 5** (US32).
 - ⬜ Depois do MVP: conta da empresa separada da pessoa (responsável que pode ser trocado).
+- ✅ v0.9.6 parte 5: igual ao CPF (linha do tempo, comparar lado a lado, tempo de resposta, Denunciar, tela vazia).
 
 **A página está pronta para a etapa atual (Ciclo 3).** O que falta já tem Ciclo marcado.

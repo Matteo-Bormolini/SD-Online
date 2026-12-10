@@ -19,7 +19,11 @@ Lugar para tirar dúvidas sobre o site e mandar ideias de melhoria.
 
 ## Como mudar
 - Perguntas frequentes e dicas → `index.html` (cada pergunta é um `<details>`).
-- E-mails e prazo → `suporte.js`, `EMAILS` e `PRAZO_RESPOSTA`. Hoje todos usam **matteo.bormolini228@al.unieduk.com.br** (definido em 09/11/2026).
+- **E-mail** → `configuracoes/config.js` → `legal.email` (o mesmo dos Termos e da Privacidade; v0.9.6). Hoje: **sd.online.suporte@gmail.com**. A página mostra 1 cartão "E-mail da S.D".
+- Prazo de resposta → `suporte.js`, `PRAZO_RESPOSTA`.
+
+## Visual (v0.9.6)
+- Igual às outras páginas: título à esquerda, botões **Dúvidas | Sugestões** no padrão (branco e borda preta; aberto = vinho + sublinhado), **Enviar** = botão principal, **Excluir** = botão de perigo, pop-up com cantos e sombra do padrão. Saiu a cópia de reserva do `base.css` que ficava no `suporte.css`.
 
 ## Situação
 - ✅ Pronto (US27).

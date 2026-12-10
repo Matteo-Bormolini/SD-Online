@@ -200,7 +200,7 @@
             <strong>${esc(o.prestadorNome || "Prestador")}</strong>
             <span>${esc(textoServico(o))}${o.quando ? ` · realizado em ${esc(o.quando)}` : ""}</span>
           </div>
-          <button type="button" class="btn btn-pequeno av-btn-principal" data-acao="avaliar" aria-expanded="false">Avaliar</button>
+          <button type="button" class="btn btn-pequeno btn-principal" data-acao="avaliar" aria-expanded="false">Avaliar</button>
         </div>
         <div class="av-form-lugar"></div>
       </li>`).join("");
@@ -239,13 +239,17 @@
       return a.resposta
         ? `<button type="button" class="btn btn-pequeno" data-acao="responder">Editar resposta</button>
            <button type="button" class="btn btn-pequeno" data-acao="apagar-resposta">Apagar resposta</button>`
-        : '<button type="button" class="btn btn-pequeno av-btn-principal" data-acao="responder">Responder</button>';
+        : '<button type="button" class="btn btn-pequeno btn-principal" data-acao="responder">Responder</button>';
     }
     if (estado.papel === "adm") return '<button type="button" class="btn btn-pequeno" data-acao="moderar">Excluir</button>';
     return "";
   }
+  // v0.9.6: Denunciar avaliação (cliente que não é o autor e o prestador avaliado). O adm resolve em Indicadores.
+  const BANDEIRA = (SD.icones && SD.icones.bandeira) || "";
+  const denunciarHtml = (a) => (window.SDDenunciar && estado.papel !== "adm" && !a.minha
+    ? `<button type="button" class="btn btn-pequeno btn-denunciar" data-acao="denunciar" aria-label="Denunciar esta avaliação">${BANDEIRA}<span>Denunciar</span></button>` : "");
   function itemHtml(a, mostrarServico = true) {
-    const acoes = acoesHtml(a);
+    const acoes = acoesHtml(a) + denunciarHtml(a);
     return `<li><article class="av-item${a.minha ? " av-item-minha" : ""}" data-id="${esc(a.id)}">
       <div class="av-item-topo">
         <span class="av-item-nota">${estrelasHtml(a.estrelas)}<span class="av-nota-texto">${esc(CONFIG.textosNota[a.estrelas] || "")}</span></span>
@@ -327,9 +331,17 @@
       ? 'Nenhuma avaliação com esses filtros. <button type="button" class="link-botao" data-acao="limpar">Limpar filtros</button>'
       : textoSemAvaliacoes();
   }
+  // v0.9.6: tela vazia com SAÍDA (o que fazer agora)
   function textoSemAvaliacoes() {
-    if (estado.papel === "prestador") return "Você ainda não recebeu avaliações.";
-    if (estado.papel === "cliente") return "Ainda não há avaliações. Depois que um serviço for confirmado como realizado, quem contratou pode avaliar.";
+    const acao = (texto, href, extra = "") => `<div class="tela-vazia-acoes"><a class="btn btn-principal" href="${esc(href)}"${extra}>${esc(texto)}</a></div>`;
+    if (estado.papel === "prestador") {
+      return `<strong>Você ainda não recebeu avaliações.</strong> Elas chegam depois que o cliente confirma o serviço como realizado. Divulgue seu perfil para seus clientes.
+        ${SD.linkIndicar ? acao("Divulgar meu trabalho no WhatsApp", SD.linkIndicar("prestador"), ' target="_blank" rel="noopener noreferrer"') : ""}`;
+    }
+    if (estado.papel === "cliente") {
+      return `<strong>Ainda não há avaliações.</strong> Depois que um serviço for confirmado como realizado, quem contratou pode avaliar.
+        ${acao("Procurar prestador", SD.urlPagina("localizarPrestador"))}`;
+    }
     return "Ainda não há avaliações no site.";
   }
 
@@ -360,7 +372,7 @@
         <p class="nota av-form-nota">Sem marcar, a avaliação é anônima. Não escreva telefone, endereço ou outros dados pessoais.</p>
         <p class="campo-erro" role="alert"></p>
         <div class="av-form-botoes">
-          <button type="submit" class="btn av-btn-principal">${esc(textoEnviar)}</button>
+          <button type="submit" class="btn btn-principal">${esc(textoEnviar)}</button>
           <button type="button" class="btn" data-cancelar>Cancelar</button>
         </div>
       </form>`;
@@ -411,7 +423,7 @@
         </div>
         <p class="campo-erro" role="alert"></p>
         <div class="av-form-botoes">
-          <button type="submit" class="btn av-btn-principal">Salvar resposta</button>
+          <button type="submit" class="btn btn-principal">Salvar resposta</button>
           <button type="button" class="btn" data-cancelar>Cancelar</button>
         </div>
       </form>`;
@@ -457,6 +469,10 @@
       return;
     }
     if (!a) return;
+    if (acao === "denunciar") {                     // v0.9.6
+      window.SDDenunciar.abrir({ alvoTipo: "avaliacao", alvoId: a.id, alvoNome: `Avaliação de ${a.prestadorNome || "prestador"} (${mesTexto(a.mes)})` });
+      return;
+    }
     const lugar = $(".av-form-lugar", item);
     if (acao === "editar") {
       formAvaliacao(lugar, {

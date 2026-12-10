@@ -41,4 +41,5 @@ Espaço da equipe S.D. O adm cuida do site e dá suporte. Vê os dados das conta
 - 🟠 Comando **Pesquisa página inicial** (v0.9.5): testado com banco falso; falta publicar as regras v0.9.5.
 - ✅ Aba **Divulgações**: testada no site publicado (24 e 26/11/2026).
 - 🟠 Aba **Usuários** (v0.9.4, US44): testada com banco falso; falta publicar as regras v0.9.4 e testar com contas reais.
-- ⬜ Depois do MVP: painel com números (US35) e Perfil Master (US47).
+- 🟠 Aba **Indicadores** (v0.9.6 parte 5, US35): números do período, funil, contatos por tipo, gráficos por semana (contatos/orçamentos/fechados e novas contas), por prestador (tempo de resposta, nota), denúncias, resumo para divulgar e CSV. Testada com banco falso (PC e celular, claro e escuro). **Publicar tempo de resposta** e **Denúncias** precisam das regras novas (`docs/regras-pendentes.md`). Arquivos: `indicadores-adm.js`, `indicadores-adm.css`, `firebase/indicadores.js`.
+- ⬜ Depois do MVP: Perfil Master (US47).

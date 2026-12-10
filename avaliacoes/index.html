@@ -17,6 +17,8 @@
 <title>Avaliações — S.D Serviços Digitais</title>
 <meta name="robots" content="noindex">
 <!-- Padrão do site (mesma ordem em todas as páginas) -->
+<!-- v0.9.6: fonte da marca baixa junto com a página (sem "pular" de fonte) -->
+<link rel="preload" href="../configuracoes/fontes/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../configuracoes/base.css">
 <link rel="stylesheet" href="../navbar/navbar.css">
 <link rel="stylesheet" href="../rodape/rodape.css">
@@ -28,6 +30,7 @@
 <script src="../rodape/rodape.js" defer></script>
 <script src="../componentes/utilidades/utilidades.js" defer></script>
 <script src="../componentes/confirmacao/confirmacao.js" defer></script>
+<script src="../componentes/denunciar/denunciar.js" defer></script><!-- v0.9.6 -->
 <script src="avaliacoes.js" defer></script>
 <!-- Firebase (login e banco). Sempre o ÚLTIMO script, com type="module" -->
 <script type="module" src="../firebase/firebase.js"></script>
@@ -122,7 +125,7 @@
     <section class="av-lista-areas" aria-labelledby="av-t-areas">
       <h2 class="av-titulo-areas" id="av-t-areas">Avaliações por área</h2>
       <div class="av-areas" id="av-areas"></div>
-      <p class="av-vazio" id="av-vazio" hidden></p>
+      <div class="av-vazio" id="av-vazio" role="status" hidden></div><!-- v0.9.6: div (pode ter botão) -->
     </section>
   </div>
 </main>

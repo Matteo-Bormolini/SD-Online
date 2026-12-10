@@ -15,8 +15,26 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore-lite.js">
 <link rel="modulepreload" href="../firebase/firebase.js">
 <title>Suporte — S.D Serviços Digitais</title>
-<meta name="description" content="Suporte da plataforma S.D: perguntas frequentes, dicas de segurança, dúvidas, sugestões e e-mails da equipe.">
+<meta name="description" content="Perguntas frequentes, dicas de segurança e contato da S.D Serviços Digitais.">
+<!-- v0.9.6 DIVULGAÇÃO: prévia do link (WhatsApp, Facebook, Google). Endereço absoluto: se o site mudar de
+     endereço (Firebase Hosting / domínio próprio), troque "https://matteo-bormolini.github.io/SD-Online/" em todas as páginas
+     (lista em docs/divulgacao-sem-custo.md). -->
+<link rel="canonical" href="https://matteo-bormolini.github.io/SD-Online/suporte/index.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="S.D Serviços Digitais">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Suporte — S.D Serviços Digitais">
+<meta property="og:description" content="Perguntas frequentes, dicas de segurança e contato da S.D Serviços Digitais.">
+<meta property="og:url" content="https://matteo-bormolini.github.io/SD-Online/suporte/index.html">
+<meta property="og:image" content="https://matteo-bormolini.github.io/SD-Online/fotos/marca/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="S.D Serviços Digitais: o profissional certo, perto de você.">
+<meta name="twitter:card" content="summary_large_image">
+
 <!-- Padrão do site (mesma ordem em todas as páginas) -->
+<!-- v0.9.6: fonte da marca baixa junto com a página (sem "pular" de fonte) -->
+<link rel="preload" href="../configuracoes/fontes/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../configuracoes/base.css">
 <link rel="stylesheet" href="../navbar/navbar.css">
 <link rel="stylesheet" href="../rodape/rodape.css">
@@ -64,7 +82,7 @@
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>
             </button>
             <span class="sup-contador" id="sup-cont-duvidas">0/1000</span>
-            <button type="submit" class="btn sup-redondo">Enviar</button>
+            <button type="submit" class="btn btn-principal">Enviar</button>
           </div>
           <p class="mensagem" role="status"></p>
         </form>
@@ -84,7 +102,7 @@
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>
             </button>
             <span class="sup-contador" id="sup-cont-sugestoes">0/1000</span>
-            <button type="submit" class="btn sup-redondo">Enviar</button>
+            <button type="submit" class="btn btn-principal">Enviar</button>
           </div>
           <p class="mensagem" role="status"></p>
         </form>
@@ -129,10 +147,10 @@
     </ul>
   </section>
 
-  <!-- ===== 5. E-MAILS DA EQUIPE + PRAZO (preenchidos pelo suporte.js) ===== -->
+  <!-- ===== 5. E-MAIL DA S.D + PRAZO (preenchidos pelo suporte.js; e-mail vem do config.js → legal.email) ===== -->
   <section class="sup-bloco" aria-labelledby="sup-contatos-titulo">
     <h2 id="sup-contatos-titulo" class="sup-titulo-secao">Fale com a equipe</h2>
-    <p class="sup-nota sup-centro">Prefere e-mail? Escolha o assunto. <strong class="sup-prazo" id="sup-prazo"></strong></p>
+    <p class="sup-nota sup-centro">Prefere e-mail? Escreva para a S.D. <strong class="sup-prazo" id="sup-prazo"></strong></p>
     <ul class="sup-contatos" id="sup-contatos"></ul>
   </section>
 </main>
@@ -147,8 +165,8 @@
     <h2 id="sup-dlg-confirmar-titulo">Confirmar</h2>
     <p id="sup-dlg-confirmar-texto"></p>
     <div class="sup-popup-botoes">
-      <button class="btn sup-redondo" value="nao" autofocus>Cancelar</button>
-      <button class="btn sup-redondo sup-perigo" value="sim" id="sup-dlg-confirmar-sim">Excluir</button>
+      <button class="btn" value="nao" autofocus>Cancelar</button>
+      <button class="btn btn-perigo" value="sim" id="sup-dlg-confirmar-sim">Excluir</button>
     </div>
   </form>
 </dialog>

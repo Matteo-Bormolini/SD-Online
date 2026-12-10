@@ -1,0 +1,143 @@
+/* =====================================================================
+   S.D — ABA "INDICADORES" DO ADM (perfil-adm/indicadores-adm.css) · v0.9.6
+   Prefixo "ind-". Cores dos gráficos (testadas para daltonismo, claro e escuro):
+     1 série  = vinho da marca (#800000 · escuro #D9686A)
+     2–3 séries = azul, laranja, verde-água (ordem fixa; nunca trocar a ordem)
+   Linhas de 2 px, barras de até 24 px com canto de 4 px só na ponta,
+   grade fina e clara. Texto nunca usa a cor da série.
+   ===================================================================== */
+.painel-indicadores { padding: 1.5rem; position: relative; }
+.painel-indicadores > h2 { margin: 0; font-size: 1.5rem; }
+.painel-indicadores > .nota { margin: .375rem 0 0; color: var(--cor-texto-secundario); }
+
+.ind {
+  --ind-s1: #257DE0; --ind-s2: #F47230; --ind-s3: #00B894; --ind-uma: #800000;
+  --ind-grade: #ECE7E2; --ind-base: #BDB5AE;
+  margin-top: 1.25rem;
+}
+[data-tema="escuro"] .ind {
+  --ind-s1: #338CED; --ind-s2: #E76624; --ind-s3: #00A888; --ind-uma: #D9686A;
+  --ind-grade: #34302D; --ind-base: #5A524D;
+}
+
+/* ---------- 1. FILTRO (uma linha, em cima de tudo) ---------- */
+.ind-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1rem; }
+.ind-filtros .campo { margin: 0; }
+.ind-campo-periodo { flex: 0 1 15rem; }
+.ind-lido { margin: 0 0 .5rem; font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); }
+.ind > .mensagem:empty { display: none; }
+.ind > .mensagem { margin-top: .75rem; }
+.ind-corpo { display: grid; gap: 1.25rem; margin-top: 1.25rem; transition: opacity .2s; }
+.ind-corpo[hidden] { display: none; }
+.ind-recarregando { opacity: .55; }          /* atualizando: o painel antigo fica, mais claro */
+
+/* ---------- 2. SEÇÕES ---------- */
+.ind-secao { min-width: 0; padding: 1.25rem; background: var(--cor-superficie); border: 1px solid var(--cor-divisoria); border-radius: var(--raio-cartao); }
+.ind-secao > h3 { margin: 0; font-size: 1.125rem; font-weight: 600; }
+.ind-sub { margin: .25rem 0 0; font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); }
+.ind-vazio { margin: .75rem 0 0; font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); }
+.ind-duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+
+/* ---------- 3. NÚMEROS DO PERÍODO (blocos de número) ---------- */
+.ind-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: .875rem 0 0; }   /* 3 × 2 */
+.ind-kpi { padding: .875rem 1rem; background: var(--cor-superficie-2); border-radius: var(--raio-interno); }
+.ind-kpi dt { font-size: var(--texto-pequeno); font-weight: 600; color: var(--cor-texto-secundario); }
+.ind-kpi dd { margin: .25rem 0 0; display: grid; gap: .125rem; }
+.ind-kpi-valor { font-size: 1.75rem; font-weight: 700; line-height: 1.15; color: var(--cor-texto); }
+.ind-kpi-sub { font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); }
+
+/* ---------- 4. BARRAS DEITADAS (funil e tipos de serviço; 1 série = vinho) ---------- */
+.ind-barras { list-style: none; margin: .875rem 0 0; padding: 0; display: grid; gap: .625rem; }
+.ind-barras-linha { display: grid; grid-template-columns: minmax(7rem, 38%) minmax(0, 1fr) 3rem; align-items: center; gap: .75rem; }
+.ind-barras-nome { display: flex; flex-direction: column; font-size: var(--texto-pequeno); font-weight: 600; color: var(--cor-texto); min-width: 0; overflow-wrap: anywhere; }
+.ind-barras-nome small { font-size: var(--texto-etiqueta); font-weight: 400; color: var(--cor-texto-secundario); }
+.ind-barras-trilho { display: block; height: 14px; }
+.ind-barras-cheia { display: block; height: 100%; width: 0; background: var(--ind-uma); border-radius: 0 4px 4px 0; }   /* reta no início, 4 px na ponta */
+.ind-barras-num { font-size: var(--texto-pequeno); text-align: right; font-variant-numeric: tabular-nums; color: var(--cor-texto); }
+
+/* ---------- 5. GRÁFICOS (SVG) ---------- */
+.ind-caixa-grafico { margin-top: .875rem; }
+.ind-grafico { position: relative; min-width: 0; }
+.ind-grafico svg { display: block; overflow: visible; }
+.ind-grade { stroke: var(--ind-grade); stroke-width: 1; }
+.ind-base { stroke: var(--ind-base); stroke-width: 1; }
+.ind-eixo { fill: var(--cor-texto-secundario); font-size: 12px; font-variant-numeric: tabular-nums; }
+.ind-rotulo { fill: var(--cor-texto); font-size: 12px; font-weight: 600; }
+.ind-linha { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.ind-linha.ind-s1 { stroke: var(--ind-s1); } .ind-linha.ind-s2 { stroke: var(--ind-s2); } .ind-linha.ind-s3 { stroke: var(--ind-s3); }
+.ind-ponto { stroke: var(--cor-superficie); stroke-width: 2; }          /* anel de 2 px na cor do fundo */
+.ind-ponto.ind-s1, .ind-barra-svg.ind-s1 { fill: var(--ind-s1); }
+.ind-ponto.ind-s2, .ind-barra-svg.ind-s2 { fill: var(--ind-s2); }
+.ind-ponto.ind-s3, .ind-barra-svg.ind-s3 { fill: var(--ind-s3); }
+.ind-cruz { stroke: var(--ind-base); stroke-width: 1; }
+.ind-alvo { fill: transparent; cursor: crosshair; }
+.ind-alvo:focus { outline: none; }
+.ind-alvo:focus-visible { fill: var(--cor-superficie-2); fill-opacity: .5; stroke: var(--cor-vinho-texto); stroke-width: 2; }
+
+/* Legenda (linha para linhas, quadrado para barras) */
+.ind-legenda { list-style: none; margin: 0 0 .5rem; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); }
+.ind-legenda li { display: inline-flex; align-items: center; gap: .375rem; }
+.ind-chave { display: inline-block; flex: none; }
+.ind-chave-linha { width: 14px; height: 2px; border-radius: 1px; }
+.ind-chave-barra { width: 10px; height: 10px; border-radius: 2px; }
+.ind-chave.ind-s1 { background: var(--ind-s1); } .ind-chave.ind-s2 { background: var(--ind-s2); } .ind-chave.ind-s3 { background: var(--ind-s3); }
+
+/* Dica (aparece no mouse, no toque e no teclado; nunca é o único lugar do número: há a tabela) */
+.ind-dica {
+  position: absolute; z-index: 3; min-width: 9rem; padding: .5rem .625rem; pointer-events: none;
+  color: var(--cor-texto); background: var(--cor-superficie); border: 1px solid var(--cor-contorno);
+  border-radius: var(--raio-interno); box-shadow: var(--sombra-flutuante); font-size: var(--texto-pequeno);
+}
+.ind-dica[hidden] { display: none; }
+.ind-dica p { margin: 0; }
+.ind-dica-titulo { color: var(--cor-texto-secundario); margin-bottom: .25rem !important; }
+.ind-dica-linha { display: flex; align-items: center; gap: .375rem; white-space: nowrap; }
+.ind-dica-linha strong { font-variant-numeric: tabular-nums; }
+
+/* ---------- 6. TABELAS ---------- */
+.ind-detalhes { margin-top: .875rem; }
+.ind-detalhes > summary { cursor: pointer; font-weight: 600; font-size: var(--texto-pequeno); color: var(--cor-vinho-texto); min-height: var(--toque-minimo); display: flex; align-items: center; }
+.ind-detalhes > summary:focus-visible { outline: 3px solid var(--cor-vinho); outline-offset: 2px; border-radius: 4px; }
+.ind-detalhes .btn { margin-top: .75rem; }
+.ind-rolagem { overflow-x: auto; margin-top: .75rem; border: 1px solid var(--cor-divisoria); border-radius: var(--raio-interno); }
+.ind-rolagem:focus-visible { outline: 3px solid var(--cor-vinho); outline-offset: 2px; }
+.ind-tabela { width: 100%; border-collapse: collapse; font-size: var(--texto-pequeno); }
+.ind-tabela th, .ind-tabela td { padding: .5rem .625rem; text-align: left; border-bottom: 1px solid var(--cor-divisoria); white-space: nowrap; }
+.ind-tabela thead th { font-weight: 600; color: var(--cor-texto-secundario); background: var(--cor-superficie-2); }
+.ind-tabela tbody th { font-weight: 600; }
+.ind-tabela .ind-num { text-align: right; font-variant-numeric: tabular-nums; }
+.ind-tabela tbody tr:last-child > * { border-bottom: 0; }
+.ind-publicar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: 1rem; }
+.ind-publicar .ind-sub { margin: 0; flex: 1 1 18rem; }
+
+/* ---------- 7. DENÚNCIAS ---------- */
+.ind-denuncias { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; gap: .75rem; }
+.ind-denuncia { padding: .875rem 1rem; background: var(--cor-superficie-2); border-radius: var(--raio-interno); border-left: 4px solid var(--cor-erro); }
+.ind-denuncia-resolvida, .ind-denuncia-descartada { border-left-color: var(--cor-divisoria); opacity: .85; }
+.ind-denuncia p { margin: .375rem 0 0; }
+.ind-denuncia-topo { display: flex; justify-content: space-between; gap: .5rem; font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); }
+.ind-denuncia-texto { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ind-denuncia-acoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .625rem; }
+.ind-selo-aberta { color: var(--cor-erro); background: var(--cor-erro-fundo); }
+.ind-selo-resolvida { color: var(--cor-sucesso); background: var(--cor-sucesso-fundo); }
+.ind-selo-descartada { color: var(--cor-texto-secundario); background: var(--cor-superficie); }
+.ind-selo { display: inline-block; padding: .1rem .55rem; font-size: var(--texto-etiqueta); font-weight: 700; border-radius: 999px; }
+
+/* ---------- 8. RESUMO PARA DIVULGAR ---------- */
+.ind-prova { margin: .75rem 0; padding: .875rem 1rem; font-size: var(--texto-intro); background: var(--cor-superficie-2); border-left: 4px solid var(--cor-vinho); border-radius: 0 var(--raio-interno) var(--raio-interno) 0; }
+
+/* ---------- 9. CELULAR ---------- */
+@media (max-width: 61.99rem) { .ind-duas { grid-template-columns: 1fr; } }
+@media (max-width: 47.99rem) {
+  .painel-indicadores { padding: 1rem; }
+  .ind-secao { padding: 1rem; }
+  .ind-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ind-kpi-valor { font-size: 1.5rem; }
+}
+@media (max-width: 29.99rem) {
+  .ind-barras-linha { grid-template-columns: minmax(0, 1fr) 2.5rem; }
+  .ind-barras-trilho { grid-column: 1 / -1; grid-row: 2; }     /* a barra desce para baixo do nome */
+}
+@media (forced-colors: active) {
+  .ind-barras-cheia, .ind-barra-svg, .ind-chave { forced-color-adjust: none; }
+}

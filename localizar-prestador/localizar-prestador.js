@@ -130,6 +130,7 @@
         valorVisita: Number(p.valorVisita) || 0,
         // Região que o prestador atende (perfil dele): raio em km + cidades do estado dele
         raioKm: Number(p.raioKm) || 0,
+        resposta: p.resposta || null,                                           // v0.9.6: tempo de resposta (gravado pelo adm)
         cidades: Array.isArray(p.cidadesAtendidas) ? p.cidadesAtendidas.map(semAcento) : [],
         uf: p.uf || ""
       }))
@@ -186,6 +187,9 @@
     dica: document.getElementById("resultados-dica"),
     lista: document.getElementById("lista-prestadores"),
     vazia: document.getElementById("lista-vazia"),
+    vaziaTexto: document.getElementById("lista-vazia-texto"),        // v0.9.6
+    vaziaSaidas: document.getElementById("lista-vazia-saidas"),
+    vaziaOutros: document.getElementById("lista-vazia-outros"),
     mapa: document.getElementById("mapa"),
     mapaAviso: document.getElementById("mapa-aviso"),
     colunaMapa: document.querySelector(".coluna-mapa"),
@@ -196,7 +200,26 @@
     gps: document.getElementById("btn-gps"),
     gpsMsg: document.getElementById("msg-gps")
   };
-  const TEXTO_LISTA_VAZIA = el.vazia.textContent;
+  const TEXTO_LISTA_VAZIA = el.vaziaTexto.textContent;
+  // v0.9.6: lista vazia → serviços parecidos (botões que trocam o tipo) ← MUDE AQUI
+  const PARECIDOS = {
+    eletrica: ["reparos", "portoes", "monitoramento"], hidraulica: ["infiltracao", "reparos"], infiltracao: ["hidraulica", "pintura", "reparos"],
+    pintura: ["infiltracao", "reparos"], climatizacao: ["eletrica", "reparos"], portoes: ["eletrica", "monitoramento"],
+    monitoramento: ["eletrica", "portoes"], reparos: ["pintura", "eletrica", "hidraulica"], equipamentos: ["monitoramento", "climatizacao"]
+  };
+  function saidasListaVazia(id) {
+    const outros = (PARECIDOS[id] || []).map((c) => C.categorias.find((x) => x.id === c)).filter(Boolean);
+    el.vaziaOutros.innerHTML = outros.map((c) => `<li><button type="button" class="btn btn-pequeno" data-parecido="${esc(c.id)}">${esc(c.nome)}</button></li>`).join("")
+      + `<li><button type="button" class="btn btn-pequeno" data-parecido="">Ver todos os tipos</button></li>`;
+    const convidar = document.getElementById("lista-vazia-convidar");
+    if (convidar && SD.linkIndicar) convidar.href = SD.linkIndicar("convidarPrestador");
+  }
+  el.vaziaOutros.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-parecido]");
+    if (!b) return;
+    if (b.dataset.parecido) escolherCategoria(b.dataset.parecido, { rolar: true });
+    else { recolherSetores(false); el.setores.scrollIntoView({ behavior: suave(), block: "start" }); }
+  });
   const estado = { cliente: { localizacaoAtiva: false }, categoria: null, lista: [], visiveis: [], selecionado: null, ordem: "perto", mapa: null, mapaPromessa: null, comNotas: false };
 
   /* ---------- 5b. FILTROS (v0.9.0) ← MUDE AQUI as opções no index.html ---------- */
@@ -380,7 +403,9 @@
     el.vazia.hidden = true;
     filtro.vazia.hidden = true;
     filtro.dica.textContent = "";
-    el.vazia.textContent = TEXTO_LISTA_VAZIA;                // volta ao texto normal (depois de um erro)
+    el.vaziaTexto.textContent = TEXTO_LISTA_VAZIA;           // volta ao texto normal (depois de um erro)
+    el.vaziaSaidas.hidden = false;
+    saidasListaVazia(id);
     renderizarCartao(null);
     if (el.resultados.hidden) {
       el.resultados.hidden = false;
@@ -400,7 +425,7 @@
       lerNotas(id)
     ]);
     if (estado.categoria !== id) return;                     // trocou de tipo enquanto carregava
-    if (!lista) { estado.lista = []; el.vazia.textContent = "Não foi possível carregar a lista agora. Confira a internet e tente de novo."; }
+    if (!lista) { estado.lista = []; el.vaziaTexto.textContent = "Não foi possível carregar a lista agora. Confira a internet e tente de novo."; el.vaziaSaidas.hidden = true; }
     else estado.lista = lista;
     estado.comNotas = !!notas;
     estado.lista.forEach((p) => { const r = notas && notas.get(p.id); p.media = r ? r.media : 0; p.totalAval = r ? r.total : 0; });
@@ -571,13 +596,19 @@
       </ul>
       ${notaCartao(p)}
       <p class="cartao-visita">${esc(visita)}</p>
+      ${SD.textoResposta(p.resposta) ? `<p class="cartao-visita cartao-resposta">${esc(SD.textoResposta(p.resposta))}</p>` : ""}
       ${p.semPonto ? '<p class="nota cartao-aviso cartao-sem-ponto">Este prestador não mostra a localização no mapa.</p>' : ""}
       ${p.secundarias ? `<p class="nota cartao-aviso">${esc(C.avisoSecundarias)}</p>` : ""}
       <div class="cartao-acoes">
         ${whatsapp}
-        <a class="btn btn-orcamento" href="${esc(perfilUrl)}">Ver perfil<span class="visualmente-oculto"> de ${esc(p.nome)}</span></a>
-      </div>`;
+        <a class="btn btn-principal btn-orcamento" href="${esc(perfilUrl)}">Ver perfil<span class="visualmente-oculto"> de ${esc(p.nome)}</span></a>
+      </div>
+      <div class="cartao-denunciar"></div>`;
     ligarContato(p);
+    // v0.9.6: Denunciar (só clientes; o adm resolve na aba Indicadores)
+    const lugar = el.cartao.querySelector(".cartao-denunciar");
+    if (window.SDDenunciar && /^cliente/.test(SD.tipoUsuario())) lugar.append(window.SDDenunciar.botao({ alvoTipo: "prestador", alvoId: p.id, alvoNome: p.nome }));
+    else lugar.remove();
   }
 
   /* ---------- 8b. CONTATO (v0.8.0): aviso de cobrança + registro (componentes/pedidos) ---------- */

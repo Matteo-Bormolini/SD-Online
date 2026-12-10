@@ -333,7 +333,7 @@
       u.email ? botao("senha", "Enviar link de nova senha") : "",
       u.email ? `<a class="btn btn-pequeno" href="mailto:${esc(u.email)}">Escrever e-mail</a>` : "",
       u.tipo === "prestador" ? `<a class="btn btn-pequeno" href="${esc(urlCartao(u.uid))}" target="_blank" rel="noopener">Ver cartão público<span class="visualmente-oculto"> (abre em outra aba)</span></a>` : "",
-      podeMudar ? botao("excluir", "Excluir conta", "us-perigo") : ""
+      podeMudar ? botao("excluir", "Excluir conta", "btn-perigo") : ""
     ].join("");
     return `${topo}
       <div class="us-bloco"><h4>Dados</h4>${dadosConta}</div>
@@ -349,7 +349,7 @@
       ])}</div>
       <p class="nota">Ainda não confirmou o e-mail: o perfil e a reserva do CPF/CNPJ ainda não existem. Apagar libera o e-mail; na próxima tentativa de entrar, o login antigo também é apagado e a pessoa pode se cadastrar de novo.</p>
       <div class="us-bloco"><h4>Ações</h4><div class="us-acoes">
-        ${botao("apagar-pendente", "Apagar cadastro pendente", "us-perigo")}
+        ${botao("apagar-pendente", "Apagar cadastro pendente", "btn-perigo")}
         ${p.email ? `<a class="btn btn-pequeno" href="mailto:${esc(p.email)}">Escrever e-mail</a>` : ""}
       </div></div>`;
   }
@@ -360,7 +360,7 @@
         ["Reservado em", dataHora(r.criadoEm)], ["Conta que não existe mais (uid)", r.uid]
       ])}</div>
       <p class="nota">Ninguém usa este CPF/CNPJ: a conta foi apagada pelo console ou o cadastro parou no meio. Liberar deixa a pessoa se cadastrar de novo com ele. CPF/CNPJ usado por OUTRA pessoa numa conta que existe: suspenda essa conta e, confirmado o uso indevido, exclua (a reserva sai junto).</p>
-      <div class="us-bloco"><h4>Ações</h4><div class="us-acoes">${botao("liberar", "Liberar CPF/CNPJ", "us-perigo")}</div></div>`;
+      <div class="us-bloco"><h4>Ações</h4><div class="us-acoes">${botao("liberar", "Liberar CPF/CNPJ", "btn-perigo")}</div></div>`;
   }
 
   /* ---------- 9. LISTA ---------- */

@@ -15,10 +15,28 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore-lite.js">
 <link rel="modulepreload" href="../firebase/firebase.js">
 <title>Entrar ou criar conta — S.D Serviços Digitais</title>
-<meta name="description" content="S.D Serviços Digitais: entre na sua conta ou crie um login de Cliente CPF, Cliente CNPJ ou Prestador.">
+<meta name="description" content="Entre na sua conta ou crie a sua grátis: Cliente CPF (casa), Cliente CNPJ (empresa ou condomínio) ou Prestador.">
+<!-- v0.9.6 DIVULGAÇÃO: prévia do link (WhatsApp, Facebook, Google). Endereço absoluto: se o site mudar de
+     endereço (Firebase Hosting / domínio próprio), troque "https://matteo-bormolini.github.io/SD-Online/" em todas as páginas
+     (lista em docs/divulgacao-sem-custo.md). -->
+<link rel="canonical" href="https://matteo-bormolini.github.io/SD-Online/login-cadastro/index.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="S.D Serviços Digitais">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Entrar ou criar conta — S.D Serviços Digitais">
+<meta property="og:description" content="Entre na sua conta ou crie a sua grátis: Cliente CPF (casa), Cliente CNPJ (empresa ou condomínio) ou Prestador.">
+<meta property="og:url" content="https://matteo-bormolini.github.io/SD-Online/login-cadastro/index.html">
+<meta property="og:image" content="https://matteo-bormolini.github.io/SD-Online/fotos/marca/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="S.D Serviços Digitais: o profissional certo, perto de você.">
+<meta name="twitter:card" content="summary_large_image">
+
 <!-- O link de nova senha não pode vazar para outros sites (OWASP: Referrer-Policy no-referrer) -->
 <meta name="referrer" content="no-referrer">
 <!-- Padrão do site -->
+<!-- v0.9.6: fonte da marca baixa junto com a página (sem "pular" de fonte) -->
+<link rel="preload" href="../configuracoes/fontes/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../configuracoes/base.css">
 <link rel="stylesheet" href="../navbar/navbar.css">
 <link rel="stylesheet" href="../rodape/rodape.css">
@@ -44,7 +62,7 @@
 <script type="module" src="../firebase/firebase.js"></script>
 </head>
 <!-- Endereços aceitos (usados pela Home e pela NavBar):
-       ?acao=criar-conta                       → abre só o "Criar login"
+       ?acao=criar-conta                       → abre só o "Criar conta"
        ?acao=criar-conta&perfil=cpf|cnpj|prestador → já abre o cadastro escolhido
        ?destino=<id do menu>                   → avisa que é preciso entrar
        ?sair=1                                 → confirma a saída da conta
@@ -106,7 +124,7 @@
         <!-- Recuperação de acesso: abre os pop-ups (recuperacao.js). Fechar não perde o progresso. -->
         <div class="login-links">
           <button type="button" class="link-botao" data-recuperar="senha" aria-haspopup="dialog">Esqueceu a senha?</button>
-          <button type="button" class="link-botao" data-recuperar="login" aria-haspopup="dialog">Esqueceu o login?</button>
+          <button type="button" class="link-botao" data-recuperar="login" aria-haspopup="dialog">Não lembra o e-mail?</button>
         </div>
 
         <div class="campo campo-check">
@@ -119,11 +137,11 @@
       </form>
     </section>
 
-    <!-- ===================== CRIAR LOGIN ===================== -->
+    <!-- ===================== CRIAR CONTA (v0.9.6: antes "Criar login") ===================== -->
     <section class="login-cartao" id="cartao-criar" aria-labelledby="titulo-criar">
       <h2 id="titulo-criar" class="login-cartao-titulo">
         <button type="button" class="btn-cabecalho" id="btn-abrir-criar" aria-expanded="true" aria-controls="corpo-criar">
-          <span>Criar login</span>
+          <span>Criar conta</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
       </h2>
@@ -132,9 +150,10 @@
         <p class="login-texto">Escolha o tipo de conta.</p>
         <!-- Clicar abre o cadastro; clicar de novo recolhe; clicar em outro troca -->
         <div class="login-tipos">
-          <button type="button" class="btn tipo-conta" data-tipo="cpf" aria-expanded="false" aria-controls="cadastro-cpf">Cliente CPF</button>
-          <button type="button" class="btn tipo-conta" data-tipo="cnpj" aria-expanded="false" aria-controls="cadastro-cnpj">Cliente CNPJ</button>
-          <button type="button" class="btn tipo-conta" data-tipo="prest" aria-expanded="false" aria-controls="cadastro-prest">Prestador</button>
+          <!-- v0.9.6: cada tipo com 1 linha dizendo para quem é (CPF/CNPJ sozinhos confundem) -->
+          <button type="button" class="btn tipo-conta" data-tipo="cpf" aria-expanded="false" aria-controls="cadastro-cpf"><span class="tipo-nome">Cliente CPF</span><span class="tipo-desc">Para sua casa ou apartamento</span></button>
+          <button type="button" class="btn tipo-conta" data-tipo="cnpj" aria-expanded="false" aria-controls="cadastro-cnpj"><span class="tipo-nome">Cliente CNPJ</span><span class="tipo-desc">Para empresa ou condomínio</span></button>
+          <button type="button" class="btn tipo-conta" data-tipo="prest" aria-expanded="false" aria-controls="cadastro-prest"><span class="tipo-nome">Prestador</span><span class="tipo-desc">Ofereço serviços (CNPJ ou MEI)</span></button>
         </div>
         <!-- Os 3 formulários são montados pelo login-cadastro.js (configuração TIPOS) -->
         <div id="cadastros"></div>
@@ -242,7 +261,7 @@
   <button type="button" class="popup-fechar" data-fechar aria-label="Fechar (o que você preencheu fica guardado)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
   </button>
-  <h2 id="pl-titulo">Esqueceu o login?</h2>
+  <h2 id="pl-titulo">Não lembra o e-mail da conta?</h2>
 
   <!-- Etapa: escolher a situação -->
   <div class="popup-etapa" data-etapa="escolha">

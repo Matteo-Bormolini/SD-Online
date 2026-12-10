@@ -67,7 +67,10 @@
       lista: $("#lista-servicos"), total: $("#servicos-total"), vazio: $("#servicos-vazio"),
       servicos: lista, fotoPadraoEmpresa: CONFIG.fotoPadraoEmpresa
     });
-    if (T) T.renderizarEmOrcamento($("#em-orcamento"), { aoMudar: P.atualizarAltura });
+    const emAndamento = T ? T.renderizarEmOrcamento($("#em-orcamento"), { aoMudar: P.atualizarAltura }) : 0;
+    // v0.9.6: nada pedido ainda → tela vazia com "Procurar prestador" (no lugar do aviso curto)
+    const comecar = $("#servicos-comecar"), nada = !!T && !emAndamento && !lista.length;
+    if (comecar) { comecar.hidden = !nada; if (nada) $("#servicos-vazio").hidden = true; }
     P.atualizarAltura();
   }
   function ligarPedidos() {

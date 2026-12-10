@@ -12,13 +12,13 @@
 /* ---------- 2. ÁREAS SUGERIDAS (abre/fecha) ---------- */
 .areas-sugeridas {
   margin-top: .75rem;
-  border: 1px solid var(--cor-divisoria); border-radius: 10px;
+  border: 1px solid var(--cor-divisoria); border-radius: var(--raio-interno);
   background: var(--cor-superficie-2);
 }
 .areas-sugeridas summary {
   padding: .625rem 1rem; cursor: pointer;
   font-size: .875rem; font-weight: 600;
-  border-radius: 10px;
+  border-radius: var(--raio-interno);
 }
 .areas-sugeridas summary:focus-visible { outline: 3px solid var(--cor-vinho); outline-offset: 1px; }
 .lista-areas {
@@ -28,7 +28,7 @@
 .lista-areas li {
   padding: .5rem .75rem;
   background: var(--cor-superficie);
-  border: 1px solid var(--cor-divisoria); border-radius: 8px;
+  border: 1px solid var(--cor-divisoria); border-radius: var(--raio-interno);
   font-size: .875rem; font-weight: 600;
 }
 .lista-areas small { display: block; font-weight: 400; font-size: .75rem; color: var(--cor-texto-secundario); }
@@ -42,3 +42,6 @@
   .painel-perfil { grid-template-areas: "foto" "dados" "local"; }
   .lista-areas { grid-template-columns: 1fr; }
 }
+
+/* v0.9.6: toque no celular (44 px) */
+@media (max-width: 47.99rem) { .areas-sugeridas summary { min-height: var(--toque-minimo); } }

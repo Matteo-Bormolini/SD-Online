@@ -17,6 +17,8 @@
 <title>Seus Serviços — S.D Serviços Digitais</title>
 <meta name="robots" content="noindex">
 <!-- Padrão do site (mesma ordem em todas as páginas) -->
+<!-- v0.9.6: fonte da marca baixa junto com a página (sem "pular" de fonte) -->
+<link rel="preload" href="../configuracoes/fontes/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../configuracoes/base.css">
 <link rel="stylesheet" href="../navbar/navbar.css">
 <link rel="stylesheet" href="../rodape/rodape.css">
@@ -48,6 +50,16 @@
   <p class="ss-estado" id="ss-estado" role="status">Carregando seus serviços…</p>
 
   <div class="ss-blocos" id="ss-blocos" hidden>
+    <!-- v0.9.6: TELA VAZIA — nenhum contato ainda → como receber o 1º (some quando chega um contato) -->
+    <section class="tela-vazia" id="ss-vazio" aria-labelledby="ss-t-vazio" hidden>
+      <h2 id="ss-t-vazio">Você ainda não recebeu contatos</h2>
+      <p>Os clientes encontram você na busca pelo tipo de serviço e pela distância. Perfil completo e com fotos aparece melhor. Divulgue para seus clientes: eles podem avaliar você aqui.</p>
+      <div class="tela-vazia-acoes">
+        <a class="btn btn-principal" href="../perfil-prestador/index.html">Completar meu perfil</a>
+        <a class="btn" id="ss-divulgar" href="#" target="_blank" rel="noopener noreferrer">Divulgar meu trabalho no WhatsApp</a>
+      </div>
+    </section>
+
     <!-- ===== BLOCO 1: RESUMO (4 números) ===== -->
     <section class="ss-bloco" aria-labelledby="ss-t-resumo">
       <div class="ss-bloco-topo">

@@ -49,3 +49,4 @@ Também:
 - 🟠 Página completa (v0.9.1, US26) — testada só no computador de testes. Regras publicadas (v0.9.2, 01/12); falta testar com contas reais (cliente, prestador e adm).
 - 🟠 Fotos do serviço finalizado (v0.9.2): o cliente junta ao confirmar o serviço ou em Serviços realizados — falta teste real.
 - 🟠 Filtro por avaliação na busca de prestadores (v0.9.2, média por área) — falta teste real.
+- 🟠 v0.9.6 parte 5: botão **Denunciar** em cada avaliação (menos as suas) e tela vazia com saída (Procurar prestador / Divulgar meu trabalho). Testado com banco falso.

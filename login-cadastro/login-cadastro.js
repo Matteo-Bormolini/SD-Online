@@ -1,6 +1,6 @@
 /* =====================================================================
    S.D — LOGIN E CADASTRO (login-cadastro/login-cadastro.js)
-   "Fazer login" e "Criar login" (Cliente CPF, Cliente CNPJ, Prestador).
+   "Fazer login" e "Criar conta" (Cliente CPF, Cliente CNPJ, Prestador).
    NavBar, Rodapé, cores e campos seguem o padrão do site.
 
    Endereço: componentes/endereco (CEP primeiro, preenche rua, bairro,
@@ -38,7 +38,7 @@
       perfil: "cliente-cpf",
       titulo: "Cadastro – Cliente CPF",
       sub: "Pessoa física (casas e apartamentos)",
-      botao: "Criar login de Cliente CPF",
+      botao: "Criar conta de Cliente CPF",
       // Sem "Nome de login": e-mail, CPF ou CNPJ já identificam a conta (decisão de 06/11/2026)
       campos: [
         { chave: "nome", rotulo: "Nome completo", obrigatorio: true, largo: true, auto: "name", max: 120 },
@@ -55,7 +55,7 @@
       perfil: "cliente-cnpj",
       titulo: "Cadastro – Cliente CNPJ",
       sub: "Empresas e condomínios",
-      botao: "Criar login de Cliente CNPJ",
+      botao: "Criar conta de Cliente CNPJ",
       campos: [
         { chave: "cnpj", rotulo: "CNPJ", obrigatorio: true, mascara: "cnpj", ph: "00.000.000/0000-00" },
         { chave: "nome", rotulo: "Nome da empresa / condomínio", auto: "organization", max: 150 },
@@ -72,7 +72,7 @@
       perfil: "prestador",
       titulo: "Cadastro – Prestador",
       sub: "Atende casas, condomínios e empresas",
-      botao: "Criar login de Prestador",
+      botao: "Criar conta de Prestador",
       campos: [
         { chave: "cnpj", rotulo: "CNPJ", obrigatorio: true, mascara: "cnpj", ph: "00.000.000/0000-00" },
         { chave: "nome", rotulo: "Nome da empresa", auto: "organization", max: 150 },
@@ -87,6 +87,12 @@
       // Botões liga/desliga do cadastro (lista em configuracoes/interruptores.js). Começam no padrão de lá.
       interruptores: ["mostrar-contatos"]
     }
+  };
+
+  // v0.9.6: "?categoria=" vindo da Home (cartões de serviço). Só ids da lista oficial (config.js).
+  const categoriaPedida = () => {
+    const id = parametros.get("categoria");
+    return (SD.config.categorias || []).find((c) => c.id === id) || null;
   };
 
   // "?perfil=" aceito na URL → cadastro que abre
@@ -198,6 +204,13 @@
         });
         if (c.mascara) input.addEventListener("input", () => { input.value = aplicarMascara(c.mascara, input.value); });
         input.addEventListener("input", () => limparErro(input));
+        // v0.9.6: erro aparece ao sair do campo (CPF, CNPJ, telefone, e-mail…)
+        if (c.mascara || c.tipo === "email") input.addEventListener("blur", () => {
+          const valor = input.value.trim();
+          if (!valor) return;
+          const texto = erroDoCampo(c, valor);
+          if (texto) mostrarErro(input, texto);
+        });
 
         const rotulo = el("label", { for: idCampo }, [c.rotulo]);
         if (c.obrigatorio) rotulo.append(el("span", { class: "obrigatorio", "aria-hidden": "true" }, [" *"]));
@@ -266,6 +279,25 @@
     return { nome: v("nome") + " " + v("resp"), email: v("email"), documento: v("cpf") || v("cnpj") };
   }
 
+  // v0.9.6: confere UM campo e devolve o texto do erro ("" = certo). A mesma regra vale ao
+  // sair do campo (a pessoa vê o erro na hora, sem precisar preencher tudo) e no "Criar conta".
+  function erroDoCampo(c, valor) {
+    if (c.obrigatorio && !valor) return "Campo obrigatório.";
+    if (!valor) return "";
+    // Modo teste do adm (conferirDocumentos desligado): só confere o tamanho
+    if (c.mascara === "cpf") {
+      if (U.soDigitos(valor).length !== 11) return "CPF incompleto.";
+      if (conferirDocumentos && !U.cpfValido(valor)) return "CPF inválido. Confira os números.";
+    }
+    if (c.mascara === "cnpj") {
+      if (!/^[0-9A-Z]{12}\d{2}$/.test(U.normalizarCnpj(valor))) return "CNPJ incompleto.";
+      if (conferirDocumentos && !U.cnpjValido(valor)) return "CNPJ inválido. Confira os caracteres.";
+    }
+    if (c.mascara === "tel" && !U.telefoneValido(valor)) return "Telefone incompleto.";
+    if (c.tipo === "email" && !U.emailValido(valor)) return "E-mail inválido.";
+    return "";
+  }
+
   function enviarCadastro(id, form, msg) {
     const tipo = TIPOS[id];
     const pegar = (chave) => document.getElementById(`${id}-${chave}`);
@@ -276,19 +308,8 @@
       if (c.endereco) continue;
       const input = pegar(c.chave), valor = input.value.trim();
       limparErro(input);
-      if (c.obrigatorio && !valor) { erro(input, "Campo obrigatório."); continue; }
-      if (!valor) continue;
-      // Modo teste do adm (conferirDocumentos desligado): só confere o tamanho
-      if (c.mascara === "cpf") {
-        if (U.soDigitos(valor).length !== 11) erro(input, "CPF incompleto.");
-        else if (conferirDocumentos && !U.cpfValido(valor)) erro(input, "CPF inválido. Confira os números.");
-      }
-      if (c.mascara === "cnpj") {
-        if (!/^[0-9A-Z]{12}\d{2}$/.test(U.normalizarCnpj(valor))) erro(input, "CNPJ incompleto.");
-        else if (conferirDocumentos && !U.cnpjValido(valor)) erro(input, "CNPJ inválido. Confira os caracteres.");
-      }
-      if (c.mascara === "tel" && !U.telefoneValido(valor)) erro(input, "Telefone incompleto.");
-      if (c.tipo === "email" && !U.emailValido(valor)) erro(input, "E-mail inválido.");
+      const texto = erroDoCampo(c, valor);
+      if (texto) erro(input, texto);
     }
 
     // Endereço (componentes/endereco)
@@ -389,6 +410,7 @@
       url.search = "";
       url.searchParams.set("conta", "pendente");
       if (parametros.get("destino")) url.searchParams.set("destino", parametros.get("destino"));
+      if (categoriaPedida()) url.searchParams.set("categoria", categoriaPedida().id);   // v0.9.6
       location.href = url.href;
     } catch (e) {
       parar();
@@ -451,7 +473,10 @@
     const destino = parametros.get("destino");
     const item = SD.config.menu.find((m) => m.id === destino);
     const permitido = item && window.SD_ACESSO && window.SD_ACESSO.pode(perfil, item.id);
-    location.href = permitido ? SD.caminho(item.href) : SD.urlPagina("inicio");
+    if (!permitido) { location.href = SD.urlPagina("inicio"); return; }
+    // v0.9.6: veio de um cartão de serviço da Home → abre a busca já nesse serviço
+    const cat = destino === "clientes" ? categoriaPedida() : null;
+    location.href = SD.caminho(item.href) + (cat ? `?categoria=${encodeURIComponent(cat.id)}` : "");
   }
 
   /* ---------- 7. ATUALIZA O QUE APARECE ---------- */
@@ -543,6 +568,10 @@
     }
     if (parametros.get("sair") === "1") U.mostrarMensagem($("#aviso"), "sucesso", "Você saiu da sua conta.");
     else if (parametros.get("conta") === "suspensa") U.mostrarMensagem($("#aviso"), "erro", "Esta conta está suspensa. Fale com o Suporte para saber o motivo e como reativar.");   // v0.9.4
+    else if (parametros.has("destino") && categoriaPedida() && parametros.get("conta") !== "pendente") {
+      // v0.9.6: veio de um cartão de serviço da Home
+      U.mostrarMensagem($("#aviso"), "info", `Para ver os prestadores de ${categoriaPedida().nome} perto de você, entre ou crie sua conta grátis.`);
+    }
     else if (parametros.has("destino")) U.mostrarMensagem($("#aviso"), "info", "Entre na sua conta para acessar essa área.");
   }
 

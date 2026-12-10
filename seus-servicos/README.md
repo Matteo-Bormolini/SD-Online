@@ -28,3 +28,4 @@ Os avisos do sino (prestador) e o botão **Seus Serviços** da Home e do perfil 
 ## Situação
 - Verificação se mantem ou descarta a página
 - ✅ Quadro com dados reais (v0.8.7; antes ficava no perfil).
+- 🟠 v0.9.6 parte 5: **tela vazia** (Completar meu perfil · Divulgar meu trabalho) e, depois do orçamento salvo e do "Concluído", **Avisar o cliente pelo WhatsApp** (mensagem pronta; só quando o cliente chamou pelo WhatsApp). Testado com banco falso.

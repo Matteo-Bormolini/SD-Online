@@ -62,3 +62,4 @@ O cliente escolhe o tipo de serviço e vê os prestadores daquela área, do mais
 - 🟠 Filtro por **avaliação** e nota por área (v0.9.2) — falta testar com contas reais.
 - 🟠 Selos **Verificado** e **Destaque** e prestador suspenso fora da busca (v0.9.4) — testado com banco falso; falta regras v0.9.4 e conta real.
 - 🟠 Grade 2 × 2, blocos menores, marcar/desmarcar, mapa volta para você e selos em ícone (v0.9.5) — testado com banco falso (PC e celular, tema escuro); falta conferir no site publicado.
+- 🟠 v0.9.6 parte 5: **lista vazia com saída** (serviços parecidos, Ver todos os tipos, Convidar profissional pelo WhatsApp), "Costuma responder em …" no cartão (quando o adm publicar) e botão **Denunciar** no cartão. Testado com banco falso.

@@ -17,6 +17,8 @@
 <title>Meu perfil (Administrador) — S.D Serviços Digitais</title>
 <meta name="robots" content="noindex">
 <!-- Padrão do site -->
+<!-- v0.9.6: fonte da marca baixa junto com a página (sem "pular" de fonte) -->
+<link rel="preload" href="../configuracoes/fontes/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../configuracoes/base.css">
 <link rel="stylesheet" href="../navbar/navbar.css">
 <link rel="stylesheet" href="../rodape/rodape.css">
@@ -26,6 +28,7 @@
 <link rel="stylesheet" href="../componentes/senha/senha.css">
 <link rel="stylesheet" href="../componentes/perfil-base/perfil-base.css">
 <link rel="stylesheet" href="perfil-adm.css">
+<link rel="stylesheet" href="indicadores-adm.css"><!-- v0.9.6: aba Indicadores -->
 <script src="../seguranca/acesso.js" defer></script>
 <script src="../configuracoes/config.js" defer></script>
 <script src="../configuracoes/interruptores.js" defer></script>
@@ -39,6 +42,8 @@
 <script src="perfil-adm.js" defer></script>
 <script src="divulgacoes-adm.js" defer></script><!-- v0.8.3: aba Divulgações -->
 <script src="usuarios-adm.js" defer></script><!-- v0.9.4: aba Usuários -->
+<script src="../componentes/denunciar/denunciar.js" defer></script><!-- v0.9.6: nomes dos motivos -->
+<script src="indicadores-adm.js" defer></script><!-- v0.9.6: aba Indicadores -->
 <!-- Firebase (login e banco). Sempre o ÚLTIMO script, com type="module" -->
 <script type="module" src="../firebase/firebase.js"></script>
 </head>
@@ -58,6 +63,7 @@
     <div class="perfil-abas">
       <div class="abas-lista" role="tablist" aria-label="Seções do perfil">
         <button type="button" class="btn aba" role="tab" id="aba-perfil" aria-controls="painel-perfil" aria-selected="true" tabindex="0">Perfil</button>
+        <button type="button" class="btn aba" role="tab" id="aba-indicadores" aria-controls="painel-indicadores" aria-selected="false" tabindex="-1">Indicadores</button><!-- v0.9.6 -->
         <button type="button" class="btn aba" role="tab" id="aba-admin" aria-controls="painel-admin" aria-selected="false" tabindex="-1">Administração</button>
         <button type="button" class="btn aba" role="tab" id="aba-usuarios" aria-controls="painel-usuarios" aria-selected="false" tabindex="-1">Usuários</button>
         <button type="button" class="btn aba" role="tab" id="aba-divulgacoes" aria-controls="painel-divulgacoes" aria-selected="false" tabindex="-1">Divulgações</button>
@@ -202,6 +208,15 @@
       </div>
 
       <!-- ===================== PAINEL ADMINISTRAÇÃO ===================== -->
+      <!-- ===================== PAINEL INDICADORES (v0.9.6) =====================
+           Gráficos e tabelas com os números reais (contas, contatos, orçamentos, fechados, tempo de resposta,
+           denúncias). Montado por indicadores-adm.js; o banco só é lido quando a aba abre. -->
+      <div class="painel painel-indicadores" role="tabpanel" id="painel-indicadores" aria-labelledby="aba-indicadores" tabindex="0">
+        <h2>Indicadores</h2>
+        <p class="nota">Para ver se a S.D funciona: números reais do banco, por semana. Nada aqui é estimado.</p>
+        <div id="adm-indicadores" class="ind"></div>
+      </div>
+
       <div class="painel painel-admin" role="tabpanel" id="painel-admin" aria-labelledby="aba-admin" tabindex="0">
         <h2>Administração</h2>
         <!-- v0.8.5: BOTÕES DE COMANDO do site (lista: configuracoes/interruptores.js → comando: true).

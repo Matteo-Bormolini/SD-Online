@@ -5,10 +5,8 @@
    ===================================================================== */
 
 /* ---------- 1. TOPO ---------- */
-.pagina-login { padding-top: 2.5rem; }
 .login-topo { max-width: 45rem; margin-bottom: 1.5rem; }
-.login-topo h1 { font-size: 1.75rem; font-weight: 700; margin: 0 0 .375rem; }
-.login-topo p { margin: 0; color: var(--cor-texto-secundario); }
+.login-topo p { margin: 0; font-size: var(--texto-intro); color: var(--cor-texto-secundario); }   /* título: main h1 (base.css) */
 #aviso { margin: 0 0 1.25rem; }
 
 /* ---------- 2. DUAS COLUNAS: Fazer login | Criar login ---------- */
@@ -39,28 +37,33 @@
 
 .login-corpo { display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem; }
 .login-texto { margin: 0; font-size: .9375rem; color: var(--cor-texto-secundario); }
-.nota { font-size: .8125rem; color: var(--cor-texto-secundario); margin: 0; }
+.nota { font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); margin: 0; }
 .btn-grande { width: 100%; min-height: 3.25rem; font-size: 1.0625rem; }
 .login-corpo .mensagem { margin-top: 0; }
 
 /* Links "Esqueceu a senha/login?" (botões com visual de link vinho) */
 .login-links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
 .link-botao {
-  min-height: 1.5rem; padding: 0;                 /* área de toque mínima (WCAG 2.5.8) */
+  min-height: 1.5rem; padding: 0;                 /* área de toque mínima (WCAG 2.5.8); celular: 44 px (abaixo) */
   font: inherit; font-size: .9375rem; font-weight: 600;
   color: var(--cor-vinho); background: transparent; border: 0; cursor: pointer;
   text-decoration: underline; text-underline-offset: .2em;
 }
 .link-botao:hover { text-decoration-thickness: 2px; }
 .link-botao:focus-visible { outline: 3px solid var(--cor-vinho); outline-offset: 2px; border-radius: 4px; }
+@media (max-width: 47.99rem) { .link-botao { min-height: var(--toque-minimo); } }   /* v0.9.6: toque no celular */
 [data-tema="escuro"] .link-botao { color: var(--cor-texto); }
 [data-tema="escuro"] .link-botao:focus-visible { outline-color: var(--cor-texto); }
 
 /* ---------- 3. CRIAR LOGIN: tipos de conta + cadastros ---------- */
 .login-tipos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
-.tipo-conta { min-height: 3.25rem; }
-/* Tipo escolhido: vinho + sublinhado (não depende só da cor) */
-.tipo-conta[aria-expanded="true"] { background: var(--cor-vinho); color: #FFFFFF; text-decoration: underline; text-underline-offset: .3em; }
+.tipo-conta { min-height: 3.25rem; flex-direction: column; gap: .125rem; }
+/* v0.9.6: nome do tipo + 1 linha dizendo para quem é */
+.tipo-conta .tipo-desc { font-size: var(--texto-pequeno); font-weight: 500; color: #5E5650; }   /* botão é sempre branco (também no tema escuro) */
+.tipo-conta:hover .tipo-desc, .tipo-conta:active .tipo-desc, .tipo-conta[aria-expanded="true"] .tipo-desc { color: inherit; }
+/* Tipo escolhido: vinho + sublinhado no nome (não depende só da cor) */
+.tipo-conta[aria-expanded="true"] { background: var(--cor-vinho); color: #FFFFFF; }
+.tipo-conta[aria-expanded="true"] .tipo-nome { text-decoration: underline; text-underline-offset: .3em; }
 
 .cadastro { border-top: 1px solid var(--cor-divisoria); padding-top: 1.25rem; display: flex; flex-direction: column; gap: .75rem; }
 .cadastro:not([hidden]) { animation: login-abrir .25s ease-out; }
@@ -73,7 +76,7 @@
   display: flex; flex-direction: column; gap: .5rem;
   padding: .875rem 1rem;
   background: var(--cor-superficie-2);
-  border: 1px solid var(--cor-divisoria); border-radius: 10px;
+  border: 1px solid var(--cor-divisoria); border-radius: var(--raio-interno);
 }
 .privacidade .campo-check { align-items: flex-start; }
 .privacidade .campo-check input { margin-top: .125rem; }
@@ -95,7 +98,7 @@
 .popup-acesso { position: relative; padding-top: 1.25rem; }
 .popup-acesso h2 { font-size: 1.25rem; font-weight: 700; margin: 0 2.5rem 1rem 0; }
 .popup-acesso p { color: var(--cor-texto); }
-.popup-acesso .nota { color: var(--cor-texto-secundario); font-size: .8125rem; }
+.popup-acesso .nota { color: var(--cor-texto-secundario); font-size: var(--texto-pequeno); }
 .popup-acesso form { display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem; }
 .popup-acesso .mensagem { margin-top: 0; }
 .popup-etapa { display: flex; flex-direction: column; gap: 1rem; align-items: stretch; }
@@ -131,7 +134,7 @@
   border: 1px solid var(--cor-contorno); border-radius: var(--raio-botao); cursor: pointer;
 }
 .opcao-acesso strong { font-size: .9375rem; }
-.opcao-acesso span { font-size: .8125rem; color: var(--cor-texto-secundario); }
+.opcao-acesso span { font-size: var(--texto-pequeno); color: var(--cor-texto-secundario); }
 .opcao-acesso:hover { background: var(--cor-vinho); color: #FFFFFF; }
 .opcao-acesso:hover span { color: #FFFFFF; }
 .opcao-acesso:focus-visible { outline: 3px solid var(--cor-vinho); outline-offset: 2px; }
@@ -143,7 +146,6 @@
 /* ---------- 4. RESPONSIVIDADE ---------- */
 @media (max-width: 61.99rem) { .login-colunas { grid-template-columns: 1fr; } }
 @media (max-width: 47.99rem) {
-  .pagina-login { padding-top: 1.5rem; }
   .login-cartao { padding: 1rem; }
   .login-tipos { grid-template-columns: 1fr; }
   .login-acoes .btn { flex: 1 1 100%; }

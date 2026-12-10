@@ -584,6 +584,11 @@
       verificado: v.verificado === true            // v0.9.4: selo dado pelo adm
     });
     vitrineAtual = { id, ...v };
+    // v0.9.6: tempo de resposta (calculado pelo adm com os contatos reais) + Denunciar (só clientes)
+    const resposta = SD.textoResposta(v.resposta), linha = $("#contato-resposta");
+    if (linha) { linha.textContent = resposta ? `${resposta} (${v.resposta.total} contatos).` : ""; linha.hidden = !resposta; }
+    const lugar = $("#contato-denunciar");
+    if (lugar && window.SDDenunciar && /^cliente/.test(SD.tipoUsuario())) lugar.replaceChildren(window.SDDenunciar.botao({ alvoTipo: "prestador", alvoId: id, alvoNome: v.nome }));
     if (!categoriaVisita) categoriaVisita = (v.categorias || [])[0] || "";
     // Sem WhatsApp na vitrine = o prestador não liberou o contato
     if (window.SD_INTERRUPTORES) window.SD_INTERRUPTORES.gravar("mostrar-contatos", !!v.whatsapp);

@@ -29,23 +29,30 @@
     const sino = SD.logado()
       ? `<div class="sino-caixa" id="sd-sino-lugar"><button type="button" class="nav-btn sino-botao" id="sd-btn-avisos" aria-label="Avisos (carregando)" aria-busy="true">${SINO}</button></div>`
       : "";
+    // v0.9.6 (celular): "Entrar" com texto; tema e "Sair" vão para dentro do menu (3 riscos),
+    // para a barra ter no máximo 3 botões e nenhum ícone sem nome.
     const conta = SD.logado()
       ? `${sino}<a class="nav-btn" href="${SD.esc(SD.urlPerfil())}" aria-label="Meu perfil"${ehPerfil}>${I.usuario}<span class="rotulo-oculto-celular">Meu perfil</span></a>
-         <a class="nav-btn" href="${SD.esc(SD.urlPagina("sair"))}" aria-label="Sair da conta">${I.sair}<span class="rotulo-oculto-celular">Sair</span></a>`
-      : `<a class="nav-btn" href="${SD.esc(SD.urlPagina("login"))}" aria-label="Entrar">${I.entrar}<span class="rotulo-oculto-celular">Entrar</span></a>
+         <a class="nav-btn nav-some-celular" href="${SD.esc(SD.urlPagina("sair"))}" aria-label="Sair da conta">${I.sair}<span class="rotulo-oculto-celular">Sair</span></a>`
+      : `<a class="nav-btn" href="${SD.esc(SD.urlPagina("login"))}">${I.entrar}<span>Entrar</span></a>
          <a class="nav-btn nav-btn-destaque" href="${SD.esc(SD.urlPagina("cadastro"))}"><span>Criar conta</span></a>`;
+    // Itens que só aparecem DENTRO do menu no celular (no computador ficam na barra)
+    const extrasCelular = `
+          <li class="menu-celular menu-celular-primeiro"><button type="button" class="menu-acao" data-tema-botao aria-pressed="false">${I.lua}<span>Tema escuro</span></button></li>
+          ${SD.logado() ? `<li class="menu-celular"><a href="${SD.esc(SD.urlPagina("sair"))}">${I.sair}<span>Sair da conta</span></a></li>` : ""}`;
 
     alvo.innerHTML = `
       <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
       <nav class="navbar-conteudo" aria-label="Navegação principal">
         <a class="marca" href="${SD.esc(SD.urlPagina("inicio"))}" aria-label="${SD.esc(SD.config.nome)} — página inicial">
-          ${I.logo}<span class="marca-texto" aria-hidden="true">Serviços<br>Digitais</span>
+          ${SD.logoHtml()}<span class="marca-texto" aria-hidden="true">Serviços<br>Digitais</span>
         </a>
         <ul class="menu" id="sd-menu">
           ${SD.config.menu.filter(SD.itemVisivel).map((item) => `<li>${SD.linkMenu(item, true)}</li>`).join("")}
+          ${extrasCelular}
         </ul>
         <div class="nav-direita">
-          <button type="button" class="nav-btn" id="sd-btn-tema" aria-pressed="false" aria-label="Ativar tema escuro">${I.lua}</button>
+          <button type="button" class="nav-btn nav-some-celular" id="sd-btn-tema" aria-pressed="false" aria-label="Ativar tema escuro">${I.lua}</button>
           ${conta}
           <button type="button" class="nav-btn btn-menu" id="sd-btn-menu" aria-expanded="false" aria-controls="sd-menu" aria-label="Abrir menu">${I.menu}</button>
         </div>
@@ -58,21 +65,28 @@
   function iniciarTema() {
     const btn = document.getElementById("sd-btn-tema");
     if (!btn) return;
+    const doMenu = document.querySelector("[data-tema-botao]");   // v0.9.6: o mesmo botão dentro do menu (celular)
     const html = document.documentElement;
     const mostrar = (escuro) => {
       html.setAttribute("data-tema", escuro ? "escuro" : "claro");
       btn.innerHTML = escuro ? I.sol : I.lua;
       btn.setAttribute("aria-pressed", String(escuro));
       btn.setAttribute("aria-label", escuro ? "Ativar tema claro" : "Ativar tema escuro");
+      if (doMenu) {
+        doMenu.innerHTML = `${escuro ? I.sol : I.lua}<span>${escuro ? "Tema claro" : "Tema escuro"}</span>`;
+        doMenu.setAttribute("aria-pressed", String(escuro));
+      }
     };
     mostrar(html.getAttribute("data-tema") === "escuro");
-    btn.addEventListener("click", () => {
+    const trocar = () => {
       const escuro = html.getAttribute("data-tema") !== "escuro";
       mostrar(escuro);
       SD.tema.salvar(escuro ? "escuro" : "claro");
       // Avisa as páginas (ex.: mapa) que o tema mudou
       document.dispatchEvent(new CustomEvent("sd:tema", { detail: { escuro } }));
-    });
+    };
+    btn.addEventListener("click", trocar);
+    if (doMenu) doMenu.addEventListener("click", trocar);
   }
 
   /* ---------- 3. MENU COMPACTO (3 riscos) ---------- */

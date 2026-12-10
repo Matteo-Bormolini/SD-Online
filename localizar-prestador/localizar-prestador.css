@@ -6,8 +6,7 @@
    ===================================================================== */
 
 /* ---------- 1. TOPO ---------- */
-.localizar-topo h1 { margin: 0 0 .25rem; font-size: 1.75rem; line-height: 1.2; }
-.localizar-topo p { margin: 0; color: var(--cor-texto-secundario); }
+.localizar-topo p { margin: 0; font-size: var(--texto-intro); color: var(--cor-texto-secundario); }   /* título: main h1 (base.css) */
 .localizar-subtitulo { margin: 1.75rem 0 .75rem; font-size: 1.125rem; }
 .localizar-subtitulo:focus { outline: none; }
 .localizar-subtitulo:focus-visible { outline: 3px solid var(--cor-vinho); outline-offset: 4px; border-radius: 4px; }
@@ -37,12 +36,12 @@
 }
 .setor svg { grid-row: 1 / span 2; width: 1.75rem; height: 1.75rem; color: var(--cor-vinho); }
 .setor strong { font-size: .9375rem; line-height: 1.25; }
-.setor span { font-size: .8125rem; line-height: 1.3; color: var(--cor-texto-secundario); }
+.setor span { font-size: var(--texto-pequeno); line-height: 1.3; color: var(--cor-texto-secundario); }
 .setor:hover, .setor[aria-pressed="true"] { background: var(--cor-vinho); color: #FFFFFF; border-color: var(--cor-vinho); }
 .setor:hover svg, .setor:hover span,
 .setor[aria-pressed="true"] svg, .setor[aria-pressed="true"] span { color: #FFFFFF; }
 .setor:focus-visible { outline: 3px solid var(--cor-vinho); outline-offset: 2px; }
-[data-tema="escuro"] .setor svg { color: #F2C4C4; }
+[data-tema="escuro"] .setor svg { color: var(--cor-vinho-texto); }
 [data-tema="escuro"] .setor:hover svg, [data-tema="escuro"] .setor[aria-pressed="true"] svg { color: #FFFFFF; }
 [data-tema="escuro"] .setor:focus-visible { outline-color: #FFFFFF; }
 
@@ -95,8 +94,8 @@
 /* Selecionado: faixa vinho à esquerda (o contorno vermelho fica para o destaque) */
 .item-prestador[aria-pressed="true"] { background: var(--cor-superficie-2); box-shadow: inset 6px 0 0 var(--cor-vinho); }
 .item-prestador[aria-pressed="true"][data-tag~="destaque"] { box-shadow: inset 6px 0 0 var(--cor-vinho), 0 0 0 1px var(--cor-destaque), 0 0 10px rgba(224, 0, 0, .25); }
-[data-tema="escuro"] .item-prestador[aria-pressed="true"] { box-shadow: inset 6px 0 0 #F2C4C4; }
-[data-tema="escuro"] .item-prestador[aria-pressed="true"][data-tag~="destaque"] { box-shadow: inset 6px 0 0 #F2C4C4, 0 0 0 1px var(--cor-destaque); }
+[data-tema="escuro"] .item-prestador[aria-pressed="true"] { box-shadow: inset 6px 0 0 var(--cor-vinho-texto); }
+[data-tema="escuro"] .item-prestador[aria-pressed="true"][data-tag~="destaque"] { box-shadow: inset 6px 0 0 var(--cor-vinho-texto), 0 0 0 1px var(--cor-destaque); }
 
 .item-logo, .cartao-logo {
   flex: none; display: grid; place-items: center; border-radius: 50%; object-fit: cover;
@@ -109,9 +108,16 @@
 .item-local {
   font-size: .8125rem; line-height: 1.35; color: var(--cor-texto-secundario);
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  /* EXCEÇÃO v0.9.6: 13 px só nesta linha (blocos compactos para 40+ prestadores, pedido de 04/12) */
 }
 .item-regiao { font-weight: 700; color: var(--cor-sucesso); }
 .lista-vazia { margin: 0; padding: 1rem; text-align: center; color: var(--cor-texto-secundario); background: var(--cor-superficie); border: 1px dashed var(--cor-campo-borda); border-radius: var(--raio-cartao); }
+/* v0.9.6: saídas da lista vazia (serviços parecidos + convidar profissional) */
+.lista-vazia-texto { margin: 0; font-weight: 600; color: var(--cor-texto); }
+.lista-vazia-saidas { display: grid; gap: .5rem; margin-top: .75rem; }
+.lista-vazia-saidas[hidden] { display: none; }
+.lista-vazia-sub { margin: 0; font-size: var(--texto-pequeno); }
+.lista-vazia-outros { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
 
 /* ---------- 5. CARTÃO DO PRESTADOR ---------- */
 .cartao-prestador {
@@ -126,7 +132,7 @@
 .cartao-rotulo { margin: 1rem 0 .375rem; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--cor-texto-secundario); }
 .cartao-servicos { display: flex; flex-wrap: wrap; gap: .375rem; list-style: none; margin: 0; padding: 0; }
 .cartao-servicos li {
-  padding: .25rem .625rem; font-size: .8125rem;
+  padding: .25rem .625rem; font-size: var(--texto-pequeno);
   background: var(--cor-superficie-2); border: 1px solid var(--cor-divisoria); border-radius: 999px;
 }
 .cartao-servicos .cartao-mais { font-weight: 700; cursor: help; }
@@ -139,30 +145,28 @@
 [data-tema="escuro"] .btn-whatsapp { color: #0E2416; }
 [data-tema="escuro"] .btn-whatsapp:hover { background: #A6E3BA; color: #0E2416; }
 .btn-whatsapp-off, .btn-whatsapp-off:hover {
-  cursor: default; font-weight: 500; font-size: .8125rem;
+  cursor: default; font-weight: 500; font-size: var(--texto-pequeno);
   color: var(--cor-texto-secundario); background: var(--cor-superficie-2);
   border: 1px dashed var(--cor-campo-borda);
 }
 /* Fazer orçamento: ação principal (vinho, igual ao hover padrão) */
-.btn-orcamento { background: var(--cor-vinho); color: #FFFFFF; border-color: var(--cor-vinho); }
-.btn-orcamento:hover { background: var(--cor-vinho-escuro); }
+/* "Ver perfil": .btn-principal (configuracoes/base.css, v0.9.6) */
 
 /* ---------- 6. CELULAR ---------- */
 @media (max-width: 35.99rem) {
-  .localizar-topo h1 { font-size: 1.5rem; }
   /* v0.8.5: celular compacto — 3 colunas, só o nome, palavra longa quebra com hífen */
   .setores { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .375rem; }
   .setor { grid-template-columns: 1fr; grid-template-rows: auto; row-gap: .25rem; min-height: 0; padding: .5rem .375rem;
            justify-items: center; text-align: center; }
   .setor svg { grid-row: auto; width: 1.375rem; height: 1.375rem; }
-  .setor strong { font-size: .8125rem; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
+  .setor strong { font-size: var(--texto-pequeno); hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
   .setor span { display: none; }                      /* só o nome no celular */
 }
 
 /* GPS (usar a localização atual) + aviso de taxa das atividades secundárias */
 .localizar-gps { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-top: .5rem; }
 .localizar-gps .btn svg { width: 1.125rem; height: 1.125rem; }
-.cartao-aviso { margin: .5rem 0 0; font-size: .8125rem; }
+.cartao-aviso { margin: .5rem 0 0; font-size: var(--texto-pequeno); }
 
 /* ---------- v0.8.0: FILTROS + VISITA + PEDIR CONTATO ---------- */
 .filtros {
@@ -171,20 +175,20 @@
 }
 .filtro { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
 .filtro-nome { grid-column: 1 / -1; }
-.filtro label { font-size: .8125rem; font-weight: 600; }
+.filtro label { font-size: var(--texto-pequeno); font-weight: 600; }
 .filtro input, .filtro select {
   width: 100%; min-height: 2.75rem; padding: .5rem .7rem; font: inherit; font-size: 1rem;
   color: var(--cor-texto); background: var(--cor-superficie); border: 1px solid var(--cor-campo-borda); border-radius: var(--raio-botao);
 }
 .filtro input:focus-visible, .filtro select:focus-visible { outline: 3px solid var(--cor-vinho); outline-offset: 1px; }
 .filtro select:disabled { opacity: .55; }
-.filtro-dica { grid-column: 1 / -1; margin: 0; font-size: .8125rem; }
+.filtro-dica { grid-column: 1 / -1; margin: 0; font-size: var(--texto-pequeno); }
 .filtro-dica:empty { display: none; }
 @media (max-width: 22.49rem) { .filtros { grid-template-columns: 1fr; } }
 
 /* ---------- v0.9.0: HORÁRIO (barra início–fim), EMERGÊNCIA, BOTÕES E ETIQUETA DE REGIÃO ---------- */
 .filtro-horas { grid-column: 1 / -1; margin: 0; padding: 0; border: 0; }
-.filtro-horas legend { padding: 0; margin-bottom: .25rem; font-size: .8125rem; font-weight: 600; }
+.filtro-horas legend { padding: 0; margin-bottom: .25rem; font-size: var(--texto-pequeno); font-weight: 600; }
 .filtro-horas[hidden] { display: none; }
 .filtro-marcar {
   grid-column: auto; align-self: end; display: inline-flex; align-items: center; gap: .5rem; justify-self: start;
@@ -192,7 +196,7 @@
 }
 .filtro-marcar input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--cor-vinho); cursor: pointer; }
 .filtro-marcar input:focus-visible { outline: 3px solid var(--cor-vinho); outline-offset: 2px; }
-[data-tema="escuro"] .filtro-marcar input { accent-color: #F2C4C4; }
+[data-tema="escuro"] .filtro-marcar input { accent-color: var(--cor-vinho-texto); }
 .filtro-botoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .filtro-ordem { display: inline-flex; flex-wrap: wrap; gap: .375rem; }
 /* Ordem escolhida: botão cheio (vinho) */
@@ -214,5 +218,8 @@
 .item-nota { font-weight: 600; color: var(--cor-texto); white-space: nowrap; }       /* v0.9.5: na mesma linha do bairro */
 .item-nota-sem { font-weight: 400; color: var(--cor-texto-secundario); }
 .nota-estrela { color: var(--cor-vinho); }
-[data-tema="escuro"] .nota-estrela { color: #F2C4C4; }
+[data-tema="escuro"] .nota-estrela { color: var(--cor-vinho-texto); }
 .cartao-nota { margin: .5rem 0 0; font-size: .875rem; }
+
+/* v0.9.6: Denunciar no cartão (discreto, embaixo dos botões) */
+.cartao-denunciar { display: flex; justify-content: flex-end; margin-top: .5rem; }
