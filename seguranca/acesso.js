@@ -10,7 +10,11 @@
 (function () {
   "use strict";
 
-  /* ---------- 1. PERFIS (tipos de usuário) ---------- */
+  /* ---------- 1. PERFIS (tipos de usuário) ----------
+     v0.9.7 · Hierarquia: Cliente (cliente-cpf) · Empresa (cliente-cnpj) · Prestador · Administrador (adm)
+     · Administrador Master (adm cujo UID está nas regras do banco). As PERMISSÕES de cada adm
+     (contas, excluir, moderar, comandos, divulgacoes, indicadores, registro) ficam em usuarios/{uid}.permissoes,
+     só o Master muda, e quem confere é o banco (firebase/firestore.rules). Lista: seguranca/permissoes.json → hierarquia. */
   const PERFIS = {
     "visitante":    "Visitante",
     "cliente-cpf":  "Cliente CPF",

@@ -1,0 +1,69 @@
+/* =====================================================================
+   S.D — ABA "SEGURANÇA" DO ADM (perfil-adm/seguranca-adm.css) · v0.9.7
+   Prefixo "seg-". Usa as cores e botões do padrão do site (configuracoes/base.css)
+   e as etiquetas da aba Usuários (.us-tag, .us-acoes, .us-dados).
+   ===================================================================== */
+.painel-seguranca { padding: 1.5rem; position: relative; }
+.painel-seguranca > h2 { margin: 0; font-size: 1.5rem; }
+.painel-seguranca > .nota { margin: .375rem 0 0; color: var(--cor-texto-secundario); }
+
+/* Seções em cartão, uma embaixo da outra */
+.seg-secao { margin-top: 1.25rem; padding: 1rem 1.25rem; border: 1px solid var(--cor-divisoria); border-radius: var(--raio-cartao); background: var(--cor-superficie); }
+.seg-secao > h3 { margin: 0 0 .5rem; font-size: 1.125rem; }
+.seg-secao .nota { color: var(--cor-texto-secundario); }
+.seg-secao .mensagem:empty { display: none; }
+.seg-secao .mensagem { margin-top: .75rem; }
+
+/* Seu acesso: lista de permissões */
+.seg-permissoes { list-style: none; margin: .5rem 0; padding: 0; display: grid; gap: .375rem; }
+.seg-permissoes li { display: flex; flex-wrap: wrap; gap: .25rem .5rem; align-items: baseline; }
+.seg-permissoes li > span[aria-hidden] { display: inline-flex; width: 1.25rem; justify-content: center; font-weight: 700; }
+.seg-sim > span[aria-hidden] { color: var(--cor-sucesso); }
+.seg-nao > span[aria-hidden] { color: var(--cor-texto-secundario); }
+.seg-permissoes .nota { font-size: .875rem; }
+
+/* Listas (equipe, denúncias, registro) */
+.seg-lista { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; gap: .75rem; }
+.seg-lista > li { padding: .75rem 1rem; border: 1px solid var(--cor-divisoria); border-radius: 10px; background: var(--cor-fundo-principal); min-width: 0; }
+.seg-lista p { margin: 0 0 .25rem; overflow-wrap: anywhere; }
+.seg-adm-nome { display: flex; flex-wrap: wrap; gap: .375rem; align-items: center; }
+.seg-perm-caixas { margin: .75rem 0; padding: .75rem; border: 1px dashed var(--cor-divisoria); border-radius: 8px; display: grid; gap: .5rem; }
+.seg-perm-caixas legend { font-weight: 700; padding: 0 .25rem; }
+.seg-perm-caixas .campo-check { margin: 0; }
+.seg-perm-caixas .nota { display: block; font-size: .8125rem; font-weight: 400; }
+.seg-passos { margin: .5rem 0 .75rem 1.25rem; padding: 0; display: grid; gap: .375rem; }
+.seg-detalhes { margin: .5rem 0 .75rem; }
+.seg-detalhes > summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+
+/* Denúncias */
+.seg-den-texto { white-space: pre-line; }
+.seg-den-resolvida, .seg-den-descartada { border-style: dashed; }   /* sem opacidade: mantém o contraste */
+
+/* Sinais de fraude */
+.seg-sinal { margin-top: .5rem; padding: .5rem .75rem; border: 1px solid var(--cor-divisoria); border-radius: 10px; background: var(--cor-fundo-principal); }
+.seg-sinal > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.seg-sinal ul { margin: .5rem 0 0 1.25rem; padding: 0; display: grid; gap: .25rem; overflow-wrap: anywhere; }
+
+/* Registro */
+.seg-reg-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem .75rem; }
+.seg-reg-filtros .campo { margin: 0; flex: 1 1 16rem; }
+.seg-registros > li { padding: .5rem .75rem; }
+.seg-reg time { font-variant-numeric: tabular-nums; }
+
+/* Aba Usuários: critérios do Verificado e resultado da consulta do CNPJ */
+.us-criterios { margin: .5rem 0; padding: .75rem; border: 1px solid var(--cor-divisoria); border-radius: 8px; display: grid; gap: .5rem; }
+.us-criterios legend { font-weight: 700; padding: 0 .25rem; }
+.us-criterios .campo-check { margin: 0; }
+.us-cnpj { margin-top: .75rem; }
+
+@media (max-width: 600px) {
+  .painel-seguranca { padding: 1rem; }
+  .seg-secao { padding: .875rem; }
+}
+
+/* Setinha das partes que abrem e fecham (summary em flex perde o triângulo padrão) */
+.seg-detalhes > summary, .seg-sinal > summary { list-style: none; }
+.seg-detalhes > summary::-webkit-details-marker, .seg-sinal > summary::-webkit-details-marker { display: none; }
+.seg-detalhes > summary::before, .seg-sinal > summary::before { content: "▸"; display: inline-block; width: 1rem; color: var(--cor-texto-secundario); }
+.seg-detalhes[open] > summary::before, .seg-sinal[open] > summary::before { content: "▾"; }
+.seg-secao > .btn { margin-top: .5rem; }

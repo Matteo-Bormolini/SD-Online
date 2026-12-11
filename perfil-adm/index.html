@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="../componentes/perfil-base/perfil-base.css">
 <link rel="stylesheet" href="perfil-adm.css">
 <link rel="stylesheet" href="indicadores-adm.css"><!-- v0.9.6: aba Indicadores -->
+<link rel="stylesheet" href="seguranca-adm.css"><!-- v0.9.7: aba Segurança -->
 <script src="../seguranca/acesso.js" defer></script>
 <script src="../configuracoes/config.js" defer></script>
 <script src="../configuracoes/interruptores.js" defer></script>
@@ -44,6 +45,8 @@
 <script src="usuarios-adm.js" defer></script><!-- v0.9.4: aba Usuários -->
 <script src="../componentes/denunciar/denunciar.js" defer></script><!-- v0.9.6: nomes dos motivos -->
 <script src="indicadores-adm.js" defer></script><!-- v0.9.6: aba Indicadores -->
+<script src="../servicos/consulta-cnpj.js" defer></script><!-- v0.9.7: conferir o CNPJ antes do selo Verificado -->
+<script src="seguranca-adm.js" defer></script><!-- v0.9.7: aba Segurança (equipe, denúncias, sinais, registro) -->
 <!-- Firebase (login e banco). Sempre o ÚLTIMO script, com type="module" -->
 <script type="module" src="../firebase/firebase.js"></script>
 </head>
@@ -67,6 +70,7 @@
         <button type="button" class="btn aba" role="tab" id="aba-admin" aria-controls="painel-admin" aria-selected="false" tabindex="-1">Administração</button>
         <button type="button" class="btn aba" role="tab" id="aba-usuarios" aria-controls="painel-usuarios" aria-selected="false" tabindex="-1">Usuários</button>
         <button type="button" class="btn aba" role="tab" id="aba-divulgacoes" aria-controls="painel-divulgacoes" aria-selected="false" tabindex="-1">Divulgações</button>
+        <button type="button" class="btn aba" role="tab" id="aba-seguranca" aria-controls="painel-seguranca" aria-selected="false" tabindex="-1">Segurança</button><!-- v0.9.7 -->
       </div>
     </div>
 
@@ -246,6 +250,15 @@
         <h2>Divulgações</h2>
         <p class="nota">O que aparece na Home dos prestadores. Só o adm vê e muda esta aba (as regras do banco também conferem).</p>
         <div id="adm-divulgacoes"></div>
+      </div>
+
+      <!-- ===================== PAINEL SEGURANÇA (v0.9.7) =====================
+           Seu acesso, Equipe (só o Master), Denúncias e Sinais de fraude (Moderação) e Registro de ações.
+           Montado por seguranca-adm.js (banco: firebase/registro-adm.js). As regras do banco conferem tudo. -->
+      <div class="painel painel-seguranca" role="tabpanel" id="painel-seguranca" aria-labelledby="aba-seguranca" tabindex="0">
+        <h2>Segurança</h2>
+        <p class="nota">Quem pode fazer o quê no painel e o registro de tudo o que foi feito.</p>
+        <div id="adm-seguranca"></div>
       </div>
 
     </div>

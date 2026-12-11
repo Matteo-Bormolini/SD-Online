@@ -7,8 +7,8 @@
      4. Por semana: linhas (contatos, orçamentos, fechados) + tabela + CSV.
      5. Novas contas por semana: colunas (clientes e prestadores).
      6. Por tipo de serviço e por prestador (tempo de resposta, nota).
-        "Publicar tempo de resposta na busca" grava a mediana de cada prestador (precisa das regras novas).
-     7. Denúncias (precisa das regras novas): ver, marcar Resolvida ou Descartada.
+        "Publicar tempo de resposta na busca" grava a mediana de cada prestador (permissão "Indicadores", regras v0.9.7).
+     7. Denúncias: só o resumo (v0.9.7: ver e resolver na aba Segurança, permissão "Moderação").
      8. Resumo para divulgar (só números reais) — copiar.
    Dados: firebase/indicadores.js e firebase/denuncias.js (baixados só quando a aba abre).
    Gráficos desenhados à mão (SVG), sem biblioteca: o site continua leve.
@@ -344,7 +344,6 @@
     raiz.querySelector("#ind-copiar").addEventListener("click", copiarResumo);
     raiz.querySelector("#ind-csv").addEventListener("click", baixarCsv);
     raiz.querySelectorAll("details").forEach((d) => d.addEventListener("toggle", atualizarAltura));
-    raiz.querySelector("#ind-denuncias").addEventListener("click", aoClicarDenuncia);
   }
 
   /* ---------- 7. DESENHAR ---------- */
@@ -432,50 +431,23 @@
     larguraFeita = raiz.clientWidth;
   }
 
-  /* ---------- 8. DENÚNCIAS (precisa das regras novas) ---------- */
+  /* ---------- 8. DENÚNCIAS: só o resumo (v0.9.7: resolver na aba Segurança) ---------- */
   async function lerDenuncias() {
+    const R = window.SDRegistroAdm;
+    if (R && !R.pode("moderar")) { estado.denuncias = null; estado.erroDenuncias = "Denúncias: precisa da permissão \"Moderação\" (o Master libera na aba Segurança)."; return; }
     try { const M = await modulo("firebase/denuncias.js"); estado.denuncias = await M.listar(); estado.erroDenuncias = ""; }
     catch (e) {
       estado.denuncias = null;
       estado.erroDenuncias = e && e.code === "permission-denied"
-        ? "As regras do banco ainda não têm a coleção de denúncias. Até publicar as regras novas, as denúncias chegam pelo e-mail da S.D (o botão Denunciar oferece o e-mail)."
+        ? "O banco recusou a leitura das denúncias (confira se as regras v0.9.7 foram publicadas)."
         : "Não foi possível ler as denúncias agora.";
     }
   }
   function desenharDenuncias() {
     const alvo = raiz.querySelector("#ind-denuncias");
     if (estado.denuncias === null) { alvo.innerHTML = `<p class="ind-vazio">${esc(estado.erroDenuncias || "Carregando…")}</p>`; return; }
-    if (!estado.denuncias.length) { alvo.innerHTML = '<p class="ind-vazio">Nenhuma denúncia recebida.</p>'; return; }
-    const NOMES = (window.SDDenunciar && window.SDDenunciar.NOMES) || {};
     const abertas = estado.denuncias.filter((d) => d.situacao === "aberta").length;
-    alvo.innerHTML = `<p class="ind-sub">${num(abertas)} ${abertas === 1 ? "aberta" : "abertas"} de ${num(estado.denuncias.length)}.</p>
-      <ul class="ind-denuncias">${estado.denuncias.map((d) => {
-        const link = d.alvoTipo === "prestador"
-          ? `<a class="link" href="${esc(SD.urlPagina("perfilPrestador"))}?visao=cliente&amp;id=${encodeURIComponent(d.alvoId)}">${esc(d.alvoNome || "Prestador")}</a>`
-          : `<a class="link" href="${esc(SD.urlPagina("avaliacoes"))}">${esc(d.alvoNome || "Avaliação")}</a>`;
-        return `<li class="ind-denuncia ind-denuncia-${esc(d.situacao)}" data-id="${esc(d.id)}">
-          <div class="ind-denuncia-topo"><span class="ind-selo ind-selo-${esc(d.situacao)}">${esc(NOMES_SITUACAO[d.situacao] || d.situacao)}</span>
-            <time>${ms(d.criadoEm) ? new Date(ms(d.criadoEm)).toLocaleDateString("pt-BR") : ""}</time></div>
-          <p><strong>${esc(NOMES[d.motivo] || d.motivo)}</strong> · ${d.alvoTipo === "prestador" ? "Prestador" : "Avaliação"}: ${link}</p>
-          <p class="ind-denuncia-texto">${esc(d.texto || "")}</p>
-          <p class="ind-sub">Enviada por: ${esc({ "cliente-cpf": "Cliente CPF", "cliente-cnpj": "Cliente CNPJ", prestador: "Prestador" }[d.deTipo] || "conta")} · código ${esc(d.de || "")}</p>
-          ${d.situacao === "aberta" ? `<div class="ind-denuncia-acoes"><button type="button" class="btn btn-pequeno btn-principal" data-situacao="resolvida">Marcar resolvida</button>
-            <button type="button" class="btn btn-pequeno" data-situacao="descartada">Descartar</button></div>` : ""}
-        </li>`;
-      }).join("")}</ul>`;
-  }
-  async function aoClicarDenuncia(e) {
-    const b = e.target.closest("[data-situacao]");
-    if (!b) return;
-    const id = b.closest("[data-id]").dataset.id, situacao = b.dataset.situacao;
-    b.disabled = true;
-    try {
-      const M = await modulo("firebase/denuncias.js");
-      await M.resolver(id, situacao);
-      const d = estado.denuncias.find((x) => x.id === id); if (d) d.situacao = situacao;
-      desenharDenuncias(); atualizarAltura();
-      mostrar("sucesso", situacao === "resolvida" ? "Denúncia marcada como resolvida." : "Denúncia descartada.");
-    } catch (erro) { b.disabled = false; mostrar("erro", "Não foi salvo: " + ((erro && erro.code) || erro)); }
+    alvo.innerHTML = `<p class="ind-sub">${num(abertas)} ${abertas === 1 ? "aberta" : "abertas"} de ${num(estado.denuncias.length)}. Ver, resolver e sinais de fraude: aba <strong>Segurança</strong>.</p>`;
   }
 
   /* ---------- 9. AÇÕES ---------- */
@@ -493,7 +465,7 @@
       desenhar();
     } catch (e) {
       mostrar("erro", e && e.code === "permission-denied"
-        ? "O banco recusou: as regras publicadas ainda não deixam o adm gravar o tempo de resposta. Peça as regras novas (lista em docs/regras-pendentes.md)."
+        ? "O banco recusou: falta a permissão \"Indicadores\" (o Master libera na aba Segurança) ou as regras v0.9.7 ainda não foram publicadas."
         : "Não foi publicado: " + ((e && e.code) || e));
     } finally { b.textContent = "Publicar tempo de resposta na busca"; b.disabled = !calc.publicar.length; }
   }

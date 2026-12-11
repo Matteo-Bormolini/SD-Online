@@ -12,6 +12,9 @@
    Banco: só por firebase/usuarios-adm.js (window.SDUsuariosAdm). Regras v0.9.4 conferem tudo.
    Padrão do site: excluir, suspender, reativar, editar e liberar pedem confirmação.
    A lista só é lida quando a aba é aberta (economiza leituras do plano grátis).
+   v0.9.7: cada botão só aparece para quem tem a PERMISSÃO (o banco confere de novo);
+   excluir só conta SUSPENSA, com motivo, palavra EXCLUIR e senha; Verificado pede a
+   conferência do CNPJ e do telefone; "Encerrar sessões" derruba o login em todos os aparelhos.
    ===================================================================== */
 (function () {
   "use strict";
@@ -32,7 +35,14 @@
   const POR_PAGINA = 50;                                  // linhas por vez ("Mostrar mais")
   const LETRAS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#".split("");
   const TEXTO_SUSPENDER = "A pessoa continua conseguindo entrar, mas só vê o aviso \"Conta suspensa — fale com o Suporte\": não lê nem grava nada, e o prestador some da busca. O CPF/CNPJ continua reservado. Dá para reativar depois.";
-  const TEXTO_EXCLUIR = "Apaga o perfil, os contatos e orçamentos, os avisos, as fotos, as avaliações, o cartão público e a reserva do CPF/CNPJ. Não dá para desfazer. O login some na próxima vez que a pessoa tentar entrar. Para impedir um novo cadastro com o mesmo CPF/CNPJ, use Suspender.";
+  const TEXTO_EXCLUIR = "Apaga o perfil, os contatos e orçamentos, os avisos, as fotos, as avaliações, o cartão público e a reserva do CPF/CNPJ. Não dá para desfazer. O login some na próxima vez que a pessoa tentar entrar. Para impedir um novo cadastro com o mesmo CPF/CNPJ, deixe a conta só suspensa.";
+  const TEXTO_SESSOES = "A pessoa sai da conta em TODOS os aparelhos (celular, computador) e precisa entrar de novo com a senha. Use quando houver suspeita de conta invadida ou aparelho perdido.";
+  // v0.9.7 · Critérios PÚBLICOS do selo Verificado (os mesmos dos Termos de Uso, item 8) ← MUDE AQUI junto com os Termos
+  const CRITERIOS_VERIFICADO = [
+    ["cnpj", "CNPJ ATIVO na Receita Federal, conferido agora pelo botão \"Conferir CNPJ na Receita\""],
+    ["nome", "A razão social da conta é a mesma da Receita"],
+    ["telefone", "Telefone principal confirmado pela equipe (ligação ou WhatsApp)"]
+  ];
 
   const ICONES = {
     excluir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>',
@@ -73,8 +83,11 @@
   const destaqueDe = (u) => !!(u.interruptores && u.interruptores.destaque === true);
   const idSeguro = (t) => String(t).replace(/[^A-Za-z0-9_-]/g, "-");
   const textoErro = (e) => (e && e.code === "permission-denied"
-    ? "Permissão negada pelo banco. Confira se as regras v0.9.4 foram publicadas e se esta conta é adm."
+    ? "Permissão negada pelo banco. Confira se as regras v0.9.7 foram publicadas, se o Master deu a permissão a esta conta e, em ações críticas, confirme a senha de novo."
     : modulo ? modulo.mensagem(e) : String((e && e.message) || e));
+  // v0.9.7: permissões desta conta (firebase/registro-adm.js) — a tela só esconde; o banco confere
+  const R = () => window.SDRegistroAdm;
+  const pode = (p) => !!(R() && R().pode(p));
 
   function esperarModulo() {
     return new Promise((ok, falha) => {
@@ -298,7 +311,8 @@
     if (e.kind === "pendente") return painelPendente(e) + msg;
     if (e.kind === "reserva") return painelReserva(e) + msg;
     const u = e.dado;
-    const podeMudar = !e.eu && u.tipo !== "adm";
+    const podeMudar = !e.eu && u.tipo !== "adm" && pode("contas");
+    const podeExcluir = !e.eu && u.tipo !== "adm" && pode("excluir");
     let topo;
     if (podeMudar) {
       const prest = u.tipo === "prestador";
@@ -310,7 +324,9 @@
         ${prest ? '<p class="nota">Verificado e Destaque aparecem na busca e no perfil público. O comando "Mostrar destaques" (aba Administração) liga ou desliga todos os destaques.</p>' : ""}
       </div>`;
     } else {
-      topo = `<p class="nota us-nota-topo">${e.eu ? "Esta é a sua conta: use a aba Perfil." : "Conta de administrador: só leitura aqui. Mudanças pelo console do Firebase (Perfil Master: depois do MVP)."}</p>`;
+      topo = `<p class="nota us-nota-topo">${e.eu ? "Esta é a sua conta: use a aba Perfil."
+        : u.tipo === "adm" ? "Conta de administrador: só leitura aqui. Permissões, sessões e suspensão de adms: aba Segurança → Equipe (só o Master)."
+        : "Só leitura: falta a permissão \"Contas\" (o Master libera na aba Segurança → Equipe)."}</p>`;
     }
     const dadosConta = lista([
       ["Tipo de conta", TIPO_NOME[u.tipo]],
@@ -330,14 +346,18 @@
     ]);
     const acoes = [
       podeMudar ? botao("editar", "Editar dados") : "",
-      u.email ? botao("senha", "Enviar link de nova senha") : "",
+      podeMudar && u.email ? botao("senha", "Enviar link de nova senha") : "",
+      podeMudar ? botao("sessoes", "Encerrar sessões") : "",
+      podeMudar && ["prestador", "cliente-cnpj"].includes(u.tipo) && u.documento ? botao("cnpj", "Conferir CNPJ na Receita") : "",
       u.email ? `<a class="btn btn-pequeno" href="mailto:${esc(u.email)}">Escrever e-mail</a>` : "",
       u.tipo === "prestador" ? `<a class="btn btn-pequeno" href="${esc(urlCartao(u.uid))}" target="_blank" rel="noopener">Ver cartão público<span class="visualmente-oculto"> (abre em outra aba)</span></a>` : "",
-      podeMudar ? botao("excluir", "Excluir conta", "btn-perigo") : ""
+      podeExcluir ? botao("excluir", "Excluir conta", "btn-perigo") : ""
     ].join("");
+    // v0.9.7: proteção contra exclusão indevida — só conta suspensa
+    const notaExcluir = podeExcluir && !e.suspensa ? '<p class="nota">Para excluir, suspenda a conta antes (proteção contra exclusão por engano).</p>' : "";
     return `${topo}
       <div class="us-bloco"><h4>Dados</h4>${dadosConta}</div>
-      <div class="us-bloco"><h4>Ações</h4><div class="us-acoes">${acoes}</div></div>${msg}`;
+      <div class="us-bloco"><h4>Ações</h4><div class="us-acoes">${acoes}</div>${notaExcluir}<div class="us-cnpj" data-cnpj-resultado hidden></div></div>${msg}`;
   }
   function painelPendente(e) {
     const p = e.dado;
@@ -349,7 +369,7 @@
       ])}</div>
       <p class="nota">Ainda não confirmou o e-mail: o perfil e a reserva do CPF/CNPJ ainda não existem. Apagar libera o e-mail; na próxima tentativa de entrar, o login antigo também é apagado e a pessoa pode se cadastrar de novo.</p>
       <div class="us-bloco"><h4>Ações</h4><div class="us-acoes">
-        ${botao("apagar-pendente", "Apagar cadastro pendente", "btn-perigo")}
+        ${pode("contas") ? botao("apagar-pendente", "Apagar cadastro pendente", "btn-perigo") : ""}
         ${p.email ? `<a class="btn btn-pequeno" href="mailto:${esc(p.email)}">Escrever e-mail</a>` : ""}
       </div></div>`;
   }
@@ -360,7 +380,7 @@
         ["Reservado em", dataHora(r.criadoEm)], ["Conta que não existe mais (uid)", r.uid]
       ])}</div>
       <p class="nota">Ninguém usa este CPF/CNPJ: a conta foi apagada pelo console ou o cadastro parou no meio. Liberar deixa a pessoa se cadastrar de novo com ele. CPF/CNPJ usado por OUTRA pessoa numa conta que existe: suspenda essa conta e, confirmado o uso indevido, exclua (a reserva sai junto).</p>
-      <div class="us-bloco"><h4>Ações</h4><div class="us-acoes">${botao("liberar", "Liberar CPF/CNPJ", "btn-perigo")}</div></div>`;
+      <div class="us-bloco"><h4>Ações</h4><div class="us-acoes">${pode("contas") ? botao("liberar", "Liberar CPF/CNPJ", "btn-perigo") : '<p class="nota">Falta a permissão "Contas".</p>'}</div></div>`;
   }
 
   /* ---------- 9. LISTA ---------- */
@@ -399,6 +419,7 @@
     botaoAtualizar.disabled = true;
     try {
       if (!modulo) modulo = await esperarModulo();
+      if (R()) await R().papel();
       dados = await modulo.listar();
       carregou = true;
       montarEntradas();
@@ -499,14 +520,39 @@
     } catch (err) { b.disabled = false; avisar(e.chave, "erro", "Não foi possível reativar: " + textoErro(err)); }
   }
 
+  // v0.9.7: ligar o Verificado pede os critérios públicos (todos marcados) · fica no registro
+  async function criteriosVerificado(e) {
+    let detalhe = "";
+    const corpo = `<fieldset class="us-criterios"><legend>Confirme os critérios do selo (os mesmos dos Termos de Uso)</legend>
+        ${CRITERIOS_VERIFICADO.map(([id, t]) => `<div class="campo campo-check"><input type="checkbox" id="us-crit-${id}" name="${id}" value="sim"><label for="us-crit-${id}">${esc(t)}</label></div>`).join("")}
+      </fieldset>
+      <p class="nota">Ainda não conferiu o CNPJ? Cancele, clique em "Conferir CNPJ na Receita" e volte.</p>`;
+    const ok = await dialogo({
+      id: "us-dlg-verificado", titulo: `Dar o selo Verificado a ${e.nome}?`, sim: "Sim, dar o selo",
+      texto: "O selo aparece na busca e no perfil público. Só marque o que você conferiu de verdade.",
+      corpo,
+      aoConfirmar: async (v) => {
+        const faltam = CRITERIOS_VERIFICADO.filter(([id]) => v[id] !== "sim");
+        if (faltam.length) throw new Error("Marque todos os critérios. Falta: " + faltam.map(([, t]) => t).join("; ") + ".");
+        detalhe = "Critérios conferidos: " + CRITERIOS_VERIFICADO.map(([, t]) => t).join(" · ");
+      }
+    });
+    return ok ? detalhe : null;
+  }
+
   async function trocarMarca(b, e, campo) {
     const u = e.dado, ligar = b.getAttribute("aria-checked") !== "true";
     const nome = campo === "verificado" ? "Verificado" : "Destaque";
+    let detalhe = "";
+    if (campo === "verificado" && ligar) {
+      detalhe = await criteriosVerificado(e);
+      if (detalhe === null) { b.focus(); return; }
+    }
     pintar(b, ligar);
     b.disabled = true;
     avisar(e.chave, "info", "Salvando…");
     try {
-      await modulo.marcar(u.uid, campo, ligar);
+      await modulo.marcar(u.uid, campo, ligar, detalhe);
       if (campo === "verificado") u.verificado = ligar;
       else u.interruptores = { ...(u.interruptores || {}), destaque: ligar };
       depois(e, "sucesso", `Salvo: "${nome}" ${ligar ? "ligado" : "desligado"}.`, campo);
@@ -554,18 +600,32 @@
     if (!ok) return;
     const parar = U.carregando(b, "Enviando…");
     try {
-      await modulo.enviarLinkSenha(email);
+      await modulo.enviarLinkSenha(email, { uid: e.dado.uid, nome: e.nome });
       parar();
       avisar(e.chave, "sucesso", `Link enviado para ${email}. Se não chegar, peça para olhar o spam.`);
     } catch (err) { parar(); avisar(e.chave, "erro", "Não foi possível enviar: " + textoErro(err)); }
   }
 
   async function excluir(b, e) {
-    const ok = await confirmar({ titulo: `Excluir a conta de ${e.nome}?`, texto: TEXTO_EXCLUIR, sim: "Sim, excluir conta", tipo: "excluir" });
-    if (!ok) return;
+    if (!e.suspensa) { avisar(e.chave, "atencao", modulo.mensagem({ code: "NAO_SUSPENSA" })); return; }
+    let pedido = null;
+    const ok = await dialogo({
+      id: "us-dlg-excluir", icone: "excluir", titulo: `Excluir a conta de ${e.nome}?`, texto: TEXTO_EXCLUIR, sim: "Excluir conta",
+      corpo: `<div class="campo"><label for="us-ex-motivo">Motivo (obrigatório, fica no registro de ações)</label>
+          <textarea id="us-ex-motivo" name="motivo" rows="3" maxlength="300" required></textarea></div>
+        <div class="campo"><label for="us-ex-palavra">Digite ${esc(modulo.PALAVRA_EXCLUIR)} para confirmar</label>
+          <input type="text" id="us-ex-palavra" name="palavra" autocomplete="off" autocapitalize="characters" spellcheck="false" required></div>
+        <p class="nota">Depois disso o site pede a sua senha (proteção do painel).</p>`,
+      aoConfirmar: async (v) => {
+        if (String(v.motivo || "").trim().length < 5) throw new Error(modulo.mensagem({ code: "MOTIVO" }));
+        if (String(v.palavra || "").trim() !== modulo.PALAVRA_EXCLUIR) throw new Error(modulo.mensagem({ code: "PALAVRA" }));
+        pedido = { motivo: String(v.motivo).trim(), palavra: String(v.palavra).trim() };
+      }
+    });
+    if (!ok || !pedido) return;
     const parar = U.carregando(b, "Excluindo…");
     try {
-      const r = await modulo.excluirConta(e.dado.uid);
+      const r = await modulo.excluirConta(e.dado.uid, pedido);
       dados.usuarios = dados.usuarios.filter((x) => x.uid !== e.dado.uid);
       abertos.delete(e.chave);
       montarEntradas();
@@ -573,6 +633,39 @@
       mostrar($("#us-msg"), "sucesso", `Conta de ${e.nome} excluída (${r.contatos} contatos, ${r.fotos} fotos e ${r.avaliacoes} avaliações apagados).`);
       $("#us-msg").scrollIntoView({ block: "nearest" });
     } catch (err) { parar(); avisar(e.chave, "erro", "Não foi possível excluir tudo: " + textoErro(err) + " Tente de novo: o que já saiu não volta."); }
+  }
+
+  // v0.9.7: encerra o login da pessoa em todos os aparelhos
+  async function encerrarSessoes(b, e) {
+    const ok = await confirmar({ titulo: `Encerrar as sessões de ${e.nome}?`, texto: TEXTO_SESSOES, sim: "Sim, encerrar", tipo: "editar" });
+    if (!ok) return;
+    const parar = U.carregando(b, "Encerrando…");
+    try {
+      await modulo.encerrarSessoes(e.dado.uid);
+      parar();
+      avisar(e.chave, "sucesso", "Sessões encerradas. Na próxima ação, a pessoa vai precisar entrar de novo com a senha.");
+    } catch (err) { parar(); avisar(e.chave, "erro", "Não foi possível encerrar: " + textoErro(err)); }
+  }
+  // v0.9.7: conferir o CNPJ AGORA na Receita (base do selo Verificado) · o resultado fica no registro
+  async function conferirCnpj(b, e) {
+    const li = [...raiz.querySelectorAll(".us-item")].find((x) => x.dataset.chave === e.chave);
+    const caixa = li && li.querySelector("[data-cnpj-resultado]");
+    const parar = U.carregando(b, "Consultando…");
+    try {
+      const r = await modulo.conferirCnpj(e.dado.uid);
+      parar();
+      const TEXTO = { ok: "CNPJ ATIVO e o nome confere", divergente: "CNPJ ativo, mas o nome NÃO confere", inativo: "CNPJ NÃO está ativo",
+        "nao-encontrado": "CNPJ não encontrado na Receita", "sem-resposta": "As consultas públicas não responderam agora. Tente em 1 minuto." };
+      const tipo = r.resultado === "ok" ? "sucesso" : r.resultado === "sem-resposta" ? "atencao" : "erro";
+      if (caixa) {
+        caixa.hidden = false;
+        caixa.innerHTML = `<p class="mensagem ${tipo}"><strong>${esc(TEXTO[r.resultado] || r.resultado)}</strong></p>
+          <dl class="us-dados">${[["Situação na Receita", r.situacao], ["Nome na Receita", r.nomeReceita], ["Razão social na conta", r.razaoSocialConta],
+            ["MEI", r.mei ? "Sim" : "Não"], ["Fonte", r.fonte], ["Consultado em", new Date().toLocaleString("pt-BR")]]
+            .filter(([, v]) => v).map(([t, v]) => `<div><dt>${esc(t)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+      }
+      atualizarAltura();
+    } catch (err) { parar(); avisar(e.chave, "erro", "Não foi possível consultar: " + textoErro(err)); }
   }
 
   async function apagarPendente(b, e) {
@@ -583,7 +676,7 @@
     if (!ok) return;
     const parar = U.carregando(b, "Apagando…");
     try {
-      await modulo.apagarPendente(e.dado.uid);
+      await modulo.apagarPendente(e.dado.uid, e.dado.criadoEm, e.dado.email || "");
       dados.pendentes = dados.pendentes.filter((x) => x.uid !== e.dado.uid);
       abertos.delete(e.chave);
       montarEntradas();
@@ -669,6 +762,8 @@
       else if (acao === "verificado" || acao === "destaque") trocarMarca(b, e, acao);
       else if (acao === "editar") editarConta(e);
       else if (acao === "senha") linkSenha(b, e);
+      else if (acao === "sessoes") encerrarSessoes(b, e);
+      else if (acao === "cnpj") conferirCnpj(b, e);
       else if (acao === "excluir") excluir(b, e);
       else if (acao === "apagar-pendente") apagarPendente(b, e);
       else if (acao === "liberar") liberar(b, e);

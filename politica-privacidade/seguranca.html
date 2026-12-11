@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<!-- Segurança (CSP): só carrega o que está nesta lista. Explicação e como mudar: seguranca/csp.md -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tiles.openfreemap.org https://www.google.com; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://viacep.com.br https://brasilapi.com.br https://open.cnpja.com https://publica.cnpj.ws https://servicodados.ibge.gov.br https://nominatim.openstreetmap.org https://tiles.openfreemap.org https://cdn.jsdelivr.net; worker-src 'self' blob:; child-src blob:; frame-src https://plataforma-sdonline.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- v0.9.5 VELOCIDADE: o Firebase começa a baixar JUNTO com a página (antes esperava o firebase.js).
+     Mesma versão do firebase/firebase.js (12.14.0) ← se trocar lá, troque aqui. -->
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><!-- login: confere a conta ao abrir -->
+<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><!-- login: renova o acesso (a cada 1 h) -->
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><!-- banco de dados -->
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore-lite.js">
+<link rel="modulepreload" href="../firebase/firebase.js">
+<title>Segurança na S.D — S.D Serviços Digitais</title>
+<meta name="description" content="Como a S.D protege clientes, empresas e prestadores: o que fazemos, o que nunca fazemos e o que você pode fazer.">
+<!-- v0.9.6 DIVULGAÇÃO: prévia do link (WhatsApp, Facebook, Google). Endereço absoluto: se o site mudar de
+     endereço (Firebase Hosting / domínio próprio), troque "https://matteo-bormolini.github.io/SD-Online/" em todas as páginas
+     (lista em docs/divulgacao-sem-custo.md). -->
+<link rel="canonical" href="https://matteo-bormolini.github.io/SD-Online/politica-privacidade/seguranca.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="S.D Serviços Digitais">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Segurança na S.D — S.D Serviços Digitais">
+<meta property="og:description" content="Como a S.D protege clientes, empresas e prestadores: o que fazemos, o que nunca fazemos e o que você pode fazer.">
+<meta property="og:url" content="https://matteo-bormolini.github.io/SD-Online/politica-privacidade/seguranca.html">
+<meta property="og:image" content="https://matteo-bormolini.github.io/SD-Online/fotos/marca/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="S.D Serviços Digitais: o profissional certo, perto de você.">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- Padrão do site (mesma ordem em todas as páginas) -->
+<!-- v0.9.6: fonte da marca baixa junto com a página (sem "pular" de fonte) -->
+<link rel="preload" href="../configuracoes/fontes/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../configuracoes/base.css">
+<link rel="stylesheet" href="../navbar/navbar.css">
+<link rel="stylesheet" href="../rodape/rodape.css">
+<link rel="stylesheet" href="politicas.css">
+<script src="../seguranca/acesso.js" defer></script>
+<script src="../configuracoes/config.js" defer></script>
+<script src="../navbar/navbar.js" defer></script>
+<script src="../rodape/rodape.js" defer></script>
+<script src="politicas.js" defer></script>
+<!-- Firebase (login e banco). Sempre o ÚLTIMO script, com type="module" -->
+<script type="module" src="../firebase/firebase.js"></script>
+</head>
+<body data-pagina="politicas" data-logado="nao" data-raiz="../">
+<header id="sd-navbar"></header>
+<main class="pagina politicas" id="conteudo">
+<!-- SEGURANÇA NA S.D (v0.9.7) · página pública, em linguagem simples, para dar confiança a quem usa.
+     REGRA: só escrever aqui o que o site FAZ de verdade (conferido no código e nas regras do banco v0.9.7).
+     Ao mudar uma proteção, mude aqui também. Detalhes técnicos: seguranca/README.md e docs/testes-e-seguranca.md. -->
+<article class="doc" aria-labelledby="doc-titulo">
+
+  <header class="doc-cabecalho">
+    <h1 id="doc-titulo">Segurança na S.D</h1>
+    <p class="doc-data">Última atualização: <time data-legal="data" datetime="2026-12-11">11/12/2026</time></p>
+    <p>Como protegemos clientes, empresas e prestadores. Sem promessa vazia: aqui está o que o site faz hoje, o que ele nunca faz e o que você pode fazer.</p>
+  </header>
+
+  <section class="doc-secao" id="nunca" aria-labelledby="h-nunca">
+    <h2 id="h-nunca">1. O que a S.D nunca faz</h2>
+    <ul>
+      <li><strong>Nunca pede sua senha</strong> por WhatsApp, e-mail ou telefone. Ninguém da equipe vê a sua senha.</li>
+      <li><strong>Nunca cobra nem recebe pagamento</strong> entre cliente e prestador. Desconfie de quem pedir pagamento “para a S.D”.</li>
+      <li><strong>Nunca vende</strong> seus dados.</li>
+      <li><strong>Nunca mostra</strong> CPF, CNPJ, e-mail ou endereço completo para outros usuários.</li>
+    </ul>
+  </section>
+
+  <section class="doc-secao" id="conta" aria-labelledby="h-conta">
+    <h2 id="h-conta">2. Sua conta</h2>
+    <ul>
+      <li>A senha é guardada pelo serviço de login do Google (Firebase) só em forma embaralhada.</li>
+      <li>Muitas senhas erradas seguidas bloqueiam novas tentativas por um tempo.</li>
+      <li>O perfil só é criado depois que você confirma o e-mail. Cada CPF ou CNPJ só pode ter uma conta.</li>
+      <li>Perdeu o celular ou entrou num computador de outra pessoa? Em <strong>Meu perfil → Sair dos outros aparelhos</strong>, todos os outros aparelhos são desconectados. Trocar a senha também desconecta.</li>
+      <li>Em <strong>Meu perfil → Baixar meus dados</strong> você baixa uma cópia de tudo o que guardamos sobre você.</li>
+    </ul>
+  </section>
+
+  <section class="doc-secao" id="banco" aria-labelledby="h-banco">
+    <h2 id="h-banco">3. Quem vê o quê</h2>
+    <p>Quem decide o que cada conta pode ler ou mudar é o <strong>servidor</strong>, não só a tela. Mesmo alguém que mexa no navegador não consegue ler dados de outra pessoa.</p>
+    <ul>
+      <li><strong>Cliente e empresa</strong> não veem dados de outros clientes.</li>
+      <li><strong>Prestador</strong> vê só o primeiro nome (ou o nome da empresa) e a região de quem pediu orçamento a ele, e não vê outros prestadores.</li>
+      <li>Ninguém muda o próprio tipo de conta ou se transforma em administrador.</li>
+    </ul>
+  </section>
+
+  <section class="doc-secao" id="equipe" aria-labelledby="h-equipe">
+    <h2 id="h-equipe">4. A equipe da S.D também tem limites</h2>
+    <ul>
+      <li>Cada pessoa da administração só faz o que o responsável pela S.D liberou para ela (por exemplo: cuidar de contas, moderar denúncias).</li>
+      <li>Ações importantes, como excluir uma conta, pedem a senha de novo. Uma conta só pode ser excluída pela equipe depois de suspensa e com o motivo registrado.</li>
+      <li>Toda ação da equipe fica <strong>registrada</strong>: quem fez, o quê, quando e por quê. Ninguém apaga esse registro pelo site.</li>
+      <li>Contas da equipe precisam entrar de novo com a senha a cada 30 dias.</li>
+    </ul>
+  </section>
+
+  <section class="doc-secao" id="confianca" aria-labelledby="h-confianca">
+    <h2 id="h-confianca">5. Avaliações, selo e denúncias</h2>
+    <ul>
+      <li>Só avalia quem teve o serviço <strong>confirmado</strong> pela S.D, uma vez por serviço.</li>
+      <li>O selo <strong>Verificado</strong> só é dado depois que a equipe confere o CNPJ ativo na Receita Federal, o nome da empresa e o telefone (<a href="termos.html#responsabilidade">Termos de Uso, item 8</a>).</li>
+      <li>Há limite de contatos, fotos, avaliações e denúncias por dia, para barrar robôs e ataques em massa.</li>
+      <li>A moderação procura sinais de avaliação falsa e de contas repetidas e analisa cada denúncia. Ninguém é punido de forma automática.</li>
+      <li>Viu algo errado? Use o botão <strong>Denunciar</strong> (no perfil do prestador, na busca, no orçamento e em cada avaliação).</li>
+    </ul>
+  </section>
+
+  <section class="doc-secao" id="arquivos" aria-labelledby="h-arquivos">
+    <h2 id="h-arquivos">6. Fotos e arquivos</h2>
+    <ul>
+      <li>Só entram fotos JPG, PNG ou WEBP, conferidas pelo <strong>conteúdo do arquivo</strong> (não só pelo nome).</li>
+      <li>Toda foto é redesenhada no seu aparelho antes de ir para o servidor: saem a localização (GPS) e qualquer coisa escondida no arquivo.</li>
+      <li>Fotos de pedidos só são vistas pelo prestador daquele pedido.</li>
+    </ul>
+  </section>
+
+  <section class="doc-secao" id="site" aria-labelledby="h-site">
+    <h2 id="h-site">7. O site</h2>
+    <ul>
+      <li>Conexão protegida (HTTPS) e uma lista fechada de onde o site pode carregar arquivos (bloqueia código intruso).</li>
+      <li>A S.D não abre dentro de outro site (proteção contra páginas falsas que tentam enganar seu clique).</li>
+      <li>Endereço oficial: <strong>matteo-bormolini.github.io/SD-Online</strong>. Confira antes de digitar sua senha.</li>
+    </ul>
+  </section>
+
+  <section class="doc-secao doc-destaque" id="honestidade" aria-labelledby="h-honestidade">
+    <h2 id="h-honestidade">8. O que ainda não temos (com honestidade)</h2>
+    <ul>
+      <li>Nenhum sistema é 100% seguro. Se houver um incidente com risco aos seus dados, avisamos você e a ANPD, como manda a lei.</li>
+      <li>A S.D está em fase de testes: as proteções são revisadas a cada versão.</li>
+      <li>Ainda não há verificação em duas etapas no login.</li>
+    </ul>
+    <p>Dúvidas ou suspeita de golpe: <span data-legal="email">sd.online.suporte@gmail.com</span>. Em caso de crime ou risco, ligue 190. Veja também a <a href="privacidade.html">Política de Privacidade</a>.</p>
+  </section>
+
+</article>
+</main>
+<footer id="sd-rodape"></footer>
+</body>
+</html>

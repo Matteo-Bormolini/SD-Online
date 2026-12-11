@@ -169,7 +169,37 @@
     });
     iniciarFotos();
     P.iniciarExclusao();
-    P.iniciarAbas({ abas: ["#aba-perfil", "#aba-indicadores", "#aba-admin", "#aba-usuarios", "#aba-divulgacoes"] });   // v0.9.6: Indicadores (mesma ordem dos painéis)
-    iniciarComandos();
+    // v0.9.7: só as abas que esta conta pode usar (o banco confere de novo). Sem resposta do módulo: mostra todas.
+    const abas = await abasPermitidas();
+    P.iniciarAbas({ abas });   // v0.9.6: Indicadores · v0.9.7: Segurança (mesma ordem dos painéis)
+    if (abas.includes("#aba-admin")) iniciarComandos();
   });
+
+  /* ---------- 7. ABAS POR PERMISSÃO (v0.9.7) ----------
+     Aba → permissão (firebase/registro-adm.js). Perfil e Segurança: sempre. ← MUDE AQUI ao criar aba nova */
+  const ABA_PERMISSAO = {
+    "#aba-indicadores": ["indicadores"], "#aba-admin": ["comandos"], "#aba-usuarios": ["contas", "excluir", "moderar", "indicadores"],
+    "#aba-divulgacoes": ["divulgacoes"]
+  };
+  const TODAS_AS_ABAS = ["#aba-perfil", "#aba-indicadores", "#aba-admin", "#aba-usuarios", "#aba-divulgacoes", "#aba-seguranca"];
+  function esperarRegistro(ms) {
+    return new Promise((ok) => {
+      if (window.SDRegistroAdm) return ok(window.SDRegistroAdm);
+      const t = setTimeout(() => ok(null), ms);
+      document.addEventListener("sd:registro-adm-pronto", () => { clearTimeout(t); ok(window.SDRegistroAdm); }, { once: true });
+    });
+  }
+  async function abasPermitidas() {
+    const R = await esperarRegistro(8000);
+    if (!R) return TODAS_AS_ABAS;
+    try { await R.papel(); } catch (_) { return TODAS_AS_ABAS; }
+    return TODAS_AS_ABAS.filter((aba) => {
+      const precisa = ABA_PERMISSAO[aba];
+      if (!precisa || precisa.some((p) => R.pode(p))) return true;
+      const botao = $(aba), painel = botao && document.getElementById(botao.getAttribute("aria-controls"));
+      if (botao) botao.remove();                       // sem permissão: aba e painel saem da página
+      if (painel) painel.remove();
+      return false;
+    });
+  }
 })();

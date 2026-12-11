@@ -18,6 +18,10 @@ Define o que cada tipo de pessoa pode ver. Regra: **cada um vê só o que precis
 - Prestador vê só a região aproximada do cliente.
 - Senha: só *hash* no servidor. Ninguém vê, nem o adm.
 - Conta **suspensa** pelo adm (v0.9.4): as regras do banco barram tudo, menos ler o próprio perfil para a tela avisar e sair.
+- **v0.9.7 · Hierarquia:** Cliente · Empresa · Prestador · Administrador · **Master** (UID nas regras). Cada adm só faz o que o Master ligou; toda ação do adm fica no **registro** (5 anos); excluir conta, permissões e comandos pedem a **senha de novo**. Guia: [`docs/seguranca-adm.md`](../docs/seguranca-adm.md).
+- **v0.9.7 · Sessões:** "Sair dos outros aparelhos" (todos) e "Encerrar sessões" (adm); adm entra de novo a cada 30 dias.
+- **v0.9.7 · Abuso:** limites por dia (fotos 40, contatos 30, denúncias 5, avaliações 10), campo-isca no cadastro, fotos conferidas pelo **tipo real**, site não abre dentro de outro site.
+- **Página pública:** [`politica-privacidade/seguranca.html`](../politica-privacidade/seguranca.html) ("Segurança na S.D", só o que o site faz de verdade).
 
 ## Importante
 - **Páginas:** o bloqueio continua na tela (o site é estático no GitHub Pages).
@@ -35,14 +39,16 @@ Define o que cada tipo de pessoa pode ver. Regra: **cada um vê só o que precis
 | Fotos sem localização escondida (EXIF) | ✅ Redesenhadas antes de salvar · conferir no Ciclo 5 |
 | Pedidos encerrados apagados em 1 ano | ✅ O site apaga quando cliente ou prestador entra · apagar sem ninguém entrar = pago |
 | Avaliação anônima por padrão | 🟠 v0.9.1: sem quem avaliou, sem o orçamento e só o mês · falta teste real (regras v0.9.1) |
-| Ver, corrigir, baixar e apagar meus dados | 🟠 Ver, corrigir e apagar a conta ✅ · baixar ⬜ Ciclo 5 |
+| Ver, corrigir, baixar e apagar meus dados | ✅ Ver, corrigir, **baixar (v0.9.7: Baixar meus dados)** e apagar a conta |
 | Política de privacidade e canal de contato | ⬜ Textos no Ciclo 4 ou 5 · revisão final no Ciclo 5 |
-| Plano de aviso de vazamento (ANPD) | ⬜ Ciclo 5 |
+| Plano de aviso de vazamento (ANPD) | ✅ v0.9.7: [`docs/seguranca-adm.md`](../docs/seguranca-adm.md), item 8 (revisar com advogado) |
+| Registro das ações da administração | ✅ v0.9.7 (coleção `registros`, as regras exigem) |
 
 ## Situação
 ✅ pronto · 🟠 em parte · ⬜ a fazer
 
 - ✅ Regras do banco publicadas (v0.8.6) e testadas no site publicado: 24 tentativas de ler ou mudar dados de outras pessoas negadas (25/11/2026) e avisos falsos negados (26/11).
 - ✅ Bloqueio de tentativas no login testado no site publicado (27/11/2026).
-- ⬜ **Ciclo 5:** revisão completa (US32–US34), os itens ⬜ da tabela LGPD e as correções de [`docs/testes-e-seguranca.md`](../docs/testes-e-seguranca.md).
+- 🟠 **v0.9.7 (11/12/2026):** hierarquia, registro do adm, sessões, limites por dia, tipo real das fotos, denúncias nas regras e Baixar meus dados. Testado com banco falso (50/50) e acessibilidade (axe 0); **falta o teste com as regras reais publicadas**.
+- ⬜ **Ciclo 5:** revisão completa (US32–US34) e os itens ⬜ restantes.
 - Esta página termina no **Ciclo 5**. O Ciclo 6 (lançamento) não tem itens dela.

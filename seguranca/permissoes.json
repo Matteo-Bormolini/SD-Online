@@ -1,6 +1,6 @@
 {
   "descricao": "Regras de acesso da S.D para o SERVIDOR. Manter igual a seguranca/acesso.js (versão da tela).",
-  "versao": 5,
+  "versao": 6,
   "regra_padrao": "negar",
   "perfis": [
     "visitante",
@@ -79,7 +79,7 @@
       "cliente-cnpj": "nenhum",
       "prestador": "primeiro nome e bairro, somente se autorizado e com pedido de serviço aberto",
       "visitante": "nenhum",
-      "adm": "todos os campos, exceto a senha",
+      "adm": "adm com permissão (contas, excluir, moderar ou indicadores): todos os campos, exceto a senha",
       "nunca_publico": [
         "cpf",
         "telefone",
@@ -91,7 +91,7 @@
       "cliente-cpf": "nenhum",
       "prestador": "somente os campos autorizados no cadastro",
       "visitante": "nenhum",
-      "adm": "todos os campos, exceto a senha"
+      "adm": "adm com permissão (contas, excluir, moderar ou indicadores): todos os campos, exceto a senha"
     },
     "prestador": {
       "proprio": "todos os campos",
@@ -99,12 +99,39 @@
       "cliente-cnpj": "perfil público, somente se autorizado",
       "prestador": "nenhum",
       "visitante": "nenhum",
-      "adm": "todos os campos, exceto a senha"
+      "adm": "adm com permissão (contas, excluir, moderar ou indicadores): todos os campos, exceto a senha"
     },
     "adm": {
       "proprio": "todos os campos",
       "outros": "nenhum"
     }
   },
-  "senha": "Nunca exibida para ninguém (nem para o adm). Guardar somente o hash no servidor."
+  "senha": "Nunca exibida para ninguém (nem para o adm). Guardar somente o hash no servidor.",
+  "hierarquia": {
+    "descricao": "v0.9.7 · Quem manda é o banco (firebase/firestore.rules, áreas 01b, 20 e 96). A tela só esconde.",
+    "niveis": [
+      "cliente-cpf (Cliente)",
+      "cliente-cnpj (Empresa)",
+      "prestador (Prestador)",
+      "adm (Administrador)",
+      "master (Administrador Master = adm com o UID de MASTER_UID nas regras)"
+    ],
+    "regras": [
+      "Ninguém muda o próprio tipo nem as próprias permissões.",
+      "Só o Master liga/desliga as permissões de cada adm, suspende/reativa adms e encerra a sessão deles.",
+      "Ninguém suspende, exclui ou muda a conta do Master pelo site.",
+      "Adm só faz o que a permissão deixa; toda mudança leva um registro (coleção registros) no mesmo envio.",
+      "Ações críticas (excluir conta, permissões, comandos do site) pedem a senha digitada há no máximo 15 minutos.",
+      "Adm e Master entram de novo com a senha a cada 30 dias."
+    ],
+    "permissoes": {
+      "contas": "ver e cuidar das contas: suspender, reativar, Verificado, Destaque, editar, encerrar sessões, link de senha, liberar acesso",
+      "excluir": "excluir conta de cliente/prestador (só suspensa, com motivo e senha)",
+      "moderar": "denúncias, apagar avaliações e fotos, sinais de fraude",
+      "comandos": "comandos do site todo",
+      "divulgacoes": "comunicados, anúncios, eventos e grupos",
+      "indicadores": "números do site e tempo de resposta",
+      "registro": "ver o registro de ações de todos os adms"
+    }
+  }
 }

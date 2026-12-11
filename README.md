@@ -43,7 +43,9 @@ Também: **sino de avisos**, página **Seus Serviços** (quadro do prestador), *
 - A senha **nunca** aparece para ninguém, nem para o adm.
 - CPF, telefone e endereço completo de clientes **nunca** ficam públicos; o prestador vê só o primeiro nome (ou nome da empresa) e a região.
 - 1 CPF/CNPJ = 1 conta. O prestador escolhe se mostra os contatos.
-- Os dados são protegidos pelas regras do banco (Firebase) e testados: [`docs/testes-e-seguranca.md`](docs/testes-e-seguranca.md).
+- **Hierarquia (v0.9.7):** Cliente · Empresa · Prestador · Administrador · Master. Cada adm só faz o que o Master liberou, e **toda ação da equipe fica registrada**.
+- Cada pessoa pode **baixar seus dados** e **sair dos outros aparelhos** pelo perfil. Limites por dia barram robôs e abuso.
+- Os dados são protegidos pelas regras do banco (Firebase) e testados: [`docs/testes-e-seguranca.md`](docs/testes-e-seguranca.md). Página pública: [Segurança na S.D](politica-privacidade/seguranca.html).
 
 ## O que já foi feito
 

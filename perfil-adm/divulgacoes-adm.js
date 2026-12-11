@@ -360,6 +360,9 @@
       const arq = e.target.files[0]; e.target.value = "";
       if (!arq) return;
       if (!/^image\/(jpeg|png|webp)$/.test(arq.type)) { mostrarErros({ imagem: "Use JPG, PNG ou WEBP." }); return; }
+      // v0.9.7: tipo REAL do arquivo (começo do arquivo), não só o nome
+      try { if (window.SDFotos && window.SDFotos.conferirArquivo) await window.SDFotos.conferirArquivo(arq); }
+      catch (err) { mostrarErros({ imagem: window.SDFirebase ? window.SDFirebase.mensagemErro(err) : "Arquivo inválido." }); return; }
       try { imagemDados = await reduzirImagem(arq); $("#dv-imagemArquivo").value = ""; mostrarImagem(imagemDados); limparErros(); }
       catch (err) { mostrarErros({ imagem: err.message }); }
     });
@@ -396,13 +399,13 @@
       try {
         if (acao === "excluir") {
           if (!(await confirmar({ titulo: "Excluir esta divulgação?", texto: `"${item.titulo}" será apagada do banco. Não dá para desfazer.`, sim: "Sim, excluir", tipo: "excluir" }))) return;
-          await modulo.adm.apagar(item.id);
+          await modulo.adm.apagar(item.id, item.titulo);   // v0.9.7: título vai para o registro do adm
           if (editando && editando.id === item.id) limparFormulario();
         } else {
           const nome = SITUACAO[acao].toLowerCase();
           const efeito = acao === "publicado" ? "vai aparecer" : "deixa de aparecer";
           if (!(await confirmar({ titulo: `Mudar para "${nome}"?`, texto: `"${item.titulo}" ${efeito} na Home ${item.publico === "clientes" ? "dos clientes" : item.publico === "todos" ? "de todos os usuários" : "dos prestadores"}.`, sim: "Sim, mudar", tipo: "editar" }))) return;
-          await modulo.adm.mudarSituacao(item.id, acao);
+          await modulo.adm.mudarSituacao(item.id, acao, item.titulo);
         }
         await carregarLista();
       } catch (err) { mensagem(msg, "erro", erroTexto(err)); atualizarAltura(); }
