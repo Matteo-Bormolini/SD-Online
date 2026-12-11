@@ -488,7 +488,7 @@
       return c ? c.nome : (vitrineAtual.areaAtuacao || "Serviço");
     };
     $("#btn-whatsapp").addEventListener("click", (e) => {
-      if (!vitrineAtual || !window.SDPedidos || !/^cliente-/.test(SD.tipoUsuario())) return;   // adm ou sem o módulo: link normal
+      if (!vitrineAtual || !window.SDPedidos || !/^(cliente-|equipe-cnpj$)/.test(SD.tipoUsuario())) return;   // adm ou sem o módulo: link normal (v0.9.7: + funcionário de empresa)
       const zap = e.currentTarget;
       if (zap.getAttribute("aria-disabled") === "true") { e.preventDefault(); return; }
       if (!vitrineAtual.whatsapp) { e.preventDefault(); window.SDPedidos.pedirContato({ prestador: dadosPrestador(), categoria: categoriaVisita, servicoNome: servicoNome() }); return; }

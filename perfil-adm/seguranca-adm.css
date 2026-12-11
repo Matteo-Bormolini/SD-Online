@@ -67,3 +67,7 @@
 .seg-detalhes > summary::before, .seg-sinal > summary::before { content: "▸"; display: inline-block; width: 1rem; color: var(--cor-texto-secundario); }
 .seg-detalhes[open] > summary::before, .seg-sinal[open] > summary::before { content: "▾"; }
 .seg-secao > .btn { margin-top: .5rem; }
+/* v0.9.7: UID do adm (para MASTER_UID) */
+.seg-uid { margin-top: .75rem; }
+.seg-uid-linha { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.seg-uid-linha input { flex: 1 1 18rem; min-width: 0; font-family: ui-monospace, monospace; font-size: .85rem; }

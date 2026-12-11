@@ -52,3 +52,7 @@ Define o que cada tipo de pessoa pode ver. Regra: **cada um vê só o que precis
 - 🟠 **v0.9.7 (11/12/2026):** hierarquia, registro do adm, sessões, limites por dia, tipo real das fotos, denúncias nas regras e Baixar meus dados. Testado com banco falso (50/50) e acessibilidade (axe 0); **falta o teste com as regras reais publicadas**.
 - ⬜ **Ciclo 5:** revisão completa (US32–US34) e os itens ⬜ restantes.
 - Esta página termina no **Ciclo 5**. O Ciclo 6 (lançamento) não tem itens dela.
+
+## v0.9.7 — funcionários
+Perfis novos: `equipe-prestador` e `equipe-cnpj` (login próprio ligado à conta CNPJ por convite). Páginas: `perfil-equipe` (o próprio funcionário) e `convite` (aberta a todos; o convite só funciona com o e-mail convidado). O que cada funcionário faz depende das permissões que o dono liga (`contatos`, `avaliacoes`) e quem confere é o banco (regras, área 01c).
+

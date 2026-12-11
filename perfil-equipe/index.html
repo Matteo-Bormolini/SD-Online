@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<!-- Segurança (CSP): só carrega o que está nesta lista. Explicação e como mudar: seguranca/csp.md -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tiles.openfreemap.org; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com https://viacep.com.br https://brasilapi.com.br https://open.cnpja.com https://publica.cnpj.ws https://servicodados.ibge.gov.br https://nominatim.openstreetmap.org https://tiles.openfreemap.org https://cdn.jsdelivr.net; worker-src 'self' blob:; child-src blob:; frame-src https://plataforma-sdonline.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="../manifest.webmanifest"><!-- v0.9.7: "Adicionar à Tela de Início" (avisos no iPhone) -->
+<!-- v0.9.5 VELOCIDADE: o Firebase começa a baixar JUNTO com a página (antes esperava o firebase.js).
+     Mesma versão do firebase/firebase.js (12.14.0) ← se trocar lá, troque aqui. -->
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><!-- login: confere a conta ao abrir -->
+<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><!-- login: renova o acesso (a cada 1 h) -->
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><!-- banco de dados -->
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore-lite.js">
+<link rel="modulepreload" href="../firebase/firebase.js">
+<meta name="robots" content="noindex">   <!-- não aparece no Google -->
+<title>Seu acesso de funcionário — S.D Serviços Digitais</title>
+<link rel="preload" href="../configuracoes/fontes/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../configuracoes/base.css">
+<link rel="stylesheet" href="../navbar/navbar.css">
+<link rel="stylesheet" href="../rodape/rodape.css">
+<link rel="stylesheet" href="../componentes/formulario/formulario.css">
+<link rel="stylesheet" href="../componentes/equipe/equipe.css">
+<link rel="stylesheet" href="../componentes/pedidos/pedidos.css">
+<script src="../seguranca/acesso.js" defer></script>
+<script src="../configuracoes/config.js" defer></script>
+<script src="../navbar/navbar.js" defer></script>
+<script src="../rodape/rodape.js" defer></script>
+<script src="../componentes/utilidades/utilidades.js" defer></script>
+<script src="../componentes/confirmacao/confirmacao.js" defer></script>
+<script src="perfil-equipe.js" defer></script>
+<!-- Firebase (login e banco). Sempre o ÚLTIMO script, com type="module" -->
+<script type="module" src="../firebase/firebase.js"></script>
+</head>
+<body data-pagina="perfil" data-recurso="perfil-equipe" data-logado="nao" data-tipo="" data-raiz="../">
+<header id="sd-navbar"></header>
+<main id="conteudo" class="pagina">
+  <!-- v0.9.7 · Perfil do funcionário (login próprio ligado à conta CNPJ) -->
+  <section class="eq-cartao" aria-labelledby="pe-titulo">
+    <h1 id="pe-titulo">Seu acesso de funcionário</h1>
+    <p id="pe-estado" class="mensagem info" role="status" aria-live="polite">Carregando…</p>
+    <div id="pe-conteudo" hidden>
+      <p>Você faz parte da equipe de <strong id="pe-empresa"></strong>. <span class="eq-chip" id="pe-situacao"></span></p>
+      <h2>O que você pode fazer</h2>
+      <ul class="eq-lista-perm" id="pe-permissoes"></ul>
+      <div class="eq-acoes" id="pe-atalhos"></div>
+      <div id="pe-em-orcamento"></div>
+    </div>
+  </section>
+
+  <section class="eq-cartao" aria-labelledby="pe-dados-titulo">
+    <h2 id="pe-dados-titulo">Seus dados</h2>
+    <form id="pe-form" novalidate>
+      <div class="campo"><label for="pe-nome">Nome</label><input type="text" id="pe-nome" autocomplete="name" maxlength="120" required></div>
+      <div class="campo"><label for="pe-whats">WhatsApp (opcional)</label><input type="tel" id="pe-whats" autocomplete="tel" inputmode="tel" maxlength="16" aria-describedby="pe-whats-dica"><span class="dica" id="pe-whats-dica">Vai junto nos orçamentos que você enviar a clientes que pediram contato pelo site.</span></div>
+      <div class="campo"><label for="pe-email">E-mail</label><input type="email" id="pe-email" readonly></div>
+      <button type="submit" class="btn btn-principal" id="pe-salvar">Salvar</button>
+      <div id="pe-msg" class="mensagem" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <!-- id "perfil-privacidade": os avisos no celular (firebase/push.js) entram logo depois -->
+  <section class="eq-cartao perfil-privacidade" id="perfil-privacidade" aria-labelledby="pe-priv-titulo">
+    <h2 id="pe-priv-titulo">Privacidade e segurança</h2>
+    <p class="nota">Baixe uma cópia dos seus dados ou desconecte os outros aparelhos (e troque a senha) se desconfiar de alguém.</p>
+    <div class="eq-acoes"><button type="button" class="btn btn-pequeno" id="pe-baixar">Baixar meus dados</button>
+      <button type="button" class="btn btn-pequeno" id="pe-sair-outros">Sair dos outros aparelhos</button></div>
+    <div id="pe-priv-msg" class="mensagem" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="eq-cartao" aria-labelledby="pe-excluir-titulo">
+    <h2 id="pe-excluir-titulo">Sair da equipe</h2>
+    <p class="nota">Apaga seu acesso e seus dados. Os contatos e orçamentos continuam com a empresa.</p>
+    <button type="button" class="btn btn-perigo" id="pe-excluir">Sair da equipe e excluir meu acesso</button>
+    <div id="pe-excluir-msg" class="mensagem" role="alert"></div>
+  </section>
+</main>
+<footer id="sd-rodape"></footer>
+</body>
+</html>

@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <!-- Segurança (CSP): só carrega o que está nesta lista. Explicação e como mudar: seguranca/csp.md -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tiles.openfreemap.org https://www.google.com; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://viacep.com.br https://brasilapi.com.br https://open.cnpja.com https://publica.cnpj.ws https://servicodados.ibge.gov.br https://nominatim.openstreetmap.org https://tiles.openfreemap.org https://cdn.jsdelivr.net; worker-src 'self' blob:; child-src blob:; frame-src https://plataforma-sdonline.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tiles.openfreemap.org https://www.google.com; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com https://viacep.com.br https://brasilapi.com.br https://open.cnpja.com https://publica.cnpj.ws https://servicodados.ibge.gov.br https://nominatim.openstreetmap.org https://tiles.openfreemap.org https://cdn.jsdelivr.net; worker-src 'self' blob:; child-src blob:; frame-src https://plataforma-sdonline.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="../manifest.webmanifest"><!-- v0.9.7: "Adicionar à Tela de Início" (avisos no iPhone) -->
 <!-- v0.9.5 VELOCIDADE: o Firebase começa a baixar JUNTO com a página (antes esperava o firebase.js).
      Mesma versão do firebase/firebase.js (12.14.0) ← se trocar lá, troque aqui. -->
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><!-- login: confere a conta ao abrir -->
@@ -150,6 +151,10 @@
         <tr><th scope="row">Sinais de fraude: a moderação cruza, na própria tela, telefone, endereço, data de criação da conta, datas do serviço e denúncias (nada novo é gravado)</th><td data-rotulo="Para quê">Encontrar avaliações falsas, contas repetidas e golpes</td><td data-rotulo="Quem vê">A moderação</td><td data-rotulo="Base legal">Legítimo interesse (prevenção a fraudes)</td></tr>
         <tr><th scope="row">Prestador e Cliente CNPJ: consulta pública do CNPJ na Receita (situação e nome) feita pela administração</th><td data-rotulo="Para quê">Conferir antes de dar o selo “Verificado”</td><td data-rotulo="Quem vê">A administração</td><td data-rotulo="Base legal">Legítimo interesse</td></tr>
         <tr><th scope="row">Prestador: tempo de resposta (mediana de quanto tempo leva para responder aos contatos, calculada pela administração com as datas dos contatos)</th><td data-rotulo="Para quê">Ajudar o cliente a escolher</td><td data-rotulo="Quem vê">Clientes com conta e a administração (só aparece com 3 ou mais respostas)</td><td data-rotulo="Base legal">Legítimo interesse</td></tr>
+        <tr><th scope="row">Funcionário de empresa (conta ligada a um CNPJ por convite): nome, e-mail, WhatsApp (opcional), empresa e permissões</th><td data-rotulo="Para quê">Dar acesso ao funcionário só ao que o responsável liberar</td><td data-rotulo="Quem vê">O funcionário, o responsável pela empresa e a administração</td><td data-rotulo="Base legal">Execução de contrato</td></tr>
+        <tr><th scope="row">Convite de funcionário: e-mail convidado, empresa, permissões e prazo (7 dias)</th><td data-rotulo="Para quê">Enviar e conferir o convite</td><td data-rotulo="Quem vê">O responsável pela empresa, quem tem o link e a administração</td><td data-rotulo="Base legal">Execução de contrato</td></tr>
+        <tr><th scope="row">Anti-spam: último contato novo de cada cliente com cada prestador em cada tipo de serviço (só códigos das contas, tipo de serviço e data)</th><td data-rotulo="Para quê">Impedir contatos repetidos em menos de 7 dias</td><td data-rotulo="Quem vê">A administração</td><td data-rotulo="Base legal">Legítimo interesse (segurança)</td></tr>
+        <tr><th scope="row">Avisos no celular (só se você ligar): código do aparelho dado pelo navegador, tipo de navegador e data</th><td data-rotulo="Para quê">Enviar avisos de contato, orçamento e resposta</td><td data-rotulo="Quem vê">Ninguém na tela; o servidor de avisos usa para enviar</td><td data-rotulo="Base legal">Consentimento (você liga e desliga em cada aparelho)</td></tr>
         <tr><th scope="row">Mensagens ao Suporte (por e-mail)</th><td data-rotulo="Para quê">Responder dúvidas, denúncias e pedidos</td><td data-rotulo="Quem vê">A administração</td><td data-rotulo="Base legal">Execução de contrato</td></tr>
         <tr><th scope="row">Localização do aparelho (GPS), só quando você toca no botão da busca e permite no navegador</th><td data-rotulo="Para quê">Mostrar prestadores perto de você</td><td data-rotulo="Quem vê">Ninguém: é usada na hora e não é salva</td><td data-rotulo="Base legal">Consentimento</td></tr>
         <tr><th scope="row">Endereço IP e dados do navegador</th><td data-rotulo="Para quê">Segurança e prevenção de abuso no login e na hospedagem</td><td data-rotulo="Quem vê">Os serviços do item 5 (a S.D não grava registros de acesso próprios)</td><td data-rotulo="Base legal">Legítimo interesse</td></tr>
@@ -196,6 +201,8 @@
         <tr><th scope="row">CNPJá e CNPJ.ws</th><td data-rotulo="Para quê">Consulta pública do CNPJ do prestador</td><td data-rotulo="O que recebe">O CNPJ</td></tr>
         <tr><th scope="row">OpenStreetMap (Nominatim)</th><td data-rotulo="Para quê">Calcular o ponto do endereço no mapa</td><td data-rotulo="O que recebe">Rua, número, cidade e UF, sem nome</td></tr>
         <tr><th scope="row">OpenFreeMap e jsDelivr</th><td data-rotulo="Para quê">Desenhar o mapa</td><td data-rotulo="O que recebe">A área do mapa que você vê</td></tr>
+        <tr><th scope="row">Cloudflare Workers</th><td data-rotulo="Para quê">Servidor que envia os avisos no celular e apaga o que passou do prazo</td><td data-rotulo="O que recebe">Código das contas que recebem o aviso, tipo do aviso, nome do serviço e códigos dos aparelhos (na hora; não guarda)</td></tr>
+        <tr><th scope="row">Firebase Cloud Messaging (Google) e serviço de avisos do navegador (Google, Apple, Microsoft ou Mozilla)</th><td data-rotulo="Para quê">Entregar o aviso no aparelho</td><td data-rotulo="O que recebe">Código do aparelho e o texto do aviso (tipo e serviço, sem nome nem telefone)</td></tr>
         <tr><th scope="row">WhatsApp (Meta)</th><td data-rotulo="Para quê">Conversa entre cliente e prestador</td><td data-rotulo="O que recebe">Ao tocar no botão você sai da S.D; vale a política do WhatsApp</td></tr>
       </tbody>
     </table>
@@ -214,7 +221,11 @@
       <thead><tr><th scope="col">Dado</th><th scope="col">Prazo</th></tr></thead>
       <tbody>
         <tr><th scope="row">Conta e perfil (com o último acesso e a suspensão, se houver)</th><td data-rotulo="Prazo">Enquanto a conta existir</td></tr>
-        <tr><th scope="row">Cadastro que não confirmou o e-mail</th><td data-rotulo="Prazo">Pode ser apagado a qualquer momento</td></tr>
+        <tr><th scope="row">Cadastro e login que não confirmaram o e-mail</th><td data-rotulo="Prazo">7 dias</td></tr>
+        <tr><th scope="row">Convite de funcionário</th><td data-rotulo="Prazo">7 dias ou até ser aceito ou cancelado</td></tr>
+        <tr><th scope="row">Anti-spam (último contato novo)</th><td data-rotulo="Prazo">30 dias</td></tr>
+        <tr><th scope="row">Aparelhos com avisos no celular</th><td data-rotulo="Prazo">Até você desligar, o aparelho deixar de aceitar ou a conta ser excluída</td></tr>
+        <tr><th scope="row">Acesso de funcionário</th><td data-rotulo="Prazo">Até o funcionário excluir o acesso ou o responsável remover (a conta sem empresa pode ser excluída por ele a qualquer momento)</td></tr>
         <tr><th scope="row">Contatos, pedidos e orçamentos (e as fotos ligadas a eles)</th><td data-rotulo="Prazo">Até 1 ano</td></tr>
         <tr><th scope="row">Avisos do sino</th><td data-rotulo="Prazo">30 dias</td></tr>
         <tr><th scope="row">Denúncias</th><td data-rotulo="Prazo">Até 1 ano (para analisar casos repetidos e proteger os usuários), mesmo se a conta de quem denunciou for excluída</td></tr>
@@ -225,7 +236,7 @@
       </tbody>
     </table>
     <ul>
-      <li>Os prazos de 1 ano e 30 dias são aplicados quando alguém usa o site depois do prazo; ainda não há limpeza automática no servidor.</li>
+      <li>Uma rotina automática no servidor (Cloudflare) apaga, várias vezes por dia, o que passou do prazo, sem depender de alguém abrir o site. O que vence pode levar até 1 dia para sumir.</li>
       <li><strong>Excluir perfil</strong> apaga na hora: perfil, login, reserva do CPF/CNPJ, cartão do prestador, fotos, contatos, avisos e avaliações (as que o cliente fez ou as que o prestador recebeu). Um serviço em andamento que também é da outra parte pode ficar até completar 1 ano.</li>
       <li>No login, as cópias de segurança do Google somem em até 180 dias.</li>
       <li>Só guardamos dados por mais tempo quando a lei exigir ou para defesa em processo.</li>
@@ -269,6 +280,8 @@
         <tr><th scope="row">Tipo de conta e primeiro nome</th><td data-rotulo="Para quê">Mostrar o menu certo</td><td data-rotulo="Por quanto tempo">Até sair</td></tr>
         <tr><th scope="row">Tema claro ou escuro</th><td data-rotulo="Para quê">Lembrar sua escolha</td><td data-rotulo="Por quanto tempo">Até você mudar</td></tr>
         <tr><th scope="row">Rascunhos e escolhas da página (Suporte, controles, avisos adiados)</th><td data-rotulo="Para quê">Não perder o que você fez</td><td data-rotulo="Por quanto tempo">Até fechar a aba</td></tr>
+        <tr><th scope="row">Avisos no celular: código deste aparelho e o programa que mostra o aviso (service worker)</th><td data-rotulo="Para quê">Receber e desligar os avisos neste aparelho</td><td data-rotulo="Por quanto tempo">Até você desligar</td></tr>
+        <tr><th scope="row">Convite de funcionário em andamento</th><td data-rotulo="Para quê">Voltar ao convite depois de confirmar o e-mail</td><td data-rotulo="Por quanto tempo">Até aceitar o convite</td></tr>
         <tr><th scope="row">Cópia das divulgações da página inicial</th><td data-rotulo="Para quê">Abrir a página mais rápido</td><td data-rotulo="Por quanto tempo">Atualizada a cada visita</td></tr>
       </tbody>
     </table>

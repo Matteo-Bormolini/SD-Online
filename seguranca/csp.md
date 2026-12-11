@@ -16,7 +16,7 @@ O GitHub Pages não deixa configurar o servidor, então vai na própria página.
 | `style-src` | 'self' https://cdn.jsdelivr.net |
 | `img-src` | 'self' data: blob: https://tiles.openfreemap.org https://www.google.com |
 | `font-src` | 'self' |
-| `connect-src` | 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://viacep.com.br https://brasilapi.com.br https://open.cnpja.com https://publica.cnpj.ws https://servicodados.ibge.gov.br https://nominatim.openstreetmap.org https://tiles.openfreemap.org https://cdn.jsdelivr.net |
+| `connect-src` | 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com https://viacep.com.br https://brasilapi.com.br https://open.cnpja.com https://publica.cnpj.ws https://servicodados.ibge.gov.br https://nominatim.openstreetmap.org https://tiles.openfreemap.org https://cdn.jsdelivr.net |
 | `worker-src` | 'self' blob: |
 | `child-src` | blob: |
 | `frame-src` | https://plataforma-sdonline.firebaseapp.com |
@@ -38,3 +38,7 @@ O GitHub Pages não deixa configurar o servidor, então vai na própria página.
 
 ## Limites (GitHub Pages)
 - `frame-ancestors` (impedir o site dentro de outro site) e relatório de bloqueios **não funcionam** pela página; só com servidor próprio (pós-MVP).
+
+## v0.9.7 — avisos no celular
+- `connect-src` ganhou `firebaseinstallations.googleapis.com` e `fcmregistrations.googleapis.com` (Firebase Cloud Messaging: registrar o aparelho para receber avisos).
+- O arquivo `firebase-messaging-sw.js` (na raiz) é o "service worker" que mostra o aviso. Ele não carrega nada de fora.

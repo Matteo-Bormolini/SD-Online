@@ -1,13 +1,15 @@
 {
   "descricao": "Regras de acesso da S.D para o SERVIDOR. Manter igual a seguranca/acesso.js (versão da tela).",
-  "versao": 6,
+  "versao": 7,
   "regra_padrao": "negar",
   "perfis": [
     "visitante",
     "cliente-cpf",
     "cliente-cnpj",
     "prestador",
-    "adm"
+    "adm",
+    "equipe-prestador",
+    "equipe-cnpj"
   ],
   "recursos": {
     "inicio": [
@@ -25,11 +27,13 @@
     "clientes": [
       "cliente-cpf",
       "cliente-cnpj",
-      "adm"
+      "adm",
+      "equipe-cnpj"
     ],
     "prestador": [
       "prestador",
-      "adm"
+      "adm",
+      "equipe-prestador"
     ],
     "login-cadastro": [
       "visitante"
@@ -38,13 +42,17 @@
       "cliente-cpf",
       "cliente-cnpj",
       "prestador",
-      "adm"
+      "adm",
+      "equipe-prestador",
+      "equipe-cnpj"
     ],
     "sair": [
       "cliente-cpf",
       "cliente-cnpj",
       "prestador",
-      "adm"
+      "adm",
+      "equipe-prestador",
+      "equipe-cnpj"
     ],
     "perfil-adm": [
       "adm"
@@ -64,13 +72,24 @@
     "perfil-prestador-publico": [
       "cliente-cpf",
       "cliente-cnpj",
-      "adm"
+      "adm",
+      "equipe-cnpj"
     ],
     "avaliacoes": [
       "cliente-cpf",
       "cliente-cnpj",
       "prestador",
+      "adm",
+      "equipe-prestador",
+      "equipe-cnpj"
+    ],
+    "perfil-equipe": [
+      "equipe-prestador",
+      "equipe-cnpj",
       "adm"
+    ],
+    "convite": [
+      "*"
     ]
   },
   "dados": {
@@ -104,6 +123,14 @@
     "adm": {
       "proprio": "todos os campos",
       "outros": "nenhum"
+    },
+    "equipe-prestador": {
+      "proprio": "nome, e-mail e WhatsApp",
+      "empresa": "contatos, orçamentos e avisos da empresa (se liberado) · avaliações recebidas (se liberado)"
+    },
+    "equipe-cnpj": {
+      "proprio": "nome, e-mail e WhatsApp",
+      "empresa": "pedidos e avisos da empresa (se liberado) · busca como cliente · não confirma serviço nem avalia"
     }
   },
   "senha": "Nunca exibida para ninguém (nem para o adm). Guardar somente o hash no servidor.",
@@ -132,6 +159,7 @@
       "divulgacoes": "comunicados, anúncios, eventos e grupos",
       "indicadores": "números do site e tempo de resposta",
       "registro": "ver o registro de ações de todos os adms"
-    }
+    },
+    "funcionario": "equipe-prestador / equipe-cnpj: login próprio ligado à conta CNPJ por convite (equipes/{empresa}_{funcionario}); o dono liga 'contatos' e 'avaliacoes' (só prestador); equipe, perfil, CNPJ, confirmar serviço, avaliar e excluir conta são só do dono"
   }
 }

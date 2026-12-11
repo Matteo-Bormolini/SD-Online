@@ -60,6 +60,16 @@
       <section class="seg-secao" aria-labelledby="seg-t-voce">
         <h3 id="seg-t-voce">Seu acesso</h3>
         <div id="seg-voce"></div>
+        <div class="seg-uid" id="seg-uid" hidden>
+          <p class="nota">Seu código de usuário (UID). É ele que vai nas regras do banco (<code>MASTER_UID</code>) para esta conta ser o Master. Não é senha.</p>
+          <div class="seg-uid-linha"><input type="text" id="seg-uid-campo" readonly aria-label="Seu UID"><button type="button" class="btn btn-pequeno" id="seg-uid-copiar">Copiar UID</button></div>
+        </div>
+      </section>
+      <section class="seg-secao" aria-labelledby="seg-t-rotinas">
+        <h3 id="seg-t-rotinas">Rotinas automáticas (servidor)</h3>
+        <p class="nota">Avisos no celular (a cada minuto) e limpeza do que passou do prazo (a cada hora). Rodam no Cloudflare, sem depender de alguém abrir o site. Como ligar: <code>servidor/README.md</code>.</p>
+        <div id="seg-rotinas"><p class="nota">Carregando…</p></div>
+        <button type="button" class="btn btn-pequeno" id="seg-rotinas-atualizar">Atualizar</button>
       </section>
       <section class="seg-secao" id="seg-equipe" aria-labelledby="seg-t-equipe" hidden>
         <h3 id="seg-t-equipe">Equipe (só o Master)</h3>
@@ -107,6 +117,13 @@
     raiz.querySelector("#seg-sinais-procurar").addEventListener("click", procurarSinais);
     raiz.querySelector("#seg-reg-atualizar").addEventListener("click", () => carregarRegistros(true));
     raiz.querySelector("#seg-reg-csv").addEventListener("click", baixarCsv);
+    raiz.querySelector("#seg-rotinas-atualizar").addEventListener("click", carregarRotinas);
+    raiz.querySelector("#seg-uid-copiar").addEventListener("click", async (ev) => {
+      const campo = raiz.querySelector("#seg-uid-campo");
+      try { await navigator.clipboard.writeText(campo.value); ev.target.textContent = "Copiado"; }
+      catch (_) { campo.select(); document.execCommand && document.execCommand("copy"); ev.target.textContent = "Copiado"; }
+      setTimeout(() => { ev.target.textContent = "Copiar UID"; }, 2500);
+    });
     let espera;
     raiz.querySelector("#seg-reg-busca").addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(desenharRegistros, 200); });
     raiz.querySelector("#seg-adms").addEventListener("click", aoClicarAdm);
@@ -125,6 +142,35 @@
       ${papel.semPermissoes ? '<p class="mensagem atencao">O Master ainda não liberou nenhuma permissão para esta conta. Enquanto isso, você só vê esta aba e o seu perfil.</p>' : ""}
       <ul class="seg-permissoes">${linhas}</ul>
       <p class="nota">Proteções do painel: entrar de novo com a senha a cada ${esc(String((window.SDFirebase && window.SDFirebase.DIAS_SESSAO_ADM) || 30))} dias · excluir conta, mudar permissões e comandos do site pedem a senha de novo (vale ${esc(String(R().MINUTOS_CONFIRMAR_SENHA))} minutos) · toda ação fica no registro abaixo.</p>`;
+  }
+
+  /* ---------- 5b. UID E ROTINAS AUTOMÁTICAS (v0.9.7) ---------- */
+  async function desenharUid() {
+    const d = window.SDFirebase ? await window.SDFirebase.meusDados().catch(() => null) : null;
+    if (!d) return;
+    raiz.querySelector("#seg-uid-campo").value = d.uid;
+    raiz.querySelector("#seg-uid").hidden = false;
+  }
+  const quandoTxt = (iso) => {
+    const ms = iso ? (typeof iso === "string" ? Date.parse(iso) : (iso.toMillis ? iso.toMillis() : 0)) : 0;
+    if (!ms) return "nunca";
+    const min = Math.round((Date.now() - ms) / 60000);
+    const data = new Date(ms).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    return min < 1 ? `agora (${data})` : min < 120 ? `há ${min} min (${data})` : data;
+  };
+  async function carregarRotinas() {
+    const alvo = raiz.querySelector("#seg-rotinas");
+    try {
+      const { push, limpeza } = await R().lerRotinas();
+      const pushMs = push && push.verificadoEm ? (typeof push.verificadoEm === "string" ? Date.parse(push.verificadoEm) : push.verificadoEm.toMillis()) : 0;
+      const parado = !pushMs || Date.now() - pushMs > 20 * 60000;
+      const ultimas = limpeza && limpeza.ultimas ? Object.entries(limpeza.ultimas).map(([nome, u]) =>
+        `<li>${esc(nome)}: ${esc(quandoTxt(u.em))} · ${esc(String(u.apagados || 0))} apagado(s)${u.erro ? ` · <strong>erro:</strong> ${esc(u.erro)}` : ""}</li>`).join("") : "";
+      alvo.innerHTML = `
+        <p class="${parado ? "mensagem atencao" : ""}"><strong>Avisos no celular:</strong> ${push ? `servidor conferiu ${esc(quandoTxt(push.verificadoEm))}` : "ainda não ligado"}${push && push.enviadoEm ? ` · último envio ${esc(quandoTxt(push.enviadoEm))} (${esc(String(push.enviados || 0))} enviado(s), ${esc(String(push.erros || 0))} erro(s))` : ""}${parado ? " — confira o Worker no Cloudflare (servidor/README.md)." : ""}</p>
+        <p><strong>Limpeza automática:</strong> ${limpeza ? `última ${esc(quandoTxt(limpeza.ultimaEm))} · ${esc(limpeza.tarefa || "")}` : "ainda não ligada"}</p>
+        ${ultimas ? `<details class="seg-detalhes"><summary>Última vez de cada tarefa</summary><ul>${ultimas}</ul></details>` : ""}`;
+    } catch (e) { alvo.innerHTML = `<p class="mensagem erro">${esc(textoErro(e))}</p>`; }
   }
 
   /* ---------- 6. EQUIPE (Master) ---------- */
@@ -393,6 +439,8 @@
       papel = await R().papel();
       if (!montado) montar();
       desenharVoce();
+      desenharUid();
+      carregarRotinas();
       raiz.querySelector("#seg-equipe").hidden = !papel.master;
       raiz.querySelector("#seg-denuncias").hidden = !R().pode("moderar");
       raiz.querySelector("#seg-sinais").hidden = !R().pode("moderar");

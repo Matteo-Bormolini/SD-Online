@@ -85,10 +85,13 @@ Lista completa: [`docs/backlog.md`](docs/backlog.md). **Regra do MVP: nada pago.
 | [`perfil-cliente-cpf/`](perfil-cliente-cpf/) · [`perfil-cliente-cnpj/`](perfil-cliente-cnpj/) · [`perfil-prestador/`](perfil-prestador/) · [`perfil-adm/`](perfil-adm/) | Perfis |
 | [`localizar-prestador/`](localizar-prestador/) | Cliente encontra prestadores |
 | [`seus-servicos/`](seus-servicos/) | Seus Serviços: quadro de contatos e orçamentos do prestador |
+| [`convite/`](convite/) · [`perfil-equipe/`](perfil-equipe/) | Convite e perfil de **funcionário** de empresa (login próprio ligado à conta CNPJ) |
+| [`servidor/`](servidor/) | Servidor grátis (Cloudflare) dos **avisos no celular** e da **limpeza automática** (passo a passo no README) |
 | [`avaliacoes/`](avaliacoes/) | Avaliações por área do serviço: avaliar, ver, responder |
 | [`suporte/`](suporte/) | Dúvidas, sugestões, perguntas frequentes e dicas |
 | [`politica-privacidade/`](politica-privacidade/) | Termos de Uso e Política de Privacidade (com aceite no cadastro e pop-up) |
 | [`fotos/`](fotos/) · [`modelo-pagina/`](modelo-pagina/) · [`chaves-api/`](chaves-api/) | Imagens, modelo de página nova e modelo de chaves |
+| `firebase-messaging-sw.js` · `manifest.webmanifest` (raiz) | Mostra os avisos no celular · permite "Adicionar à Tela de Início" (avisos no iPhone) |
 | [`docs/`](docs/) | Backlog, decisões, versões, testes e guia técnico |
 
 ## Parte técnica

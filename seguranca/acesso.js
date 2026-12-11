@@ -14,15 +14,19 @@
      v0.9.7 · Hierarquia: Cliente (cliente-cpf) · Empresa (cliente-cnpj) · Prestador · Administrador (adm)
      · Administrador Master (adm cujo UID está nas regras do banco). As PERMISSÕES de cada adm
      (contas, excluir, moderar, comandos, divulgacoes, indicadores, registro) ficam em usuarios/{uid}.permissoes,
-     só o Master muda, e quem confere é o banco (firebase/firestore.rules). Lista: seguranca/permissoes.json → hierarquia. */
+     só o Master muda, e quem confere é o banco (firebase/firestore.rules). Lista: seguranca/permissoes.json → hierarquia.
+     v0.9.7 · Funcionário (equipe-prestador / equipe-cnpj): login próprio ligado à conta CNPJ por convite.
+     Age em nome da empresa SÓ no que o dono liberar (contatos e orçamentos · responder avaliações). */
   const PERFIS = {
     "visitante":    "Visitante",
     "cliente-cpf":  "Cliente CPF",
     "cliente-cnpj": "Cliente CNPJ",
     "prestador":    "Prestador",
-    "adm":          "Administrador"
+    "adm":          "Administrador",
+    "equipe-prestador": "Funcionário (prestador)",
+    "equipe-cnpj":      "Funcionário (empresa)"
   };
-  const LOGADOS = ["cliente-cpf", "cliente-cnpj", "prestador", "adm"];
+  const LOGADOS = ["cliente-cpf", "cliente-cnpj", "prestador", "adm", "equipe-prestador", "equipe-cnpj"];
 
   /* ---------- 2. RECURSO → PERFIS QUE PODEM ACESSAR ("*" = todos) ----------
      Os nomes dos itens do menu são os mesmos "id" de configuracoes/config.js. */
@@ -34,9 +38,9 @@
     "suporte":   ["*"],
     // "Serviços" (buscar prestadores e pedir orçamento) — só clientes (e adm para suporte).
     // O prestador NUNCA vê: não pode conhecer dados dos concorrentes.
-    "clientes":  ["cliente-cpf", "cliente-cnpj", "adm"],
+    "clientes":  ["cliente-cpf", "cliente-cnpj", "adm", "equipe-cnpj"],
     // "Seus Serviços" (quadro de contatos, orçamentos e serviços) — só prestador (e adm)
-    "prestador": ["prestador", "adm"],
+    "prestador": ["prestador", "adm", "equipe-prestador"],
     // Conta
     "login-cadastro": ["visitante"],
     "meu-perfil":     LOGADOS,
@@ -47,7 +51,10 @@
     "perfil-cliente-cnpj": ["cliente-cnpj", "adm"],
     "perfil-prestador":    ["prestador", "adm"],
     // Perfil do prestador visto pelo CLIENTE (só dados públicos, ?visao=cliente)
-    "perfil-prestador-publico": ["cliente-cpf", "cliente-cnpj", "adm"],
+    "perfil-prestador-publico": ["cliente-cpf", "cliente-cnpj", "adm", "equipe-cnpj"],
+    // v0.9.7: funcionários (perfil próprio) e página do convite (abre com ou sem login)
+    "perfil-equipe": ["equipe-prestador", "equipe-cnpj", "adm"],
+    "convite":       ["*"],
     // Avaliações (v0.8.5: páginas solicitacao/ e interruptores/ apagadas)
     "avaliacoes":  LOGADOS
   };

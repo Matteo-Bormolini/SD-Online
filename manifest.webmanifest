@@ -1,0 +1,15 @@
+{
+  "name": "S.D Serviços Digitais",
+  "short_name": "S.D",
+  "description": "Encontre prestadores de serviço perto de você e peça orçamentos.",
+  "lang": "pt-BR",
+  "start_url": "./home/index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#800000",
+  "icons": [
+    { "src": "fotos/marca/icone-app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "fotos/marca/icone-app-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

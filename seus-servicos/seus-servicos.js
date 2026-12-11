@@ -57,6 +57,12 @@
     const T = await pedidosApi(), D = window.SDPedidosDados;
     if (!T || !D) { estado("Não foi possível carregar seus serviços agora. Recarregue a página."); return; }
     try { await D.carregar(); } catch (e) { estado("Não foi possível carregar seus serviços: " + D.mensagemErro(e)); return; }
+    // v0.9.7: funcionário sem "Contatos e orçamentos", pausado ou removido
+    const A = D.ator && D.ator();
+    if (A && A.funcionario && (A.removido || !A.ativo || D.semPermissao())) {
+      estado(D.mensagemErro({ code: A.removido || !A.ativo ? "EQUIPE_REMOVIDA" : "SEM_PERMISSAO_EQUIPE" }));
+      return;
+    }
     if (D.papel() !== "prestador") { estado("Esta página é só para contas de prestador."); return; }
 
     estado("");
