@@ -236,3 +236,11 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 | Onde registrar acompanhante e nº de visitas (US48) | Avaliação · Serviços realizados · fechamento do pedido | Depois |
 | E-mail definitivo da S.D | Gmail próprio (sem hífen) · e-mail do domínio da S.D | Antes de divulgar |
 | Ícone do app em alta resolução | Arquivo de 1024 px ou mais (o atual tem 234 px; o de 512 px foi aumentado) | Antes do app (PWA) |
+
+## 11/12/2026 (parte 2) — v0.9.7: spam, funcionários, avisos no celular e limpeza
+- **Anti-spam nas regras (não só na tela):** contato novo do mesmo cliente com o mesmo prestador no mesmo tipo de serviço só depois de 7 dias ou com o anterior encerrado (`contatosPar/{cliente}_{prestador}_{tipo}`, muda no mesmo envio do contato). O aviso "novo contato" só toca de novo em 7 dias; os outros avisos, em 60 min. "Novo clique" grava no máximo 1 vez por hora. Tipo de serviço só da lista (ou vazio).
+- **Funcionários (Matteo, 11/12):** convite + login próprio ligado à conta principal (sem CPF). O dono libera por pessoa: **Contatos e orçamentos** e **Responder avaliações** (só prestador). Sempre só do dono: equipe, perfil, CNPJ, confirmar serviço, avaliar e excluir a conta. Convite vale 7 dias, limite de 10 por dia e 10 pessoas por conta (tela). Funcionário envia "Pedir contato" sem fotos.
+- **Avisos no celular (Matteo, 11/12):** Cloudflare Workers grátis (aviso em ~1 min) no lugar do GitHub Actions (5–15 min) e do Firebase Blaze (pago). O aviso mostra só o tipo e o serviço (sem nome nem telefone).
+- **Limpeza automática:** o TTL do Firestore exige conta de cobrança (Blaze) → descartado. A limpeza roda no mesmo Worker, 1 tarefa por hora. Logins que nunca confirmaram o e-mail são apagados em 7 dias (nunca quem tem perfil).
+- **Conta de serviço** só com 3 papéis (Datastore User, FCM API Admin, Firebase Authentication Admin), guardada só no Cloudflare (Segredo).
+

@@ -97,6 +97,17 @@
     // PRESTADOR: não vê a vitrine (outros prestadores, avaliações e trabalhos são
     // dados da concorrência). Tem Home própria (v0.8.2): home/home-prestador.js.
     if (ehPrestador) { montarPrestador(alvo, nome, previa); return; }
+    // v0.9.7: funcionário de empresa → atalhos do acesso dele (a empresa decide o que ele pode fazer)
+    if (tipo.startsWith("equipe-")) {
+      alvo.innerHTML = `
+      <section class="boas-vindas" aria-labelledby="ola-titulo">
+        <h1 id="ola-titulo">Olá${nome}!</h1>
+        <p>Você entrou com um acesso de funcionário. Veja o que a empresa liberou para você.</p>
+        <div class="atalhos"><a class="btn btn-principal" href="${esc(SD.urlPagina("perfilEquipe"))}">Abrir seu acesso</a>
+          ${tipo === "equipe-cnpj" ? `<a class="btn" href="${CAMINHOS.buscarPrestador}">Pedir orçamento</a>` : `<a class="btn" href="${CAMINHOS.seusServicos}">Seus Serviços</a>`}</div>
+      </section>`;
+      return;
+    }
 
     const atalhos = [
       `<a class="btn" href="${CAMINHOS.buscarPrestador}">Pedir orçamento</a>`,

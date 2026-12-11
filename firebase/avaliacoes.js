@@ -17,7 +17,7 @@
    Leituras (plano grátis): cliente/adm leem as mais novas de uma vez (LIMITES.lerTodas);
    o prestador lê as dele. Os filtros da página funcionam na tela, sem ler de novo.
    ===================================================================== */
-import { db, auth, pronto, meusDados, mensagemErro, COLECAO, comCota } from "./firebase.js";
+import { db, auth, pronto, meusDados, mensagemErro, COLECAO, comCota, ator, podeComo, erro } from "./firebase.js";
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, collection, query, where, orderBy, limit, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore-lite.js";
@@ -89,11 +89,13 @@ export async function daArea(categoria) {
   const r = await getDocs(query(collection(db, C.publica), where("categoria", "==", String(categoria)), limit(LIMITES.lerDaArea)));
   return r.docs.map(doDoc);
 }
-// Prestador logado: as que ele recebeu
+// Prestador logado: as que ele recebeu · v0.9.7: funcionário com "Responder avaliações" vê as da empresa
 export async function recebidas() {
   await pronto;
-  const u = exigirLogin();
-  return doPrestador(u.uid);
+  exigirLogin();
+  const a = await ator();
+  if (!podeComo(a, "avaliacoes")) throw erro("SEM_PERMISSAO_EQUIPE");
+  return doPrestador(a.uid);
 }
 // As que a pessoa logada fez (lidas uma a uma pelo id; as apagadas pelo prestador/adm somem)
 export async function minhas() {

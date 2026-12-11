@@ -17,9 +17,9 @@
    ===================================================================== */
 import { db, auth, pronto, meusDados, mensagemErro, COLECAO } from "./firebase.js";
 import {
-  doc, getDocs, updateDoc, writeBatch, collection, query, where, orderBy, limit, serverTimestamp, Timestamp, deleteField
+  doc, getDoc, getDocs, updateDoc, writeBatch, collection, query, where, orderBy, limit, serverTimestamp, Timestamp, deleteField
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore-lite.js";
-import { EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+import { exigirSenhaRecente, MINUTOS_CONFIRMAR_SENHA } from "./senha-recente.js";
 
 /* ---------- 1. CONFIGURAÇÃO ← MUDE AQUI junto com firebase/firestore.rules (área 00 e 01b) ---------- */
 export const PERMISSOES = {
@@ -31,7 +31,7 @@ export const PERMISSOES = {
   indicadores: { nome: "Indicadores",         oQueFaz: "Ver os números do site e publicar o tempo de resposta dos prestadores." },
   registro:    { nome: "Registro de todos",   oQueFaz: "Ver o registro de ações de todos os adms (cada adm sempre vê o próprio)." }
 };
-export const MINUTOS_CONFIRMAR_SENHA = 15;    // igual às regras (MINUTOS_CONFIRMAR_SENHA)
+export { MINUTOS_CONFIRMAR_SENHA };            // igual às regras (MINUTOS_CONFIRMAR_SENHA) · valor em firebase/senha-recente.js
 const ANOS_GUARDAR = 5;                       // registro guardado por 5 anos (apagarEm: referência para limpeza manual)
 // Nomes das ações para a tela (a chave vai para o banco)
 export const ACOES = {
@@ -111,68 +111,15 @@ export async function listarRegistros(max = 300) {
 }
 
 /* ---------- 4. CONFIRMAR A SENHA (ações críticas) ----------
-   Abre um pop-up do site pedindo a senha (o navegador pode preencher). A senha vai direto
-   para o Firebase (reautenticação) e não fica guardada em lugar nenhum. */
-function pedirSenha(motivo) {
-  return new Promise((ok) => {
-    const U = window.SDUtil;
-    const novo = (tag, atributos = {}, filhos = []) => {
-      const e = document.createElement(tag);
-      Object.entries(atributos).forEach(([k, v]) => e.setAttribute(k, v));
-      [].concat(filhos).forEach((f) => e.append(f));
-      return e;
-    };
-    const anterior = document.getElementById("sd-confirmar-senha");
-    if (anterior) anterior.remove();
-    const campo = novo("input", { type: "password", id: "sd-confirmar-senha-campo", autocomplete: "current-password", required: "" });
-    const msg = novo("div", { class: "mensagem", role: "alert" });
-    const confirmar = novo("button", { type: "submit", class: "btn btn-principal" }, ["Confirmar"]);
-    const cancelar = novo("button", { type: "button", class: "btn" }, ["Cancelar"]);
-    const form = novo("form", { novalidate: "" }, [
-      novo("div", { class: "campo" }, [novo("label", { for: "sd-confirmar-senha-campo" }, ["Sua senha"]), campo]),
-      msg, novo("div", { class: "modal-acoes" }, [cancelar, confirmar])
-    ]);
-    const janela = novo("dialog", { class: "modal", id: "sd-confirmar-senha", "aria-labelledby": "sd-confirmar-senha-titulo" }, [
-      novo("h2", { id: "sd-confirmar-senha-titulo" }, ["Confirme sua senha"]),
-      novo("p", {}, [`${motivo}. Por segurança, ações importantes pedem a senha de novo (vale por ${MINUTOS_CONFIRMAR_SENHA} minutos).`]),
-      form
-    ]);
-    let feito = false;
-    cancelar.addEventListener("click", () => janela.close());
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const senha = campo.value;
-      if (!senha) { msg.className = "mensagem atencao"; msg.textContent = "Digite a senha."; campo.focus(); return; }
-      confirmar.disabled = true;
-      try {
-        const u = auth.currentUser;
-        await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, senha));
-        await u.getIdToken(true);                     // o banco passa a ver a hora nova da senha
-        feito = true;
-        janela.close();
-      } catch (erro) {
-        confirmar.disabled = false;
-        campo.value = "";
-        msg.className = "mensagem erro";
-        msg.textContent = mensagemErro(erro);
-        campo.focus();
-      }
-    });
-    janela.addEventListener("close", () => { janela.remove(); ok(feito); }, { once: true });
-    document.body.append(janela);
-    if (U && U.ligarPopup) U.ligarPopup(janela);
-    janela.showModal();
-    campo.focus();
-  });
-}
-export async function exigirSenhaRecente(motivo) {
-  await pronto;
-  const u = auth && auth.currentUser;
-  if (!u) throw Object.assign(new Error("Sua sessão terminou. Entre de novo."), { code: "SEM_LOGIN" });
-  let login = 0;
-  try { login = Date.parse((await u.getIdTokenResult()).authTime) || 0; } catch (_) { /* pede a senha */ }
-  if (Date.now() - login < (MINUTOS_CONFIRMAR_SENHA - 1) * 60 * 1000) return;   // 1 min de folga
-  if (!(await pedirSenha(motivo))) throw Object.assign(new Error("Ação cancelada: a senha não foi confirmada."), { code: "CANCELADO" });
+   v0.9.7: o pop-up de senha passou para firebase/senha-recente.js (também usado pelo dono da conta
+   ao convidar e mudar funcionários). Aqui só repassa. */
+export { exigirSenhaRecente };
+
+/* ---------- 4b. ROTINAS AUTOMÁTICAS (v0.9.7): o servidor grava sistema/push e sistema/limpeza ---------- */
+export async function lerRotinas() {
+  const ler = async (id) => { const s = await getDoc(doc(db, COLECAO.sistema, id)).catch(() => null); return s && s.exists() ? s.data() : null; };
+  const [push, limpeza] = await Promise.all([ler("push"), ler("limpeza")]);
+  return { push, limpeza };
 }
 
 /* ---------- 5. EQUIPE (só o Master) ---------- */
@@ -222,7 +169,7 @@ export async function encerrarSessoesAdm(adm) {
 /* ---------- 6. PARA AS TELAS ---------- */
 window.SDRegistroAdm = Object.freeze({
   PERMISSOES, ACOES, MINUTOS_CONFIRMAR_SENHA, papel, pode, souMaster, exigir,
-  registrar, registrarSozinho, listarRegistros, exigirSenhaRecente,
+  registrar, registrarSozinho, listarRegistros, exigirSenhaRecente, lerRotinas,
   listarAdms, salvarPermissoes, suspenderAdm, encerrarSessoesAdm
 });
 document.dispatchEvent(new CustomEvent("sd:registro-adm-pronto"));

@@ -17,10 +17,14 @@
    LGPD: guarda só IDs, nome de exibição (primeiro nome ou nome da empresa),
    região, serviço, datas, situação e o orçamento. Nunca telefone do cliente,
    CPF/CNPJ ou conversa. Tudo é apagado 1 ano depois (apagarEm).
-   SEM SERVIDOR (grátis): prazos (10 dias, 1 ano) são conferidos quando
-   cliente ou prestador abre o site; as regras do banco conferem as datas.
+   Prazos (10 dias, 1 ano): conferidos quando cliente ou prestador abre o site e, desde a v0.9.7,
+   também pela rotina automática do servidor (servidor/cloudflare-worker.js), que apaga o vencido.
+   v0.9.7 · ANTI-SPAM imposto pelo BANCO (não só pela tela): contato NOVO com o mesmo prestador e o
+   mesmo tipo de serviço só depois de 7 dias ou com o anterior encerrado (contatosPar); o mesmo aviso
+   "novo contato" só toca de novo depois de 7 dias; "novo clique" no máximo 1 por hora.
+   v0.9.7 · Funcionários: agem em nome da EMPRESA (ator()), se o dono liberou "Contatos e orçamentos".
    ===================================================================== */
-import { db, auth, pronto, meusDados, mensagemErro, nomeCurto, COLECAO, comCota } from "./firebase.js";
+import { db, auth, pronto, meusDados, mensagemErro, nomeCurto, COLECAO, comCota, ator, podeComo, erro } from "./firebase.js";
 import {
   doc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, collection, query, where, limit,
   serverTimestamp, Timestamp, increment
@@ -31,6 +35,8 @@ export const REGRAS = {
   diasParaResponder: 10,        // prestador responde "Fez orçamento?" (depois: Expirou)
   diasAntiSpam: 7,              // mesmo cliente + mesmo prestador: 1 aviso a cada 7 dias
   diasGuardar: 365,             // tudo é apagado 1 ano depois
+  minutosNovoClique: 60,        // v0.9.7: "novo clique" no mesmo contato grava no máximo 1 vez por hora (regras)
+  diasGuardarPar: 30,           // v0.9.7: registro do anti-spam (contatosPar) é apagado em 30 dias
   diasAvisos: 30,               // avisos do sino são apagados em 30 dias
   lembretesCliente: [3, 7, 15], // dias depois do último orçamento sem "Fechei com este"
   // US13 — fotos do "Pedir contato": OPCIONAIS enquanto não houver Storage pago.
@@ -88,6 +94,13 @@ function exigirLogin() {
   return u;
 }
 const ehCliente = (tipo) => tipo === "cliente-cpf" || tipo === "cliente-cnpj";
+// v0.9.7: contato encerrado (libera um contato NOVO com o mesmo prestador no mesmo tipo de serviço)
+const FECHADAS = ["nao-orcou", "expirado", "nao-escolhido", "cancelado", "encerrado", "prestado"];
+// v0.9.7: tipo de serviço só da lista (as regras recusam outro valor); fora da lista = "" (sem tipo)
+const categoriaValida = (c) => {
+  const lista = (window.SD && window.SD.config && window.SD.config.categorias) || [];
+  return lista.some((x) => x.id === c) ? c : "";
+};
 
 // Como o cliente aparece para o prestador (mínimo: primeiro nome ou nome da empresa + região)
 function exibicaoCliente(eu) {
@@ -100,7 +113,7 @@ function exibicaoCliente(eu) {
 }
 
 /* ---------- 3. ESTADO (lista em memória da pessoa logada) ---------- */
-const estado = { lista: null, papel: null, carregando: null };
+const estado = { lista: null, papel: null, carregando: null, ator: null, semPermissao: false };
 const avisarMudanca = () => document.dispatchEvent(new CustomEvent("sd:pedidos-mudou", { detail: { lista: lista() } }));
 export const lista = () => (estado.lista ? estado.lista.map((o) => ({ ...o })) : []);
 function guardar(id, campos) {
@@ -121,12 +134,15 @@ export async function carregar(forcar = false) {
   if (estado.lista && !forcar) return lista();
   if (estado.carregando && !forcar) return estado.carregando;
   estado.carregando = (async () => {
-    const eu = await meusDados();
-    if (!eu) return [];
-    estado.papel = eu.tipo === "prestador" ? "prestador" : ehCliente(eu.tipo) ? "cliente" : null;
-    if (!estado.papel) { estado.lista = []; return []; }
+    // v0.9.7: funcionário vê os contatos da EMPRESA (se o dono liberou "Contatos e orçamentos")
+    const a = await ator();
+    estado.ator = a;
+    if (!a || !a.uid) { estado.papel = null; estado.semPermissao = !!(a && a.funcionario); estado.lista = []; return []; }
+    estado.papel = a.tipo === "prestador" ? "prestador" : ehCliente(a.tipo) ? "cliente" : null;
+    estado.semPermissao = !!estado.papel && !podeComo(a, "contatos");
+    if (!estado.papel || estado.semPermissao) { estado.lista = []; return []; }
     const campo = estado.papel === "prestador" ? "prestadorUid" : "clienteUid";
-    const r = await getDocs(query(collection(db, COLECAO.orcamentos), where(campo, "==", u.uid)));
+    const r = await getDocs(query(collection(db, COLECAO.orcamentos), where(campo, "==", a.uid)));
     estado.lista = r.docs.map((d) => ({ id: d.id, ...d.data() }));
     await limpezaAutomatica();
     avisarMudanca();
@@ -154,7 +170,7 @@ async function limpezaAutomatica() {
 async function criarAviso(o, para, tipo, nome) {
   try {
     await setDoc(doc(db, COLECAO.avisos, `${o.id}_${tipo}`), {
-      para, de: auth.currentUser.uid, tipo, orcamentoId: o.id,
+      para, de: (estado.ator && estado.ator.uid) || auth.currentUser.uid, tipo, orcamentoId: o.id,
       nome: String(nome || "").slice(0, 120), servico: String(o.servico || "").slice(0, 80),
       lido: false, criadoEm: serverTimestamp(), apagarEm: daquiA(REGRAS.diasAvisos)
     });
@@ -167,7 +183,9 @@ export async function listarAvisos() {
   await pronto;
   const u = auth && auth.currentUser;
   if (!u) return [];
-  const r = await getDocs(query(collection(db, COLECAO.avisos), where("para", "==", u.uid), limit(60)));
+  const a = await ator().catch(() => null);                  // v0.9.7: funcionário vê os avisos da empresa
+  if (!podeComo(a, "contatos")) return [];
+  const r = await getDocs(query(collection(db, COLECAO.avisos), where("para", "==", a.uid), limit(60)));
   const todos = r.docs.map((d) => ({ id: d.id, ...d.data() }));
   // Apaga os vencidos (30 dias)
   const vencidos = todos.filter((a) => ms(a.apagarEm) && ms(a.apagarEm) < agora());
@@ -212,8 +230,11 @@ export async function registrarContato({ prestador, categoria, servicoNome, orig
   await pronto;
   const u = exigirLogin();
   const eu = await meusDados();
-  if (!eu || !ehCliente(eu.tipo)) throw Object.assign(new Error("SO_CLIENTE"), { code: "permission-denied" });
+  const a = await ator();                                       // v0.9.7: funcionário pede em nome da empresa
+  if (!eu || !a || !ehCliente(a.tipo)) throw Object.assign(new Error("SO_CLIENTE"), { code: "permission-denied" });
+  if (!podeComo(a, "contatos")) throw erro("SEM_PERMISSAO_EQUIPE");
   if (!u.emailVerified) throw Object.assign(new Error("EMAIL_NAO_CONFIRMADO"), { code: "EMAIL_NAO_CONFIRMADO" });
+  categoria = categoriaValida(categoria);
   await carregar();
   const pedidoId = grupoAberto(categoria) || idAleatorio();
   const id = `${pedidoId}_${prestador.id}`;
@@ -223,6 +244,8 @@ export async function registrarContato({ prestador, categoria, servicoNome, orig
   // Já existe neste pedido: só atualiza a data (anti-spam) ou reabre se tinha expirado/recusado
   if (existente) {
     if (ABERTAS.includes(existente.situacao)) {
+      // v0.9.7: "novo clique" grava no máximo 1 vez por hora (as regras recusam antes disso)
+      if (diasDesde(existente.ultimoContatoEm) * 24 * 60 < REGRAS.minutosNovoClique) return { id, novo: false, avisou: false };
       const avisar = diasDesde(existente.ultimoContatoEm) >= REGRAS.diasAntiSpam;
       await updateDoc(ref, { ultimoContatoEm: serverTimestamp(), atualizadoEm: serverTimestamp() });
       guardar(id, { ultimoContatoEm: agoraTs() });
@@ -240,8 +263,15 @@ export async function registrarContato({ prestador, categoria, servicoNome, orig
     return { id, novo: false, avisou: false };
   }
 
+  // v0.9.7 · Anti-spam (o banco confere igual): contato aberto com o mesmo prestador e o mesmo tipo de serviço há menos de 7 dias
+  const anterior = estado.lista.filter((o) => o.prestadorUid === prestador.id && (o.categoria || "") === categoria)
+    .sort((x, y) => ms(y.contatoEm) - ms(x.contatoEm))[0];
+  if (anterior && !FECHADAS.includes(anterior.situacao) && diasDesde(anterior.contatoEm) < REGRAS.diasAntiSpam) throw erro("CONTATO_RECENTE");
+
   // Novo contato. "Pedir contato": envia as fotos antes (cada uma vira 1 documento em "fotos")
+  // v0.9.7: funcionário envia o pedido sem fotos (as fotos ficam com o dono da conta)
   const fotos = [];
+  if (a.funcionario) arquivos = [];
   if (origem === "pedido" && arquivos.length) {
     if (!window.SDFotos) throw new Error("FOTOS_INDISPONIVEIS");
     for (const arq of arquivos.slice(0, REGRAS.maxFotosPedido)) {
@@ -250,18 +280,24 @@ export async function registrarContato({ prestador, categoria, servicoNome, orig
     }
   }
   const registro = {
-    pedidoId, clienteUid: u.uid, prestadorUid: prestador.id,
+    pedidoId, clienteUid: a.uid, prestadorUid: prestador.id,
     situacao: SITUACAO.contato, origem: origem === "pedido" ? "pedido" : "whatsapp",
-    categoria: String(categoria || "").slice(0, 20), servico: String(servicoNome || "").slice(0, 80),
-    ...exibicaoCliente(eu),
+    categoria, servico: String(servicoNome || "").slice(0, 80),
+    ...(a.funcionario
+      ? { clienteNome: String(a.nome || "Empresa").slice(0, 120), clienteTipo: "cnpj", clienteRegiao: String(a.regiao || "").slice(0, 120) }
+      : exibicaoCliente(eu)),
     prestadorNome: String(prestador.nome || "").slice(0, 120),
     contatoEm: serverTimestamp(), ultimoContatoEm: serverTimestamp(), atualizadoEm: serverTimestamp(),
     apagarEm: daquiA(REGRAS.diasGuardar)
   };
   if (registro.origem === "pedido") { registro.mensagem = String(mensagem || "").slice(0, REGRAS.maxMensagem); registro.fotos = fotos; }
   try {
-    // v0.9.7: contato novo + limite do dia (cotas) no MESMO envio (regras 50 e 06)
-    await comCota("contatos", (lote) => lote.set(ref, registro));
+    // v0.9.7: contato novo + limite do dia (cotas) + anti-spam (contatosPar) no MESMO envio (regras 50, 51 e 06)
+    const par = doc(db, COLECAO.contatosPar, `${a.uid}_${prestador.id}_${categoria}`);
+    await comCota("contatos", (lote) => {
+      lote.set(ref, registro);
+      lote.set(par, { clienteUid: a.uid, prestadorUid: prestador.id, categoria, orcamentoId: id, em: serverTimestamp(), apagarEm: daquiA(REGRAS.diasGuardarPar) });
+    });
   } catch (e) {
     fotos.forEach((f) => window.SDFotos.apagar(f).catch(() => null));   // não deixa foto solta
     throw e;
@@ -395,6 +431,7 @@ async function enviarFotosServico(id, arquivos, max) {
 // Cliente confirma o serviço (+ fotos do serviço finalizado, opcionais) → "Serviços concluídos" do
 // prestador sobe +1 no MESMO envio (v0.9.2; as regras conferem: áreas 25 e 50)
 export async function confirmarConclusao(id, arquivos = []) {
+  if (estado.ator && estado.ator.funcionario) throw erro("SEM_PERMISSAO_EQUIPE");   // v0.9.7: só o dono confirma
   const fotos = await enviarFotosServico(id, arquivos, REGRAS.maxFotosServico);
   const campos = { situacao: SITUACAO.prestado, prestadoEm: serverTimestamp() };
   if (fotos.length) campos.fotosServico = fotos;
@@ -405,6 +442,7 @@ export async function confirmarConclusao(id, arquivos = []) {
 }
 // Serviço já confirmado: o cliente junta mais fotos (até o limite)
 export async function adicionarFotosServico(id, arquivos = []) {
+  if (estado.ator && estado.ator.funcionario) throw erro("SEM_PERMISSAO_EQUIPE");
   const o = pegar(id);
   const atuais = Array.isArray(o.fotosServico) ? o.fotosServico : [];
   const novas = await enviarFotosServico(id, arquivos, REGRAS.maxFotosServico - atuais.length);
@@ -438,6 +476,7 @@ export function lembretesCliente() {
 window.SDPedidosDados = Object.freeze({
   REGRAS, SITUACAO, ABERTAS, ANDAMENTO, FINAIS, AVISO, CAMPOS_ORCAMENTO,
   carregar, lista, papel: () => estado.papel, diasDesde, ms,
+  ator: () => estado.ator, semPermissao: () => estado.semPermissao,     // v0.9.7: funcionários
   grupoAberto, contatoRecente, registrarContato, doPedido,
   responderNao, salvarOrcamento, concluir, encerrarPeloPrestador, arquivar,
   escolher, cancelarPedido, confirmarConclusao, adicionarFotosServico, excluir, lembretesCliente,

@@ -20,6 +20,11 @@ Senha: só no **Firebase Authentication** (com hash). Ninguém vê, nem o adm.
 | `registros` | aleatório · ou fixo: `exclusao_<uid>`, `liberar_<chave>_<uid>`, `pendente_<uid>_<data>`, `avaliacao_<id>`, `foto_<id>`, `divulgacao_<id>`, `denuncia_<id>` | **v0.9.7** Registro do adm: por, porNome, acao, alvoTipo, alvoId, alvoNome, motivo, detalhe, em, apagarEm (5 anos) | Master e quem tem "Registro de todos"; cada adm os dele | adm, no MESMO envio da ação | ninguém pelo site |
 | `cotas` | uid | **v0.9.7** Limites do dia: dia (hora da última soma), fotos, contatos, denuncias, avaliacoes | dono, moderação | dono, junto com a foto/contato/denúncia/avaliação nova (+1) | dono ao excluir a conta, exclusão pelo adm |
 | `avaliacoesFeitas` | uid do cliente | **Privado:** `itens` { idDaAvaliação: idDoOrçamento } → 1 avaliação por serviço | dono, adm | dono (junto com a avaliação) | dono (vazio ou ao excluir a conta), adm |
+| `contatosPar` | `<clienteUid>_<prestadorUid>_<tipo de serviço>` | **v0.9.7** Anti-spam: último contato NOVO (orcamentoId, em, apagarEm 30 dias) | cliente, prestador, adm (excluir) | cliente/funcionário, só junto com o contato novo | prestador, cliente ao excluir a conta, adm, servidor (vencido) |
+| `equipes` | `<empresaUid>_<funcionarioUid>` | **v0.9.7** Funcionário: empresa (uid, tipo, nome, região), nome, e-mail, `permissoes` {contatos, avaliacoes}, `ativo`, convite | dono da empresa, o funcionário, adm | funcionário cria ao aceitar o convite; dono muda permissões/ativo (senha recente) | dono, o funcionário, adm |
+| `convites` | código aleatório (24) | **v0.9.7** Convite: empresa, e-mail, permissões, apagarEm (7 dias) | quem tem o link (só pelo código); dono lista os dele | dono (senha recente, até 10 por dia) | dono, quem aceitou (mesmo envio), vencido, adm, servidor |
+| `tokensPush` | uid | **v0.9.7** Aparelhos com avisos no celular: `tokens` [{t, em, nav}] (até 5) | dono | dono | dono, adm, servidor (token inválido) |
+| `sistema` | `push` · `limpeza` | **v0.9.7** Como foi a última rodada do servidor (Cloudflare) | adm | só o servidor | — |
 
 ## Relações (quem aponta para quem)
 ```
@@ -49,7 +54,10 @@ avaliacoesFeitas/{clienteUid}.itens ──► avaliacoes/{id} e orcamentos/{id} 
 `pedidoId`, `clienteUid`, `prestadorUid`, `situacao`, `origem` (whatsapp · pedido), `categoria`, `servico`, `clienteNome`, `clienteTipo`, `clienteRegiao`, `prestadorNome` · datas `contatoEm`, `ultimoContatoEm`, `respondidoEm`, `decididoEm`, `concluidoEm`, `prestadoEm`, `atualizadoEm`, `apagarEm` (+1 ano) · `orcamento` { descricao, valorTotal, validadeDias, … } · `mensagem`, `fotos`, `whatsapp` (só "Pedir contato") · `fotosServico` (v0.9.2: até 6 fotos do serviço finalizado, do cliente) · `arquivadoPrestador`.
 Situações: `contato` → `orcado` | `nao-orcou` | `expirado` → `escolhido` | `nao-escolhido` | `cancelado` | `encerrado` → `concluido` → `prestado`.
 
-## Limpeza automática (sem servidor: feita quando a pessoa abre o site)
+## Limpeza automática
+**v0.9.7:** o servidor (`servidor/cloudflare-worker.js`, Cloudflare grátis) apaga a cada hora, em rodízio: orçamentos de 1 ano (com as fotos), avisos (30 dias), denúncias (1 ano), registros (5 anos), `contatosPar` (30 dias), convites (7 dias), `cotas` antigas, `cadastrosPendentes` e logins sem e-mail confirmado (7 dias). Continua também a limpeza feita quando a pessoa abre o site (abaixo).
+
+### Na tela (quando a pessoa abre o site)
 - Contato sem resposta há 10 dias → `expirado`.
 - Orçamento com mais de 1 ano → apagado (o cliente apaga também as fotos do "Pedir contato").
 - Aviso com mais de 30 dias → apagado.

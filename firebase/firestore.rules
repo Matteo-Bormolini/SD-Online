@@ -1,11 +1,14 @@
 rules_version = '2';
-// S.D — REGRAS DO BANCO v0.9.7 (11/12/2026: Master + permissões do adm, registro do adm, sessões, limites por dia, denúncias, tipo real das fotos)
+// S.D — REGRAS DO BANCO v0.9.7 (11/12/2026: Master + permissões do adm, registro do adm, sessões, limites por dia, denúncias, tipo real das fotos,
+//        anti-spam de 7 dias nas regras, funcionários das empresas, avisos no celular e rotinas automáticas)
 // Tudo que não está liberado aqui é PROIBIDO · 1 CPF/CNPJ = 1 conta · a tela esconde, ESTAS REGRAS bloqueiam.
 // Limites do Firebase: 1.000 cálculos e 10 leituras de outros documentos por pedido (20 por envio em lote).
 // Áreas: 00-06 Geral · 10-13 Cadastro · 20-24 Perfil · 25 Vitrine · 30 Reserva CPF/CNPJ · 40 Comandos do site
 //        50 Contatos/Orçamentos · 60 Avisos (sino) · 70 Fotos · 80 Divulgações (Home) · 90 Avaliações
 //        95 Denúncias · 96 Registro do adm · 97 Limites por dia
+//        26 Funcionários (equipes) · 27 Convites · 51 Anti-spam (contatosPar) · 61 Avisos no celular · 98 Rotinas automáticas
 // Hierarquia: Cliente (cliente-cpf) · Empresa (cliente-cnpj) · Prestador · Administrador (adm) · Administrador Master
+//             Funcionário (equipe-prestador / equipe-cnpj): login próprio ligado à conta CNPJ por convite; só o que o dono liberar
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -18,6 +21,9 @@ service cloud.firestore {
     function EXIGIR_EMAIL_CONFIRMADO() { return true; }   // false = aceita perfil sem e-mail confirmado (só teste)
     function ANO_MINIMO() { return 1975; }                 // "Início das atividades" (máximo = ano atual)
     function DIAS_PARA_RESPONDER() { return 10; }          // depois disso o contato pode virar "expirado"
+    // Anti-spam: mesmo cliente + mesmo prestador + mesmo tipo de serviço = 1 contato novo (e 1 aviso "novo contato") a cada X dias
+    function DIAS_ANTISPAM() { return 7; }
+    function MINUTOS_REENVIO_AVISO() { return 60; }       // os outros avisos: o mesmo aviso só volta a tocar depois de X minutos
     function FOTOS_PEDIDO_OBRIGATORIAS() { return false; } // true = "Pedir contato" exige 3 fotos
     function FOTOS_SERVICO_OBRIGATORIAS() { return false; } // true = confirmar o serviço exige 2 fotos do serviço finalizado
     // Limites por conta, por dia (o dia vira à meia-noite UTC = 21h de Brasília) ← iguais a firebase/firebase.js → COTAS
@@ -25,6 +31,7 @@ service cloud.firestore {
     function COTA_CONTATOS() { return 30; }
     function COTA_DENUNCIAS() { return 5; }
     function COTA_AVALIACOES() { return 10; }
+    function COTA_CONVITES() { return 10; }                 // convites de funcionários
 
     // ===== 01 · Funções de apoio =====
     function autenticado() { return request.auth != null; }   // login conferido (mesmo com a conta suspensa)
@@ -57,6 +64,10 @@ service cloud.firestore {
     function lista(d, k, c, maxItens, tam) {
       return !(c in k) || !(c in d) || (d[c] is list && d[c].size() <= maxItens
         && (d[c].size() == 0 || textosOk(d[c].join('|'), d[c].size(), tam)));
+    }
+    // Tipos de serviço ← MUDE AQUI junto com "categorias" em configuracoes/config.js
+    function CATEGORIAS() {
+      return ['eletrica', 'hidraulica', 'infiltracao', 'pintura', 'climatizacao', 'portoes', 'monitoramento', 'reparos', 'equipamentos'];
     }
     function textosOk(j, n, tam) {
       return j.split('[|]').size() == n
@@ -91,6 +102,31 @@ service cloud.firestore {
     // Exclusão de conta pelo adm: só com o registro "exclusao_<uid>" (criado com senha confirmada e conta suspensa)
     // existsAfter = o registro já existe OU é criado no mesmo envio (vale para todos os apagamentos com registro)
     function excluindo(uid) { return pode('excluir') && uid is string && existsAfter(caminho('registros', 'exclusao_' + uid)); }
+
+    // ===== 01c · Funcionários das empresas (v0.9.7): login próprio, ligado à conta CNPJ por convite =====
+    // equipes/{empresaUid}_{funcionarioUid} = convite aceito. O DONO da conta liga/desliga as permissões, pausa e remove.
+    // Permissões ← MUDE AQUI junto com firebase/equipe.js: contatos (prestador e empresa cliente) · avaliacoes (só prestador)
+    // Sempre só do dono: equipe, perfil, dados do CNPJ, confirmar serviço, avaliar e excluir a conta.
+    function tipoEquipe(t) { return t in ['equipe-prestador', 'equipe-cnpj']; }
+    function permissoesEquipeOk(p, tipoEmpresa) {
+      return p is map && p.keys().hasOnly(tipoEmpresa == 'prestador' ? ['contatos', 'avaliacoes'] : ['contatos'])
+        && p.values().hasOnly([true, false]);
+    }
+    // A pessoa logada é funcionária ATIVA da "empresa", com a permissão p (e a empresa não está suspensa)
+    function membro(empresa, p) {
+      let e = caminho('equipes', empresa + '_' + request.auth.uid);
+      return logado() && empresa is string && empresa != request.auth.uid && exists(e)
+        && get(e).data.ativo == true && get(e).data.permissoes.get(p, false) == true
+        && perfilEu().get('empresaUid', '') == empresa
+        && get(caminho('usuarios', empresa)).data.get('suspenso', false) != true;
+    }
+    // Age em nome da conta "uid": é a própria conta ou funcionário dela com a permissão p
+    function ageComo(uid, p) { return (logado() && request.auth.uid == uid) || membro(uid, p); }
+    // Funcionário de empresa CLIENTE (CNPJ) com "contatos": busca prestadores como cliente
+    function clienteEquipe() { return tipoLogado() == 'equipe-cnpj' && membro(perfilEu().get('empresaUid', ''), 'contatos'); }
+    function comoCliente() { return tipoLogado() in ['cliente-cpf', 'cliente-cnpj'] || clienteEquipe(); }
+    // Tipo da conta em nome da qual a pessoa age (ela mesma ou a empresa)
+    function tipoDe(uid) { return uid == request.auth.uid ? tipoLogado() : get(caminho('usuarios', uid)).data.tipo; }
 
     // ===== 02 · Campos comuns (todas as contas) =====
     function camposComuns() {
@@ -277,11 +313,23 @@ service cloud.firestore {
           && getAfter(caminho('documentos', p.documentoChave)).data.uid == uid
           && getAfter(caminho('documentos', p.documentoChave)).data.tipo == p.tipo;
       }
+      // v0.9.7 · Funcionário: perfil criado JUNTO com o convite aceito (equipes) · sem CPF/CNPJ (quem responde é a empresa)
+      allow create: if eDono(uid) && emailOk() && tipoEquipe(novo().tipo) && funcionarioNovo(uid, novo());
+      function funcionarioNovo(uid, p) {
+        let e = getAfter(caminho('equipes', p.empresaUid + '_' + uid)).data;
+        return p.keys().hasOnly(['tipo', 'email', 'nome', 'empresaUid', 'aceite', 'criadoEm', 'atualizadoEm'])
+          && p.keys().hasAll(['tipo', 'email', 'nome', 'empresaUid', 'aceite', 'criadoEm'])
+          && p.email == request.auth.token.email && p.criadoEm == request.time && p.get('atualizadoEm', request.time) == request.time
+          && p.nome is string && p.nome.size() >= 2 && p.nome.size() <= 120 && aceiteValido(p.aceite)
+          && p.empresaUid is string && !exists(caminho('equipes', p.empresaUid + '_' + uid))
+          && e.funcUid == uid && e.empresaTipo == (p.tipo == 'equipe-prestador' ? 'prestador' : 'cliente-cnpj');
+      }
 
       // Excluir: a própria conta (junto com a reserva) · adm com "excluir": só conta SUSPENSA de cliente/prestador,
       // senha confirmada há pouco e registro "exclusao_<uid>" · a conta Master NUNCA é excluída pelo site
       allow delete: if uid != MASTER_UID() && (
-           (eDono(uid) && !existsAfter(caminho('documentos', resource.data.documentoChave)))
+           (eDono(uid) && tipoEquipe(resource.data.tipo) && !existsAfter(caminho('equipes', resource.data.empresaUid + '_' + uid)))
+        || (eDono(uid) && !existsAfter(caminho('documentos', resource.data.documentoChave)))
         || (excluindo(uid) && recente() && resource.data.tipo != 'adm' && resource.data.get('suspenso', false) == true));
 
       // Editar · k = campos que mudaram
@@ -296,7 +344,7 @@ service cloud.firestore {
       }
       // O dono NUNCA muda: tipo, documento, criação, consulta do CNPJ, campos do adm, permissões e "destaque"
       function donoOk(k) {
-        return !k.hasAny(['tipo', 'documento', 'documentoChave', 'criadoEm', 'cnpjConsulta']) && !k.hasAny(camposAdm())
+        return !k.hasAny(['tipo', 'documento', 'documentoChave', 'criadoEm', 'cnpjConsulta', 'empresaUid']) && !k.hasAny(camposAdm())
           && (!('email' in k) || novo().email == request.auth.token.email)
           && (!('atualizadoEm' in k) || novo().atualizadoEm == request.time)
           && novo().get('interruptores', {}).get('destaque', false) == resource.data.get('interruptores', {}).get('destaque', false)
@@ -307,7 +355,7 @@ service cloud.firestore {
       }
       // Adm com "contas": suspender/reativar, Verificado, Destaque, corrigir dados, encerrar sessões · registro obrigatório
       function admMudaConta(k) {
-        return !k.hasAny(['tipo', 'documento', 'documentoChave', 'criadoEm', 'aceite', 'ultimoAcesso', 'permissoes', 'master'])
+        return !k.hasAny(['tipo', 'documento', 'documentoChave', 'criadoEm', 'aceite', 'ultimoAcesso', 'permissoes', 'master', 'empresaUid'])
           && 'registroAdm' in k && registroNovo(novo().registroAdm, uid)
           && admCamposOk(novo(), k) && suspensaoOk(k)
           && (!('sessoesDesde' in k) || novo().sessoesDesde == request.time)
@@ -335,7 +383,8 @@ service cloud.firestore {
              (t == 'cliente-cpf'  && k.hasOnly(camposComuns().concat(camposCpf()))        && cpfOk(d, k))
           || (t == 'cliente-cnpj' && k.hasOnly(camposComuns().concat(camposCnpj()))       && cnpjOk(d, k))
           || (t == 'prestador'    && k.hasOnly(camposComuns().concat(camposPrestador()))  && prestadorOk(d, k))
-          || (t == 'adm'          && k.hasOnly(camposComuns().concat(['nome']))          && texto(d, k, 'nome', 120)));
+          || (t == 'adm'          && k.hasOnly(camposComuns().concat(['nome']))          && texto(d, k, 'nome', 120))
+          || (tipoEquipe(t)       && k.hasOnly(['email', 'atualizadoEm', 'aceite', 'ultimoAcesso', 'nome', 'telefones']) && texto(d, k, 'nome', 120)));
       }
 
       // ----- 21 · CPF -----
@@ -400,7 +449,8 @@ service cloud.firestore {
     // v0.9.4: "verificado" e "destaque" = cópia do perfil (o prestador só repete o que o adm marcou) · "suspenso" só o adm grava.
     // v0.9.7: "resposta" (tempo de resposta) só o adm com "indicadores" grava; o prestador só repete.
     match /vitrine/{uid} {
-      allow read: if logado() && (eDono(uid) || tipoLogado() in ['cliente-cpf', 'cliente-cnpj'] || ehAdm());
+      // v0.9.7: + funcionário de empresa cliente (com "contatos") e funcionário do próprio prestador
+      allow read: if logado() && (eDono(uid) || comoCliente() || ehAdm() || membro(uid, 'contatos'));
       // Vitrine_Prestador: Criar e Editar (cópia do perfil)
       allow create: if eDono(uid) && tipoLogado() == 'prestador' && vitrineOk(novo(), {});
       allow update: if (eDono(uid) && tipoLogado() == 'prestador' && vitrineOk(novo(), resource.data))
@@ -460,9 +510,57 @@ service cloud.firestore {
           && (!('lng' in v) || (v.lng is number && v.lng >= -74 && v.lng <= -28))
           && v.atualizadoEm == request.time;
       }
-      // Tipos de serviço ← MUDE AQUI junto com "categorias" em configuracoes/config.js
-      function CATEGORIAS() {
-        return ['eletrica', 'hidraulica', 'infiltracao', 'pintura', 'climatizacao', 'portoes', 'monitoramento', 'reparos', 'equipamentos'];
+    }
+
+    // ===== 26 · Funcionários (v0.9.7): equipes/{empresaUid}_{funcionarioUid} =====
+    // Criado pelo FUNCIONÁRIO ao aceitar o convite (junto com o perfil dele e apagando o convite, no mesmo envio).
+    // O dono da conta liga/desliga permissões e pausa (com a senha confirmada há pouco) e remove. O funcionário pode sair.
+    match /equipes/{id} {
+      allow read: if (logado() && (resource.data.empresaUid == request.auth.uid || resource.data.funcUid == request.auth.uid)) || pode('contas') || pode('excluir');
+      allow create: if emailOk() && equipeNova(id, novo());
+      allow update: if logado() && resource.data.empresaUid == request.auth.uid && recente()
+        && novo().diff(resource.data).affectedKeys().hasOnly(['permissoes', 'ativo', 'atualizadoEm'])
+        && permissoesEquipeOk(novo().permissoes, resource.data.empresaTipo) && novo().ativo is bool && novo().atualizadoEm == request.time;
+      allow delete: if (autenticado() && request.auth.uid in [resource.data.empresaUid, resource.data.funcUid])
+        || excluindo(resource.data.empresaUid) || excluindo(resource.data.funcUid);
+      function equipeNova(id, e) {
+        let c = get(caminho('convites', e.convite)).data;
+        let eu = getAfter(caminho('usuarios', request.auth.uid)).data;
+        return e.keys().hasOnly(['empresaUid', 'empresaTipo', 'empresaNome', 'empresaRegiao', 'funcUid', 'nome', 'email',
+                                 'permissoes', 'ativo', 'convite', 'criadoEm', 'atualizadoEm'])
+          && e.funcUid == request.auth.uid && id == e.empresaUid + '_' + e.funcUid && e.empresaUid != e.funcUid
+          && e.convite is string && e.convite.matches('[A-Za-z0-9]{20,40}')
+          && c.empresaUid == e.empresaUid && c.empresaTipo == e.empresaTipo && c.empresaNome == e.empresaNome
+          && c.get('empresaRegiao', '') == e.get('empresaRegiao', '') && c.permissoes == e.permissoes
+          && c.email == request.auth.token.email && e.email == request.auth.token.email && c.apagarEm > request.time
+          && e.ativo == true && e.criadoEm == request.time && e.get('atualizadoEm', request.time) == request.time
+          && e.nome == eu.nome && eu.empresaUid == e.empresaUid
+          && !existsAfter(caminho('convites', e.convite));
+      }
+    }
+
+    // ===== 27 · Convites de funcionários (v0.9.7): convites/{código aleatório} · vale 7 dias =====
+    // O dono (prestador ou empresa cliente) cria com a senha confirmada há pouco · quem tem o link lê (não dá para listar).
+    match /convites/{codigo} {
+      allow get: if true;
+      allow list: if (logado() && resource.data.empresaUid == request.auth.uid) || pode('excluir');
+      allow create: if emailOk() && conviteNovo(codigo, novo()) && cotaOk('convites', COTA_CONVITES());
+      allow update: if false;
+      allow delete: if (logado() && resource.data.empresaUid == request.auth.uid)
+        || (autenticado() && resource.data.email == request.auth.token.email
+            && existsAfter(caminho('equipes', resource.data.empresaUid + '_' + request.auth.uid)))
+        || (autenticado() && resource.data.apagarEm < request.time)
+        || excluindo(resource.data.empresaUid);
+      function conviteNovo(codigo, c) {
+        return codigo.matches('[A-Za-z0-9]{20,40}') && recente()
+          && c.keys().hasOnly(['empresaUid', 'empresaTipo', 'empresaNome', 'empresaRegiao', 'email', 'permissoes', 'criadoEm', 'apagarEm'])
+          && c.empresaUid == request.auth.uid && c.empresaTipo == tipoLogado() && c.empresaTipo in ['prestador', 'cliente-cnpj']
+          && c.empresaNome is string && c.empresaNome.size() > 0 && c.empresaNome.size() <= 150
+          && c.get('empresaRegiao', '') is string && c.get('empresaRegiao', '').size() <= 120
+          && c.email is string && c.email.size() <= 254 && c.email.matches('[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}')
+          && c.email != request.auth.token.email && permissoesEquipeOk(c.permissoes, c.empresaTipo)
+          && c.criadoEm == request.time && c.apagarEm is timestamp
+          && c.apagarEm > request.time + duration.value(6, 'd') && c.apagarEm < request.time + duration.value(8, 'd');
       }
     }
 
@@ -494,14 +592,16 @@ service cloud.firestore {
     // ===== 50 · Contatos e orçamentos: id = pedidoId + "_" + prestadorUid (1 por prestador em cada pedido) =====
     // Situações: contato → orcado | nao-orcou | expirado → escolhido | nao-escolhido | cancelado | encerrado → concluido → prestado
     match /orcamentos/{id} {
+      // v0.9.7: + funcionários da empresa (cliente ou prestador) com "contatos"
       allow read: if logado() && (resource.data.clienteUid == request.auth.uid || resource.data.prestadorUid == request.auth.uid
+        || membro(resource.data.clienteUid, 'contatos') || membro(resource.data.prestadorUid, 'contatos')
         || pode('indicadores') || pode('moderar') || pode('excluir'));
-      // v0.9.7: + limite de contatos novos por dia (cotas)
-      allow create: if contatoNovo(id, novo()) && cotaOk('contatos', COTA_CONTATOS());
+      // v0.9.7: + limite de contatos novos por dia (cotas) + anti-spam de 7 dias (contatosPar, área 51)
+      allow create: if contatoNovo(id, novo()) && cotaOk('contatos', COTA_CONTATOS()) && parOk(id, novo());
       allow update: if logado() && novo().atualizadoEm == request.time && orcMudanca(resource.data, novo(), novo().diff(resource.data).affectedKeys());
       // Apagar: cliente (LGPD), prestador quando terminou, qualquer lado depois de 1 ano, ou exclusão de conta pelo adm
       allow delete: if logado() && (resource.data.clienteUid == request.auth.uid
-        || (resource.data.prestadorUid == request.auth.uid
+        || (ageComo(resource.data.prestadorUid, 'contatos')
             && (resource.data.apagarEm < request.time || resource.data.situacao in ['nao-orcou', 'expirado', 'nao-escolhido', 'cancelado', 'encerrado', 'prestado']))
         || excluindo(resource.data.clienteUid) || excluindo(resource.data.prestadorUid));
 
@@ -511,7 +611,7 @@ service cloud.firestore {
       }
       // Cliente cria (clicou no WhatsApp ou "Pedir contato")
       function contatoNovo(id, d) {
-        return logado() && emailOk() && d.clienteUid == request.auth.uid && tipoLogado() in ['cliente-cpf', 'cliente-cnpj']
+        return logado() && emailOk() && ageComo(d.clienteUid, 'contatos') && tipoDe(d.clienteUid) in ['cliente-cpf', 'cliente-cnpj']
           && d.keys().hasAll(camposContato()) && d.keys().hasOnly(camposContato().concat(['mensagem', 'fotos']))
           && d.pedidoId is string && d.pedidoId.matches('[A-Za-z0-9]{10,30}')
           && d.prestadorUid is string && id == d.pedidoId + '_' + d.prestadorUid
@@ -519,7 +619,7 @@ service cloud.firestore {
           && d.situacao == 'contato' && d.clienteTipo in ['cpf', 'cnpj']
           && d.contatoEm == request.time && d.ultimoContatoEm == request.time && d.atualizadoEm == request.time
           && d.apagarEm is timestamp && d.apagarEm > request.time + duration.value(364, 'd') && d.apagarEm < request.time + duration.value(366, 'd')
-          && d.categoria is string && d.categoria.size() <= 20 && d.servico is string && d.servico.size() <= 80
+          && (d.categoria in CATEGORIAS() || d.categoria == '') && d.servico is string && d.servico.size() <= 80
           && d.clienteNome is string && d.clienteNome.size() <= 120 && d.clienteRegiao is string && d.clienteRegiao.size() <= 120
           && d.prestadorNome is string && d.prestadorNome.size() <= 120
           && ((d.origem == 'whatsapp' && !d.keys().hasAny(['mensagem', 'fotos']))
@@ -527,20 +627,37 @@ service cloud.firestore {
                   && d.get('fotos', []) is list && d.get('fotos', []).size() <= 6 && ate10(d.get('fotos', []), 40)
                   && (!FOTOS_PEDIDO_OBRIGATORIAS() || d.get('fotos', []).size() >= 3)));
       }
-      // Cada lado só muda o que é seu
+      // v0.9.7 · ANTI-SPAM (imposto pelo banco): contatosPar/{cliente}_{prestador}_{tipo de serviço} muda JUNTO.
+      // Contato NOVO com o mesmo prestador e o mesmo tipo de serviço só se o anterior terminou (ou foi apagado)
+      // ou depois de DIAS_ANTISPAM dias. Não depende da tela.
+      function parOk(id, d) {
+        let p = caminho('contatosPar', d.clienteUid + '_' + d.prestadorUid + '_' + d.categoria);
+        return getAfter(p).data.orcamentoId == id && getAfter(p).data.em == request.time
+          && (!exists(p) || request.time > get(p).data.em + duration.value(DIAS_ANTISPAM(), 'd')
+              || !exists(caminho('orcamentos', get(p).data.orcamentoId))
+              || get(caminho('orcamentos', get(p).data.orcamentoId)).data.situacao in ['nao-orcou', 'expirado', 'nao-escolhido', 'cancelado', 'encerrado', 'prestado']);
+      }
+      // Cada lado só muda o que é seu (v0.9.7: funcionário com "contatos" muda pelo lado da empresa, menos confirmar serviço)
       function orcMudanca(r, d, k) {
         return (r.clienteUid == request.auth.uid && clienteMuda(r, d, k))
             || (r.prestadorUid == request.auth.uid && prestadorMuda(r, d, k))
+            || (membro(r.clienteUid, 'contatos') && clienteContato(r, d, k))
+            || (membro(r.prestadorUid, 'contatos') && prestadorMuda(r, d, k))
             || expirar(r, d, k);
       }
-      // Cliente: novo clique (anti-spam) · reabrir · escolher/recusar/cancelar · confirmar serviço feito (+ fotos) · mais fotos
-      function clienteMuda(r, d, k) {
-        return (k.hasOnly(['ultimoContatoEm', 'atualizadoEm']) && r.situacao in ['contato', 'orcado'] && d.ultimoContatoEm == request.time)
+      function clienteMuda(r, d, k) { return clienteContato(r, d, k) || clienteServico(r, d, k); }
+      // Cliente: novo clique (no máximo 1 por hora) · reabrir · escolher/recusar/cancelar
+      function clienteContato(r, d, k) {
+        return (k.hasOnly(['ultimoContatoEm', 'atualizadoEm']) && r.situacao in ['contato', 'orcado'] && d.ultimoContatoEm == request.time
+              && request.time > r.ultimoContatoEm + duration.value(1, 'h'))
           || (k.hasOnly(['situacao', 'contatoEm', 'ultimoContatoEm', 'atualizadoEm']) && r.situacao in ['expirado', 'nao-orcou']
               && d.situacao == 'contato' && d.contatoEm == request.time && d.ultimoContatoEm == request.time)
           || (k.hasOnly(['situacao', 'decididoEm', 'atualizadoEm']) && r.situacao in ['contato', 'orcado']
-              && d.situacao in ['escolhido', 'nao-escolhido', 'cancelado'] && d.decididoEm == request.time)
-          || (k.hasOnly(['situacao', 'prestadoEm', 'fotosServico', 'atualizadoEm']) && r.situacao == 'concluido' && d.situacao == 'prestado'
+              && d.situacao in ['escolhido', 'nao-escolhido', 'cancelado'] && d.decididoEm == request.time);
+      }
+      // Só o DONO da conta cliente: confirmar serviço feito (+ fotos) · mais fotos
+      function clienteServico(r, d, k) {
+        return (k.hasOnly(['situacao', 'prestadoEm', 'fotosServico', 'atualizadoEm']) && r.situacao == 'concluido' && d.situacao == 'prestado'
               && d.prestadoEm == request.time && fotosServicoOk(d))
           || (k.hasOnly(['fotosServico', 'atualizadoEm']) && r.situacao == 'prestado' && fotosServicoOk(d));
       }
@@ -562,7 +679,7 @@ service cloud.firestore {
       }
       // Qualquer lado marca "expirado" depois de DIAS_PARA_RESPONDER sem resposta
       function expirar(r, d, k) {
-        return (r.clienteUid == request.auth.uid || r.prestadorUid == request.auth.uid)
+        return (ageComo(r.clienteUid, 'contatos') || ageComo(r.prestadorUid, 'contatos'))
           && k.hasOnly(['situacao', 'atualizadoEm']) && r.situacao == 'contato' && d.situacao == 'expirado'
           && request.time > r.contatoEm + duration.value(DIAS_PARA_RESPONDER(), 'd');
       }
@@ -585,21 +702,48 @@ service cloud.firestore {
       }
     }
 
+    // ===== 51 · Anti-spam (v0.9.7): contatosPar/{clienteUid}_{prestadorUid}_{tipo de serviço} =====
+    // Último contato NOVO de cada cliente com cada prestador em cada tipo de serviço. Só muda JUNTO com o contato novo
+    // (área 50 → parOk). O cliente não apaga (senão zerava o prazo), só ao excluir a própria conta. Apagado em 30 dias.
+    match /contatosPar/{id} {
+      allow read: if (logado() && (resource.data.clienteUid == request.auth.uid || resource.data.prestadorUid == request.auth.uid
+        || membro(resource.data.clienteUid, 'contatos'))) || pode('excluir');
+      allow create, update: if logado() && parNovo(id, novo());
+      allow delete: if (autenticado() && resource.data.prestadorUid == request.auth.uid)
+        || (autenticado() && resource.data.clienteUid == request.auth.uid && !existsAfter(caminho('usuarios', request.auth.uid)))
+        || excluindo(resource.data.clienteUid) || excluindo(resource.data.prestadorUid);
+      function parNovo(id, p) {
+        let o = getAfter(caminho('orcamentos', p.orcamentoId)).data;
+        return p.keys().hasOnly(['clienteUid', 'prestadorUid', 'categoria', 'orcamentoId', 'em', 'apagarEm'])
+          && id == p.clienteUid + '_' + p.prestadorUid + '_' + p.categoria && ageComo(p.clienteUid, 'contatos')
+          && p.em == request.time && p.apagarEm is timestamp
+          && p.apagarEm > request.time + duration.value(DIAS_ANTISPAM(), 'd') && p.apagarEm < request.time + duration.value(31, 'd')
+          && p.orcamentoId is string && p.orcamentoId.matches('[A-Za-z0-9_]{12,80}') && !exists(caminho('orcamentos', p.orcamentoId))
+          && o.clienteUid == p.clienteUid && o.prestadorUid == p.prestadorUid && o.categoria == p.categoria;
+      }
+    }
+
     // ===== 60 · Avisos (sino): id = orcamentoId + "_" + tipo · sem texto livre (a tela monta a frase) =====
     // Só quem participa do orçamento avisa o OUTRO lado, e o tipo tem que bater com a situação real do orçamento.
     match /avisos/{id} {
-      allow read: if logado() && resource.data.para == request.auth.uid;
+      // v0.9.7: funcionário com "contatos" vê e trata os avisos da empresa
+      allow read: if logado() && ageComo(resource.data.para, 'contatos');
       // Exclusão de conta pelo adm: apaga pelo id, SEM ler (aviso que não existe = nada a apagar)
-      allow delete: if logado() && ((resource != null && resource.data.para == request.auth.uid)
+      allow delete: if logado() && ((resource != null && ageComo(resource.data.para, 'contatos'))
         || (pode('excluir') && (resource == null || excluindo(resource.data.para) || excluindo(resource.data.de))));
       allow create: if logado() && avisoNovo(id, novo(), getAfter(caminho('orcamentos', novo().orcamentoId)).data);
-      allow update: if logado() && ((resource.data.para == request.auth.uid                 // quem recebe: só marca como lido
+      allow update: if logado() && ((ageComo(resource.data.para, 'contatos')                 // quem recebe: só marca como lido
           && novo().diff(resource.data).affectedKeys().hasOnly(['lido']) && novo().lido == true)
-        || (resource.data.de == request.auth.uid && avisoNovo(id, novo(), getAfter(caminho('orcamentos', novo().orcamentoId)).data)));   // quem envia: reenvia
+        || (ageComo(resource.data.de, 'contatos') && reenvioOk(resource.data, novo())           // quem envia: reenvia (com intervalo)
+            && avisoNovo(id, novo(), getAfter(caminho('orcamentos', novo().orcamentoId)).data)));
+      // v0.9.7 · Anti-spam: "novo contato" só toca de novo depois de DIAS_ANTISPAM dias; os outros, depois de MINUTOS_REENVIO_AVISO
+      function reenvioOk(antes, a) {
+        return request.time > antes.criadoEm + (a.tipo == 'novo-contato' ? duration.value(DIAS_ANTISPAM(), 'd') : duration.value(MINUTOS_REENVIO_AVISO(), 'm'));
+      }
       function avisoNovo(id, a, o) {
         return a.keys().hasOnly(['para', 'de', 'tipo', 'orcamentoId', 'nome', 'servico', 'lido', 'criadoEm', 'apagarEm'])
           && id == a.orcamentoId + '_' + a.tipo
-          && a.de == request.auth.uid && a.lido == false && a.criadoEm == request.time
+          && ageComo(a.de, 'contatos') && a.lido == false && a.criadoEm == request.time
           && a.apagarEm is timestamp && a.apagarEm > request.time + duration.value(29, 'd') && a.apagarEm < request.time + duration.value(31, 'd')
           && a.nome is string && a.nome.size() <= 120 && a.servico is string && a.servico.size() <= 80
           && ((o.clienteUid == a.de && o.prestadorUid == a.para && avisoDoCliente(a.tipo, o.situacao))
@@ -613,12 +757,30 @@ service cloud.firestore {
       }
     }
 
+    // ===== 61 · Avisos no celular (v0.9.7): tokensPush/{uid} = aparelhos que ligaram o push (até 5) =====
+    // Só a própria conta lê e grava. O servidor de avisos (Cloudflare) usa a chave de serviço (não passa por estas regras).
+    match /tokensPush/{uid} {
+      allow read: if eDono(uid);
+      allow create, update: if eDono(uid) && tokensOk(novo());
+      allow delete: if (autenticado() && request.auth.uid == uid) || excluindo(uid);
+      function tok(l, i) {
+        return l.size() <= i || (l[i] is map && l[i].keys().hasOnly(['t', 'em', 'nav'])
+          && l[i].get('t', '') is string && l[i].get('t', '').size() >= 20 && l[i].get('t', '').size() <= 500
+          && l[i].get('em', null) is timestamp && l[i].get('nav', '') is string && l[i].get('nav', '').size() <= 40);
+      }
+      function tokensOk(d) {
+        return d.keys().hasOnly(['tokens', 'atualizadoEm']) && d.atualizadoEm == request.time
+          && d.tokens is list && d.tokens.size() <= 5
+          && tok(d.tokens, 0) && tok(d.tokens, 1) && tok(d.tokens, 2) && tok(d.tokens, 3) && tok(d.tokens, 4);
+      }
+    }
+
     // ===== 70 · Fotos compactadas no banco (sem Storage): 1 foto = 1 documento · "url" reservado (vazio) =====
     // Lê: dono e adm (moderação/exclusão) · fotos de TRABALHO: clientes · fotos de PEDIDO e de SERVIÇO finalizado (v0.9.2): o prestador daquele contato
     match /fotos/{id} {
       allow read: if logado() && (resource.data.dono == request.auth.uid || pode('moderar') || pode('excluir')
-        || (resource.data.tipo == 'trabalho' && tipoLogado() in ['cliente-cpf', 'cliente-cnpj'])
-        || (resource.data.tipo in ['pedido', 'servico'] && get(caminho('orcamentos', resource.data.ref)).data.prestadorUid == request.auth.uid
+        || (resource.data.tipo == 'trabalho' && comoCliente())
+        || (resource.data.tipo in ['pedido', 'servico'] && ageComo(get(caminho('orcamentos', resource.data.ref)).data.prestadorUid, 'contatos')
             && get(caminho('orcamentos', resource.data.ref)).data.clienteUid == resource.data.dono));
       // v0.9.7: + limite de fotos por dia (cotas) + tipo REAL do arquivo
       allow create: if logado() && emailOk() && fotoNova(novo()) && cotaOk('fotos', COTA_FOTOS());
@@ -727,7 +889,8 @@ service cloud.firestore {
     }
 
     match /avaliacoes/{id} {
-      allow read: if emailOk() && (tipoLogado() in ['cliente-cpf', 'cliente-cnpj'] || ehAdm() || resource.data.prestadorUid == request.auth.uid);
+      // v0.9.7: + funcionário de empresa cliente (busca) e funcionário do prestador com "avaliacoes"
+      allow read: if emailOk() && (comoCliente() || ehAdm() || ageComo(resource.data.prestadorUid, 'avaliacoes'));
       // Avaliacoes_Cliente: Criar (junto com o item novo em avaliacoesFeitas, no mesmo envio) · v0.9.7: + limite por dia
       allow create: if emailOk() && tipoLogado() in ['cliente-cpf', 'cliente-cnpj']
         && avNova(novo(), get(caminho('orcamentos', getAfter(caminho('avaliacoesFeitas', request.auth.uid)).data.itens[id])).data)
@@ -756,7 +919,7 @@ service cloud.firestore {
               || d.autor == get(caminho('orcamentos', get(caminho('avaliacoesFeitas', request.auth.uid)).data.itens[id])).data.clienteNome);
       }
       function avResponder(d, k) {
-        return resource.data.prestadorUid == request.auth.uid && emailOk() && k.hasOnly(['resposta', 'respondidoEm'])
+        return ageComo(resource.data.prestadorUid, 'avaliacoes') && emailOk() && k.hasOnly(['resposta', 'respondidoEm'])
           && d.resposta is string && d.resposta.size() <= 500 && d.respondidoEm == request.time;
       }
     }
@@ -849,7 +1012,7 @@ service cloud.firestore {
       }
     }
 
-    // ===== 97 · Limites por dia (v0.9.7): cotas/{uid} = { dia (hora da última soma), fotos, contatos, denuncias, avaliacoes } =====
+    // ===== 97 · Limites por dia (v0.9.7): cotas/{uid} = { dia (hora da última soma), fotos, contatos, denuncias, avaliacoes, convites } =====
     // Só a própria conta grava; no mesmo dia os números só sobem; no dia seguinte recomeçam. A moderação lê (sinais de abuso).
     match /cotas/{uid} {
       allow read: if eDono(uid) || pode('moderar');
@@ -857,13 +1020,22 @@ service cloud.firestore {
       allow update: if eDono(uid) && cotaFormato(novo()) && (resource.data.dia.date() != request.time.date() || naoDiminui(novo(), resource.data));
       allow delete: if (eDono(uid) && !existsAfter(caminho('usuarios', uid))) || excluindo(uid);
       function cotaFormato(c) {
-        return c.keys().hasOnly(['dia', 'fotos', 'contatos', 'denuncias', 'avaliacoes']) && c.dia == request.time
-          && c.get('fotos', 0) is int && c.get('contatos', 0) is int && c.get('denuncias', 0) is int && c.get('avaliacoes', 0) is int;
+        return c.keys().hasOnly(['dia', 'fotos', 'contatos', 'denuncias', 'avaliacoes', 'convites']) && c.dia == request.time
+          && c.get('fotos', 0) is int && c.get('contatos', 0) is int && c.get('denuncias', 0) is int && c.get('avaliacoes', 0) is int
+          && c.get('convites', 0) is int;
       }
       function naoDiminui(n, a) {
         return n.get('fotos', 0) >= a.get('fotos', 0) && n.get('contatos', 0) >= a.get('contatos', 0)
-          && n.get('denuncias', 0) >= a.get('denuncias', 0) && n.get('avaliacoes', 0) >= a.get('avaliacoes', 0);
+          && n.get('denuncias', 0) >= a.get('denuncias', 0) && n.get('avaliacoes', 0) >= a.get('avaliacoes', 0)
+          && n.get('convites', 0) >= a.get('convites', 0);
       }
+    }
+
+    // ===== 98 · Rotinas automáticas (v0.9.7): sistema/push e sistema/limpeza =====
+    // O servidor (Cloudflare Worker, com a chave de serviço) grava como foi a última vez. O adm só lê.
+    match /sistema/{id} {
+      allow read: if ehAdm();
+      allow write: if false;
     }
   }
 }

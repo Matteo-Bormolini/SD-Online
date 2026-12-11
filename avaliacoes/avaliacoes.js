@@ -540,7 +540,7 @@
   /* ---------- 12. CARREGAR (cada tipo de conta lê só o que pode) ---------- */
   async function recalcularPendentes() {
     const P = window.SDPedidosDados;
-    if (estado.papel !== "cliente" || !P) { estado.pendentes = []; return; }
+    if (estado.papel !== "cliente" || !P || estado.funcionario) { estado.pendentes = []; return; }
     const ja = await D.porOrcamento();
     const prestados = P.lista().filter((o) => o.situacao === "prestado");
     prestados.forEach((o) => { estado.nomes[o.id] = o.clienteNome || ""; });
@@ -558,6 +558,8 @@
       estado.lista = await D.todas();
       return;
     }
+    // v0.9.7: funcionário de empresa cliente só lê (quem avalia é o dono da conta)
+    if (estado.funcionario) { estado.lista = await D.todas(); return; }
     // Cliente: todas (as mais novas) + as dele (marcadas) + serviços para avaliar
     const P = await esperar("SDPedidosDados", "sd:pedidos-pronto");
     const [todas, minhas] = await Promise.all([D.todas(), D.minhas(), P ? P.carregar().catch(() => []) : []]);
@@ -575,13 +577,16 @@
   /* ---------- 13. INÍCIO ---------- */
   document.addEventListener("DOMContentLoaded", async () => {
     const tipo = SD.tipoUsuario();
-    estado.papel = tipo === "prestador" ? "prestador" : tipo === "adm" ? "adm" : tipo.startsWith("cliente") ? "cliente" : "";
+    // v0.9.7: funcionário do prestador responde (se liberado); funcionário de empresa cliente só lê (não avalia)
+    estado.funcionario = tipo === "equipe-prestador" || tipo === "equipe-cnpj";
+    estado.papel = (tipo === "prestador" || tipo === "equipe-prestador") ? "prestador" : tipo === "adm" ? "adm"
+      : (tipo.startsWith("cliente") || tipo === "equipe-cnpj") ? "cliente" : "";
     if (!estado.papel) return;                                     // visitante: acesso.js já levou ao login
     $("#av-subtitulo").textContent = CONFIG.subtitulo[estado.papel];
     // Campos de cada tipo de conta
     $("#campo-nome").hidden = estado.papel === "prestador";        // prestador: só as dele
     f.form().classList.toggle("av-sem-nome", estado.papel === "prestador");
-    $("#marcar-minhas").hidden = estado.papel !== "cliente";
+    $("#marcar-minhas").hidden = estado.papel !== "cliente" || estado.funcionario;
     $("#marcar-sem-resposta").hidden = estado.papel !== "prestador";
     $("#av-t-areas").textContent = estado.papel === "prestador" ? "Suas avaliações por área" : "Avaliações por área";
     iniciarFiltros();

@@ -66,7 +66,11 @@ const COLECAO = { usuarios: "usuarios", documentos: "documentos", configuracoes:
                   orcamentos: "orcamentos", avisos: "avisos", fotos: "fotos",
                   divulgacoes: "divulgacoes",     // v0.8.2: eventos, grupos e comunicados da Home do prestador
                   avaliacoes: "avaliacoes", avaliacoesFeitas: "avaliacoesFeitas",    // v0.9.1: avaliações (firebase/avaliacoes.js)
-                  registros: "registros", cotas: "cotas", denuncias: "denuncias" };   // v0.9.7: registro do adm, limites por dia, denúncias
+                  registros: "registros", cotas: "cotas", denuncias: "denuncias",     // v0.9.7: registro do adm, limites por dia, denúncias
+                  // v0.9.7: funcionários (equipes + convites), anti-spam de 7 dias, avisos no celular e rotinas do servidor
+                  equipes: "equipes", convites: "convites", contatosPar: "contatosPar", tokensPush: "tokensPush", sistema: "sistema" };
+// v0.9.7: funcionários das empresas (login próprio ligado à conta CNPJ) ← MUDE AQUI junto com as regras (área 01c)
+const TIPOS_EQUIPE = ["equipe-prestador", "equipe-cnpj"];
 // Configurações gerais do site (configuracoes/site no banco; só o adm muda)
 // conferirDocumentos: true = confere CPF/CNPJ (dígitos + consulta do CNPJ do prestador)
 //                     false = MODO TESTE: aceita qualquer CPF/CNPJ com o tamanho certo
@@ -80,7 +84,7 @@ const TIPOS_CADASTRO = ["cliente-cpf", "cliente-cnpj", "prestador"];
 // v0.9.4: suspensão (só o adm) e último acesso (só a seção 10e) também ficam fora do "Salvar"
 // v0.9.7: registro do adm, permissões (só o Master), sessões e marca de Master também ficam fora do "Salvar"
 const PROTEGIDOS = ["tipo", "documento", "documentoChave", "email", "criadoEm", "tags", "avaliacao", "servicosAnteriores", "cargoBase", "verificado", "cnpjConsulta", "aceite",
-                    "suspenso", "suspensoEm", "suspensoMotivo", "ultimoAcesso", "registroAdm", "permissoes", "sessoesDesde", "master"];
+                    "suspenso", "suspensoEm", "suspensoMotivo", "ultimoAcesso", "registroAdm", "permissoes", "sessoesDesde", "master", "empresaUid"];
 // Versão em vigor dos Termos de Uso e da Política de Privacidade (configuracoes/config.js → legal.versao)
 const versaoTermos = () => (window.SD && window.SD.config && window.SD.config.legal && window.SD.config.legal.versao) || "";
 // Valor da visita técnica (R$): limite igual ao das regras do banco ← MUDE AQUI
@@ -97,7 +101,7 @@ const CHAVE_SESSAO = "sd-sessao";
 // v0.9.7 · SEGURANÇA ← MUDE AQUI junto com firebase/firestore.rules (área 00)
 const DIAS_SESSAO_ADM = 30;                                   // adm/Master: digitar a senha de novo a cada X dias
 // Limites por conta, por dia (o dia vira à meia-noite UTC = 21h de Brasília)
-const COTAS = { fotos: 40, contatos: 30, denuncias: 5, avaliacoes: 10 };
+const COTAS = { fotos: 40, contatos: 30, denuncias: 5, avaliacoes: 10, convites: 10 };
 
 const configurado = !Object.values(firebaseConfig).some((v) => !v || v === "COLE_AQUI");
 
@@ -136,7 +140,18 @@ const ERROS = {
   EMAIL_NAO_CONFIRMADO: "Falta confirmar o e-mail. Abra o link que enviamos (confira também o spam) para concluir o cadastro.",
   SEM_CADASTRO_PENDENTE: "Não encontramos um cadastro esperando confirmação. Crie a conta de novo.",
   ACEITE_OBRIGATORIO: "Para criar a conta, marque que leu e aceita os Termos de Uso.",
-  CONTA_SUSPENSA: "Esta conta está suspensa. Fale com o Suporte para saber o motivo e como reativar."
+  CONTA_SUSPENSA: "Esta conta está suspensa. Fale com o Suporte para saber o motivo e como reativar.",
+  // v0.9.7: anti-spam de 7 dias, funcionários e avisos no celular
+  CONTATO_RECENTE: "Você já chamou este prestador para este tipo de serviço há menos de 7 dias e o contato ainda está aberto. Acompanhe em \"Em orçamento\" ou fale com ele pelo WhatsApp.",
+  SEM_PERMISSAO_EQUIPE: "Sua conta de funcionário não tem permissão para isto. Peça ao responsável pela empresa.",
+  EQUIPE_REMOVIDA: "Seu acesso à empresa foi pausado ou removido pelo responsável.",
+  CONVITE_INVALIDO: "Convite não encontrado: ele foi cancelado, já foi usado ou o link está incompleto. Peça um novo ao responsável.",
+  CONVITE_VENCIDO: "Este convite passou do prazo de 7 dias. Peça um novo ao responsável.",
+  CONVITE_OUTRO_EMAIL: "Este convite é para outro e-mail. Saia e entre (ou crie o acesso) com o e-mail que recebeu o convite.",
+  JA_TEM_CONTA: "Este e-mail já tem uma conta na S.D. Para entrar na equipe, peça o convite para outro e-mail.",
+  EQUIPE_CHEIA: "Limite de funcionários atingido. Remova alguém antes de convidar outra pessoa.",
+  PUSH_INDISPONIVEL: "Este navegador não aceita avisos no celular. No iPhone, adicione a S.D à Tela de Início e abra por lá.",
+  PUSH_NEGADO: "Os avisos foram bloqueados neste navegador. Libere em Configurações do navegador → Notificações e tente de novo."
 };
 const mensagemErro = (e) => ERROS[(e && e.code) || e] || "Não foi possível concluir agora. Tente de novo em instantes.";
 // Erro com código próprio (para as telas tratarem)
@@ -218,6 +233,36 @@ async function atualizarCampos(campos) {
   await updateDoc(doc(db, COLECAO.usuarios, u.uid), limpo);
   cacheDados.promessa = null;                          // próxima leitura busca de novo
 }
+
+/* ---------- 5b. EM NOME DE QUEM (v0.9.7: funcionários das empresas) ----------
+   O funcionário (equipe-prestador / equipe-cnpj) tem login próprio e age em nome da EMPRESA
+   nas telas de contatos, orçamentos, avisos e avaliações. ator() devolve:
+     conta comum → { uid, tipo, nome, funcionario: false, dados }
+     funcionário → { uid: empresa, tipo: tipo da empresa, nome, regiao, funcionario: true, ativo, permissoes, dados }
+                   (removido pela empresa → uid: null, removido: true)
+   pode(ator, "contatos"|"avaliacoes") → a tela mostra ou esconde. Quem confere é o banco (regras 01c). */
+let cacheAtor = { uid: null, promessa: null };
+async function ator(forcar = false) {
+  const eu = await meusDados(forcar);
+  if (!eu) return null;
+  if (!TIPOS_EQUIPE.includes(eu.tipo)) return { uid: eu.uid, tipo: eu.tipo, nome: nomeCurto(eu), funcionario: false, ativo: true, permissoes: null, dados: eu };
+  if (forcar || cacheAtor.uid !== eu.uid || !cacheAtor.promessa) {
+    cacheAtor = {
+      uid: eu.uid,
+      promessa: getDoc(doc(db, COLECAO.equipes, `${eu.empresaUid}_${eu.uid}`)).then((s) => (s.exists() ? s.data() : null)).catch(() => null)
+    };
+  }
+  const e = await cacheAtor.promessa;
+  if (!e) return { uid: null, tipo: null, nome: "", funcionario: true, removido: true, ativo: false, permissoes: {}, dados: eu };
+  return {
+    uid: e.empresaUid, tipo: e.empresaTipo, nome: e.empresaNome || "", regiao: e.empresaRegiao || "",
+    funcionario: true, ativo: e.ativo === true, permissoes: e.permissoes || {}, dados: eu
+  };
+}
+const podeComo = (a, permissao) => !!(a && a.uid && (!a.funcionario || (a.ativo && a.permissoes && a.permissoes[permissao] === true)));
+// Convite de funcionário guardado neste aparelho (entre criar o acesso e confirmar o e-mail)
+const CHAVE_CONVITE = "sd-convite";
+const conviteGuardado = () => { try { return localStorage.getItem(CHAVE_CONVITE) || ""; } catch (_) { return ""; } };
 
 /* ---------- 6. ENTRAR, CRIAR CONTA, SAIR ---------- */
 const persistencia = (manter) => setPersistence(auth, manter ? browserLocalPersistence : browserSessionPersistence);
@@ -428,6 +473,16 @@ async function excluirConta() {
   lote.delete(doc(db, COLECAO.usuarios, u.uid));
   lote.delete(doc(db, COLECAO.pendentes, u.uid));     // se existir (cadastro esperando confirmação)
   lote.delete(doc(db, COLECAO.cotas, u.uid));         // v0.9.7: limites por dia (se existir)
+  lote.delete(doc(db, COLECAO.tokensPush, u.uid));    // v0.9.7: aparelhos com avisos no celular (se existir)
+  // v0.9.7: funcionário sai da equipe · dono apaga a equipe e os convites · anti-spam (contatosPar) da conta
+  if (dados && TIPOS_EQUIPE.includes(dados.tipo)) lote.delete(doc(db, COLECAO.equipes, `${dados.empresaUid}_${u.uid}`));
+  for (const [colecao, campo] of [[COLECAO.equipes, "empresaUid"], [COLECAO.convites, "empresaUid"], [COLECAO.contatosPar, "clienteUid"], [COLECAO.contatosPar, "prestadorUid"]]) {
+    if (dados && TIPOS_EQUIPE.includes(dados.tipo)) break;
+    try {
+      const r = await getDocs(query(collection(db, colecao), where(campo, "==", u.uid), limit(200)));
+      r.docs.forEach((d) => lote.delete(d.ref));
+    } catch (_) { /* nada ou sem permissão: segue */ }
+  }
   // Fotos da pessoa (coleção "fotos") somem junto (LGPD: apagar tudo)
   try {
     const fotos = await getDocs(query(collection(db, COLECAO.fotos), where("dono", "==", u.uid)));
@@ -676,6 +731,13 @@ async function sincronizarSessao() {
         try { await concluirCadastro(); location.reload(); } catch (e) { console.warn("[S.D] Cadastro não concluído:", e.code || e); }
       }
       return;                                          // continua conectado, sem perfil na tela
+    }
+    if (!dados && (conviteGuardado() || (document.body && document.body.dataset.recurso === "convite"))) {
+      // v0.9.7: acesso de funcionário criado, esperando aceitar o convite → página do convite (sem sair)
+      if (conviteGuardado() && document.body && document.body.dataset.recurso !== "convite" && window.SD && window.SD.urlPagina) {
+        location.replace(window.SD.urlPagina("convite") + "?c=" + encodeURIComponent(conviteGuardado()));
+      }
+      return;
     }
     if (!dados) { await sair(); }
     else if (dados.suspenso === true) {
@@ -976,13 +1038,17 @@ window.SDFirebase = Object.freeze({
   publicarVitrine, listarPrestadores, lerVitrine,   // cartão público do prestador
   solicitarLinkSenha, validarLinkSenha, redefinirSenha,
   sairDosOutrosAparelhos,          // v0.9.7: encerra as sessões dos outros aparelhos
+  ator, podeComo, TIPOS_EQUIPE,    // v0.9.7: funcionários agem em nome da empresa
+  // v0.9.7: depois de aceitar um convite, a tela passa a mostrar a conta (sem esperar recarregar)
+  gravarSessaoTela: async () => { const d = await meusDados(true); if (d) sessaoTela.gravar({ uid: d.uid, tipo: d.tipo, nome: nomeCurto(d) }, true); },
   COTAS, DIAS_SESSAO_ADM,          // v0.9.7: limites por dia e sessão do adm
   emailAtual: () => (auth && auth.currentUser ? auth.currentUser.email : "")
 });
 document.dispatchEvent(new CustomEvent("sd:firebase-pronto"));
 
 // Para os módulos do Ciclo 3 (firebase/fotos.js e firebase/pedidos.js): mesma conexão
-export { db, auth, pronto, meusDados, publicarVitrine, mensagemErro, erro, nomeCurto, COLECAO, comCota, COTAS };
+export { db, auth, pronto, meusDados, publicarVitrine, mensagemErro, erro, nomeCurto, COLECAO, comCota, COTAS,
+         ator, podeComo, TIPOS_EQUIPE, CHAVE_CONVITE, versaoTermos };
 
 if (configurado) {
   tratarLinkDoEmail();
@@ -1003,8 +1069,13 @@ if (configurado) {
     import("./registro-adm.js").catch((e) => console.warn("[S.D] registro-adm.js:", e));
     import("./usuarios-adm.js").catch((e) => console.warn("[S.D] usuarios-adm.js:", e));
   }
+  // v0.9.7: funcionários (perfis de prestador e empresa, página do convite e perfil do funcionário) e avisos no celular
+  const PAGINAS_EQUIPE = ["perfil-prestador", "perfil-cliente-cnpj", "convite", "perfil-equipe"];
+  if (corpo && PAGINAS_EQUIPE.includes(corpo.dataset.recurso)) import("./equipe.js").catch((e) => console.warn("[S.D] equipe.js:", e));
+  const PAGINAS_PUSH = ["perfil-prestador", "perfil-cliente-cpf", "perfil-cliente-cnpj", "perfil-equipe"];
+  if (corpo && corpo.dataset.logado === "sim" && PAGINAS_PUSH.includes(corpo.dataset.recurso)) import("./push.js").catch((e) => console.warn("[S.D] push.js:", e));
   // v0.9.1: avaliações — página Avaliações e perfis (média, recentes e "Sua avaliação") · v0.9.2: busca (filtro por avaliação)
-  const PAGINAS_AVALIACOES = ["avaliacoes", "perfil-cliente-cpf", "perfil-cliente-cnpj", "perfil-prestador", "clientes"];
+  const PAGINAS_AVALIACOES = ["avaliacoes", "perfil-cliente-cpf", "perfil-cliente-cnpj", "perfil-prestador", "clientes", "perfil-equipe"];
   if (corpo && corpo.dataset.logado === "sim" && PAGINAS_AVALIACOES.includes(corpo.dataset.recurso)) {
     import("./avaliacoes.js").catch((e) => console.warn("[S.D] avaliacoes.js:", e));
   }

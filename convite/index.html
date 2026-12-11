@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<!-- Segurança (CSP): só carrega o que está nesta lista. Explicação e como mudar: seguranca/csp.md -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tiles.openfreemap.org; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com https://viacep.com.br https://brasilapi.com.br https://open.cnpja.com https://publica.cnpj.ws https://servicodados.ibge.gov.br https://nominatim.openstreetmap.org https://tiles.openfreemap.org https://cdn.jsdelivr.net; worker-src 'self' blob:; child-src blob:; frame-src https://plataforma-sdonline.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="../manifest.webmanifest"><!-- v0.9.7: "Adicionar à Tela de Início" (avisos no iPhone) -->
+<!-- v0.9.5 VELOCIDADE: o Firebase começa a baixar JUNTO com a página (antes esperava o firebase.js).
+     Mesma versão do firebase/firebase.js (12.14.0) ← se trocar lá, troque aqui. -->
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><!-- login: confere a conta ao abrir -->
+<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><!-- login: renova o acesso (a cada 1 h) -->
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><!-- banco de dados -->
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore-lite.js">
+<link rel="modulepreload" href="../firebase/firebase.js">
+<meta name="robots" content="noindex">   <!-- não aparece no Google -->
+<title>Convite para a equipe — S.D Serviços Digitais</title>
+<link rel="preload" href="../configuracoes/fontes/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../configuracoes/base.css">
+<link rel="stylesheet" href="../navbar/navbar.css">
+<link rel="stylesheet" href="../rodape/rodape.css">
+<link rel="stylesheet" href="../componentes/formulario/formulario.css">
+<link rel="stylesheet" href="../componentes/equipe/equipe.css">
+<script src="../seguranca/acesso.js" defer></script>
+<script src="../configuracoes/config.js" defer></script>
+<script src="../navbar/navbar.js" defer></script>
+<script src="../rodape/rodape.js" defer></script>
+<script src="../componentes/utilidades/utilidades.js" defer></script>
+<script src="../componentes/confirmacao/confirmacao.js" defer></script>
+<script src="convite.js" defer></script>
+<!-- Firebase (login e banco). Sempre o ÚLTIMO script, com type="module" -->
+<script type="module" src="../firebase/firebase.js"></script>
+</head>
+<body data-pagina="convite" data-recurso="convite" data-logado="nao" data-tipo="" data-raiz="../">
+<header id="sd-navbar"></header>
+<main id="conteudo" class="pagina">
+  <!-- v0.9.7 · Convite de funcionário: ?c=código (o dono da conta CNPJ envia o link) -->
+  <section class="eq-cartao" aria-labelledby="cv-titulo">
+    <h1 id="cv-titulo">Convite para a equipe</h1>
+    <p id="cv-estado" class="mensagem info" role="status" aria-live="polite">Abrindo o convite…</p>
+    <div id="cv-convite" hidden>
+      <p>A empresa <strong id="cv-empresa"></strong> convidou <strong id="cv-email"></strong> para a equipe dela na S.D.</p>
+      <p>Com este acesso você poderá:</p>
+      <ul class="eq-lista-perm" id="cv-permissoes"></ul>
+      <p class="nota">Vale até <span id="cv-validade"></span>. O responsável pela empresa pode pausar ou remover seu acesso quando quiser.</p>
+    </div>
+
+    <!-- 1. Criar o acesso (e-mail do convite + senha) -->
+    <form id="cv-criar" novalidate hidden>
+      <h2>Criar seu acesso</h2>
+      <div class="campo"><label for="cv-nome">Seu nome</label><input type="text" id="cv-nome" autocomplete="name" maxlength="120" required></div>
+      <div class="campo"><label for="cv-email-campo">E-mail</label><input type="email" id="cv-email-campo" readonly aria-describedby="cv-email-dica"><span class="dica" id="cv-email-dica">É o e-mail do convite (não dá para trocar).</span></div>
+      <div class="campo"><label for="cv-senha">Crie uma senha</label><input type="password" id="cv-senha" autocomplete="new-password" minlength="8" required aria-describedby="cv-senha-dica"><span class="dica" id="cv-senha-dica">Mínimo 8 caracteres, com letras e números.</span></div>
+      <div class="campo"><label for="cv-senha2">Repita a senha</label><input type="password" id="cv-senha2" autocomplete="new-password" minlength="8" required></div>
+      <div class="campo-isca" aria-hidden="true"><label for="cv-isca">Não preencha</label><input type="text" id="cv-isca" name="sd_campo_vazio" tabindex="-1" autocomplete="off"></div>
+      <label class="eq-aceite"><input type="checkbox" id="cv-aceite" required> <span>Li e aceito os <a class="link" id="cv-termos" href="../politica-privacidade/termos.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a class="link" id="cv-privacidade" href="../politica-privacidade/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+      <button type="submit" class="btn btn-principal" id="cv-criar-btn">Criar acesso</button>
+      <p class="nota"><button type="button" class="eq-link-botao" id="cv-ja-tenho">Já criei meu acesso: entrar</button></p>
+    </form>
+
+    <!-- 1b. Entrar (já criou o acesso antes) -->
+    <form id="cv-entrar" novalidate hidden>
+      <h2>Entrar</h2>
+      <div class="campo"><label for="cv-senha-entrar">Senha</label><input type="password" id="cv-senha-entrar" autocomplete="current-password" required></div>
+      <button type="submit" class="btn btn-principal" id="cv-entrar-btn">Entrar</button>
+      <p class="nota"><button type="button" class="eq-link-botao" id="cv-voltar-criar">Ainda não criei: criar acesso</button></p>
+    </form>
+
+    <!-- 2. Confirmar o e-mail -->
+    <div id="cv-confirmar" hidden>
+      <h2>Confirme seu e-mail</h2>
+      <p>Enviamos um link para <strong id="cv-email-confirmar"></strong>. Abra o e-mail (confira o spam), clique no link e volte aqui.</p>
+      <div class="eq-acoes"><button type="button" class="btn btn-principal" id="cv-ja-confirmei">Já confirmei</button>
+        <button type="button" class="btn" id="cv-reenviar">Reenviar e-mail</button></div>
+    </div>
+
+    <!-- 3. Entrar na equipe -->
+    <form id="cv-aceitar" novalidate hidden>
+      <h2>Tudo certo</h2>
+      <div class="campo"><label for="cv-nome-final">Seu nome</label><input type="text" id="cv-nome-final" autocomplete="name" maxlength="120" required></div>
+      <label class="eq-aceite"><input type="checkbox" id="cv-aceite-final" required> <span>Li e aceito os <a class="link" href="../politica-privacidade/termos.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a class="link" href="../politica-privacidade/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+      <button type="submit" class="btn btn-principal" id="cv-aceitar-btn">Entrar na equipe</button>
+    </form>
+
+    <!-- Conta errada -->
+    <div id="cv-outra-conta" hidden>
+      <p id="cv-outra-texto"></p>
+      <button type="button" class="btn" id="cv-sair">Sair desta conta</button>
+    </div>
+    <div id="cv-msg" class="mensagem" role="alert"></div>
+  </section>
+</main>
+<footer id="sd-rodape"></footer>
+</body>
+</html>

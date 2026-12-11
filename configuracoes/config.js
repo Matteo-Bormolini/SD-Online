@@ -83,7 +83,9 @@
       seguranca:   "politica-privacidade/seguranca.html",            // v0.9.7: Segurança na S.D (página pública)
       localizarPrestador: "localizar-prestador/index.html",
       perfilPrestador:    "perfil-prestador/index.html",             // abre com ?visao=cliente&id=...
-      seusServicos:       "seus-servicos/index.html"                 // quadro do prestador (v0.8.7; pasta renomeada em 27/11)
+      seusServicos:       "seus-servicos/index.html",                // quadro do prestador (v0.8.7; pasta renomeada em 27/11)
+      convite:            "convite/index.html",                      // v0.9.7: convite de funcionário (?c=código)
+      perfilEquipe:       "perfil-equipe/index.html"                 // v0.9.7: perfil do funcionário
     },
 
     // "Meu perfil" abre a página do tipo de usuário (data-tipo no <body>)
@@ -91,7 +93,9 @@
       "adm":          "perfil-adm/index.html",
       "cliente-cpf":  "perfil-cliente-cpf/index.html",
       "cliente-cnpj": "perfil-cliente-cnpj/index.html",
-      "prestador":    "perfil-prestador/index.html"
+      "prestador":    "perfil-prestador/index.html",
+      "equipe-prestador": "perfil-equipe/index.html",          // v0.9.7: funcionários
+      "equipe-cnpj":      "perfil-equipe/index.html"
     },
 
     // Itens da NavBar (5). requerLogin: cadeado + vai ao login até a pessoa entrar.
@@ -127,6 +131,12 @@
       documento:   "",
       cidade:      "Indaiatuba/SP",
       email:       "sd.online.suporte@gmail.com"
+    },
+    // v0.9.7 · AVISOS NO CELULAR (push) ← COLE AQUI a chave PÚBLICA (não é segredo):
+    //   Firebase → Configurações do projeto → Cloud Messaging → Certificados push da Web → Gerar par de chaves.
+    //   Vazio = o bloco "Avisos no celular" não aparece. Quem envia é servidor/cloudflare-worker.js.
+    push: {
+      chaveVapid: ""
     },
     // Lojas: deixar href vazio até o app ser publicado (mostra "Em breve").
     // selo = arquivo OFICIAL baixado da Apple/Google (não desenhar nem recolorir).

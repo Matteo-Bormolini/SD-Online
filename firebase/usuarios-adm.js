@@ -276,6 +276,14 @@ async function excluirConta(uid, { motivo = "", palavra = "" } = {}) {
 
   // 7.4 Por último: lista privada de avaliações, cartão público, pendente, limites, reserva e, no FIM, o perfil
   //     (se algo falhar no meio, o perfil continua na lista e é só clicar em Excluir de novo)
+  // v0.9.7: funcionários/convites da empresa, vínculo do funcionário, anti-spam e aparelhos com avisos
+  const extras = [ref(COLECAO.tokensPush, uid)];
+  if (alvo.empresaUid) extras.push(ref(COLECAO.equipes, `${alvo.empresaUid}_${uid}`));
+  for (const [colecao, campo] of [[COLECAO.equipes, "empresaUid"], [COLECAO.convites, "empresaUid"], [COLECAO.contatosPar, "clienteUid"], [COLECAO.contatosPar, "prestadorUid"]]) {
+    const r = await getDocs(query(collection(db, colecao), where(campo, "==", uid))).catch(() => null);
+    if (r) r.docs.forEach((d) => extras.push(d.ref));
+  }
+  await Promise.all(extras.map((r) => deleteDoc(r).catch(() => null)));   // o que não existir mais é ignorado
   await apagarUmAUm([ref(COLECAO.avaliacoesFeitas, uid), ref(COLECAO.vitrine, uid), ref(COLECAO.pendentes, uid), ref(COLECAO.cotas, uid)]);
   if (alvo.documentoChave) {
     const reserva = await getDoc(ref(COLECAO.documentos, alvo.documentoChave)).catch(() => null);

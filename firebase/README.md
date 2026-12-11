@@ -18,6 +18,9 @@ As telas usam só `window.SDFirebase`. O site continua no **GitHub Pages**.
 | `denuncias.js` | **v0.9.6** Coleção `denuncias`: enviar (cliente ou prestador; 1 por alvo, até 5 por dia), listar e resolver (moderação, com registro). Regras v0.9.7, área 95. |
 | `registro-adm.js` | **v0.9.7** Hierarquia e permissões do adm (Master), **registro de ações** (coleção `registros`), **pedir a senha de novo** nas ações críticas e a Equipe (só o Master). Baixado só no Perfil do adm. |
 | `meus-dados.js` | **v0.9.7** **Baixar meus dados** (LGPD): monta no aparelho um arquivo .json com tudo o que a pessoa pode ler sobre ela. Baixado só quando ela clica. |
+| `senha-recente.js` | **v0.9.7** Pop-up "Confirme sua senha" das ações críticas (adm e dono da conta ao convidar/mudar funcionários). |
+| `equipe.js` | **v0.9.7** Funcionários das empresas: convidar, cancelar, mudar permissões, pausar, remover (dono) · abrir, criar acesso e aceitar o convite (funcionário). Coleções `equipes` e `convites`. |
+| `push.js` | **v0.9.7** Avisos no celular: ligar/desligar por aparelho (coleção `tokensPush`) e o bloco "Avisos no celular" nos perfis. Precisa da chave pública em `configuracoes/config.js → push.chaveVapid`. Quem envia: `servidor/cloudflare-worker.js`. |
 | `firestore.indexes.json` | Índice da coleção `divulgacoes` (já criado no console). |
 | `firestore.rules` | Regras de segurança do banco. Só valem depois de coladas e publicadas no console. |
 

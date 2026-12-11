@@ -48,8 +48,22 @@ export async function coletar() {
     limitesDoDia: await parte(() => umDoc(COLECAO.cotas, u.uid)),
     avisos: await parte(() => varios(COLECAO.avisos, "para", u.uid)),
     fotos: await parte(() => varios(COLECAO.fotos, "dono", u.uid)),
-    denunciasEnviadas: await parte(() => varios(COLECAO.denuncias, "de", u.uid))
+    denunciasEnviadas: await parte(() => varios(COLECAO.denuncias, "de", u.uid)),
+    // v0.9.7: aparelhos com avisos no celular
+    avisosNoCelular: await parte(() => umDoc(COLECAO.tokensPush, u.uid))
   };
+  // v0.9.7: funcionário (equipe da empresa) · dono: funcionários, convites e registro do anti-spam
+  if (tipo === "equipe-prestador" || tipo === "equipe-cnpj") {
+    saida.equipe = await parte(() => umDoc(COLECAO.equipes, `${eu.empresaUid}_${u.uid}`));
+    return saida;
+  }
+  if (tipo === "prestador" || tipo === "cliente-cnpj") {
+    saida.funcionarios = await parte(() => varios(COLECAO.equipes, "empresaUid", u.uid));
+    saida.convitesAbertos = await parte(() => varios(COLECAO.convites, "empresaUid", u.uid));
+  }
+  if (tipo === "prestador" || tipo === "cliente-cpf" || tipo === "cliente-cnpj") {
+    saida.antiSpam = await parte(() => varios(COLECAO.contatosPar, tipo === "prestador" ? "prestadorUid" : "clienteUid", u.uid));
+  }
   if (tipo === "prestador") {
     saida.cartaoPublico = await parte(() => umDoc(COLECAO.vitrine, u.uid));
     saida.contatosComoPrestador = await parte(() => varios(COLECAO.orcamentos, "prestadorUid", u.uid));

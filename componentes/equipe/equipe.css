@@ -1,0 +1,51 @@
+/* =====================================================================
+   S.D — FUNCIONÁRIOS DA EMPRESA (componentes/equipe/equipe.css) · v0.9.7
+   Bloco do dono (perfil do prestador e da empresa cliente) e cartões da página do convite
+   e do perfil do funcionário. Cores só pelas variáveis de configuracoes/base.css (tema claro e escuro).
+   ===================================================================== */
+.perfil-equipe { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--cor-divisoria); }
+.perfil-equipe h3 { margin: 0 0 .25rem; font-size: 1rem; }
+.perfil-equipe h4 { margin: 1rem 0 .5rem; font-size: .95rem; }
+.perfil-equipe .nota { margin: 0 0 .75rem; color: var(--cor-texto-secundario); }
+.perfil-equipe .mensagem:empty { display: none; }
+.perfil-equipe .mensagem { margin-top: .75rem; }
+
+.eq-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.eq-item { border: 1px solid var(--cor-divisoria); border-radius: 10px; padding: .75rem; background: var(--cor-superficie); }
+.eq-pausado { border-style: dashed; }
+.eq-vazio { color: var(--cor-texto-secundario); font-size: .9rem; }
+.eq-cabeca { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; justify-content: space-between; }
+.eq-email { font-size: .875rem; color: var(--cor-texto-secundario); overflow-wrap: anywhere; margin-top: .125rem; }
+.eq-chip { font-size: .75rem; padding: .125rem .5rem; border-radius: 999px; border: 1px solid var(--cor-divisoria); color: var(--cor-texto-secundario); }
+.eq-chip-ok { color: var(--cor-sucesso); background: var(--cor-sucesso-fundo); border-color: transparent; }
+.eq-chip-atencao { color: var(--cor-atencao); background: var(--cor-atencao-fundo); border-color: transparent; }
+
+.eq-permissoes { display: grid; gap: .375rem; margin: .5rem 0; }
+.eq-permissao { display: flex; gap: .5rem; align-items: flex-start; font-size: .9rem; cursor: pointer; }
+.eq-permissao input { margin-top: .2rem; width: 1.1rem; height: 1.1rem; flex: none; }
+.eq-acoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+
+.eq-convidar { margin-top: 1rem; }
+.eq-convidar summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
+.eq-fieldset { border: 1px solid var(--cor-divisoria); border-radius: 10px; padding: .5rem .75rem; margin: .75rem 0; }
+.eq-fieldset legend { font-weight: 600; font-size: .9rem; padding: 0 .25rem; }
+.eq-form-acoes { display: flex; gap: .5rem; }
+.eq-resultado { margin-top: .75rem; padding: .75rem; border-radius: 10px; background: var(--cor-info-fundo); color: var(--cor-texto); }
+.eq-resultado p { margin: 0 0 .5rem; }
+.eq-link { width: 100%; font-size: .8rem; }
+
+/* Página do convite e perfil do funcionário */
+.eq-cartao { max-width: 34rem; margin: 1rem auto; padding: 1.25rem; border: 1px solid var(--cor-divisoria); border-radius: 14px; background: var(--cor-superficie); }
+.eq-cartao h1, .eq-cartao h2 { margin-top: 0; }
+.eq-cartao .campo { margin-bottom: .75rem; }
+.eq-cartao input[type="text"], .eq-cartao input[type="email"], .eq-cartao input[type="password"], .eq-cartao input[type="tel"] { width: 100%; }
+.eq-cartao .mensagem:empty { display: none; }
+.eq-lista-perm { margin: .5rem 0 1rem; padding-left: 1.25rem; }
+.eq-aceite { display: flex; gap: .5rem; align-items: flex-start; font-size: .9rem; margin: .75rem 0; }
+.eq-aceite input { margin-top: .2rem; flex: none; }
+.campo-isca { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+@media (max-width: 480px) { .eq-cartao { padding: 1rem; border-radius: 0; border-left: 0; border-right: 0; } }
+/* Botão com cara de link (convite: "Já criei meu acesso") */
+.eq-link-botao { background: none; border: 0; padding: 0; color: var(--cor-vinho); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: var(--toque-minimo, 2.75rem); }
+:root[data-tema="escuro"] .eq-link-botao { color: var(--cor-texto); }
+.eq-link-botao:focus-visible { outline: 3px solid var(--cor-vinho); outline-offset: 2px; border-radius: 4px; }

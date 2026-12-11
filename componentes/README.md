@@ -31,3 +31,7 @@ Peças prontas usadas por várias páginas. Mude aqui e todas as páginas mudam 
 - Excluir ou editar → sempre `SDConfirmar(...)` antes.
 - Botão liga/desliga → cadastrado em `configuracoes/interruptores.js`.
 - Só cores do `base.css` (`var(--cor-...)`).
+
+## equipe/ (v0.9.7)
+Bloco **Funcionários da empresa** no perfil do prestador e da empresa cliente (só o dono vê): convidar por e-mail com permissões, copiar/enviar o link pelo WhatsApp, mudar permissões, pausar e remover. `equipe.css` também estiliza a página do convite (`convite/`) e o perfil do funcionário (`perfil-equipe/`). Dados: `firebase/equipe.js`.
+

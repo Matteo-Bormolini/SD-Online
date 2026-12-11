@@ -3,7 +3,9 @@
 Guia do **Master** (Matteo). O que fazer, passo a passo, sem explicação longa.
 
 ## 1. Publicar as regras v0.9.7 (uma vez)
-1. Console do Firebase → **Authentication** → **Usuários** → na linha da sua conta principal, copie o **UID do usuário**.
+**O UID não se cria:** o Firebase gera sozinho quando a conta é cadastrada. Só copie.
+1. Console do Firebase → **Authentication** → **Usuários** → na linha da sua conta principal, passe o mouse na coluna **UID do usuário** e clique no ícone de copiar. (Depois da v0.9.7 no ar, também aparece em **Perfil do adm → Segurança → Seu acesso → Copiar UID**.)
+   - Confira em **Firestore Database → usuarios → (documento com esse UID)** que o campo `tipo` é `adm`.
 2. Abra `firebase/firestore.rules`, troque `COLE_AQUI_O_UID_DO_MASTER` pelo UID (entre as aspas).
 3. **Firestore Database** → **Regras** → apagar tudo → colar → **Publicar**. Conferir a linha 2: `v0.9.7`.
 4. Subir os arquivos da v0.9.7 no GitHub **no mesmo dia** (site novo + regras velhas, ou o contrário, falha em fotos, contatos e no painel).

@@ -1,6 +1,16 @@
 # Testes e segurança
 
 
+## v0.9.7 parte 2 — spam, funcionários, avisos no celular e limpeza (11/12/2026)
+| Teste | Resultado |
+|---|---|
+| Chrome + banco falso (`testar2.py`): convite com senha de novo, aceite (perfil + equipe + convite apagado), funcionário vê os contatos da empresa, pausado/removido não vê, sem permissão de avaliações, anti-spam (CONTATO_RECENTE, contatosPar 30 dias, novo clique 1×/h, tipo fora da lista), funcionário da empresa cliente pede em nome da empresa, não confirma serviço, avisos no celular (liga, service worker na raiz, desliga), UID e rotinas na aba Segurança, Baixar meus dados do funcionário | **38/38** |
+| Testes anteriores da v0.9.7 (`testar.py`) | **50/50** |
+| Servidor (Node + Google simulado, `testar-worker.mjs`): assinatura RS256, push só para dono e funcionário ativo com contatos, sem nome no aviso, token inválido removido, cursor, limite de 50 pedidos, 60 aparelhos em várias rodadas, limpeza de 9 tarefas, logins não confirmados (protege quem tem perfil), minuto 17 = limpeza | **13/13** |
+| Acessibilidade (axe) em 7 telas novas/mudadas × tema claro e escuro | **0 problemas** |
+
+**Não testado aqui (fazer depois de publicar):** regras reais no Firebase (o simulador não baixa); push de verdade (FCM + Cloudflare); limite de 10 ms de CPU no Cloudflare (no Node ficou em poucos ms); iPhone/Safari.
+
 ## v0.9.7 — segurança e confiabilidade (11/12/2026)
 
 ### Os 6 pontos pedidos pelo Matteo
