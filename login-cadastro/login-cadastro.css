@@ -160,3 +160,6 @@
 
 /* Botões liga/desliga do cadastro (ex.: Mostrar meus contatos) */
 .cadastro-interruptores { display: flex; flex-wrap: wrap; align-items: center; margin-top: .75rem; }
+
+/* v0.9.7 · ANTI-ROBÔ: campo-isca fora da tela (pessoas e leitores de tela não veem; robôs preenchem) */
+.campo-isca { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }

@@ -263,8 +263,13 @@
         el("span", { class: "campo-erro", id: `${id}-aceite-erro` })
       ]);
 
+      // v0.9.7 · ANTI-ROBÔ sem Google: campo-isca escondido de pessoas e leitores de tela (robôs costumam preencher tudo)
+      const isca = el("div", { class: "campo-isca", "aria-hidden": "true" }, [
+        el("label", { for: `${id}-isca` }, ["Não preencha este campo"]),
+        el("input", { id: `${id}-isca`, name: "sd_campo_vazio", type: "text", tabindex: "-1", autocomplete: "off" })
+      ]);
       const msg = el("div", { class: "mensagem", role: "alert" });
-      const form = el("form", { novalidate: true }, [grade, privacidade, aceite, msg, el("button", { type: "submit", class: "btn btn-grande" }, [tipo.botao])]);
+      const form = el("form", { novalidate: true }, [grade, isca, privacidade, aceite, msg, el("button", { type: "submit", class: "btn btn-grande" }, [tipo.botao])]);
       form.addEventListener("submit", (e) => { e.preventDefault(); enviarCadastro(id, form, msg); });
 
       const subtitulo = el("p", { class: "login-texto" }, [tipo.sub]);
@@ -298,8 +303,23 @@
     return "";
   }
 
+  // v0.9.7 · ANTI-ROBÔ: campo-isca preenchido ou formulário enviado rápido demais (menos de X segundos
+  // depois de a página abrir) = provável robô. Não chama o servidor e mostra uma mensagem genérica.
+  // O servidor também limita: o Firebase aceita até 100 contas novas por hora de cada endereço de internet,
+  // e o perfil só nasce depois de confirmar o e-mail.
+  const SEGUNDOS_MINIMOS_CADASTRO = 4;                     // ← MUDE AQUI
+  const paginaAbertaEm = Date.now();
+  function pareceRobo(id) {
+    const isca = document.getElementById(`${id}-isca`);
+    return (isca && isca.value !== "") || Date.now() - paginaAbertaEm < SEGUNDOS_MINIMOS_CADASTRO * 1000;
+  }
+
   function enviarCadastro(id, form, msg) {
     const tipo = TIPOS[id];
+    if (pareceRobo(id)) {
+      U.mostrarMensagem(msg, "erro", "Não foi possível criar a conta agora. Confira os dados e tente de novo em alguns segundos.");
+      return;
+    }
     const pegar = (chave) => document.getElementById(`${id}-${chave}`);
     let primeiroErro = null;
     const erro = (input, texto) => { mostrarErro(input, texto); primeiroErro = primeiroErro || input; };
@@ -568,6 +588,9 @@
     }
     if (parametros.get("sair") === "1") U.mostrarMensagem($("#aviso"), "sucesso", "Você saiu da sua conta.");
     else if (parametros.get("conta") === "suspensa") U.mostrarMensagem($("#aviso"), "erro", "Esta conta está suspensa. Fale com o Suporte para saber o motivo e como reativar.");   // v0.9.4
+    // v0.9.7: sessão encerrada em outro aparelho / pela equipe · adm entra de novo a cada 30 dias
+    else if (parametros.get("conta") === "sessao") U.mostrarMensagem($("#aviso"), "atencao", "Sua sessão neste aparelho foi encerrada (\"Sair dos outros aparelhos\" ou pela equipe da S.D). Entre de novo. Se não foi você, troque a senha.");
+    else if (parametros.get("conta") === "sessao-adm") U.mostrarMensagem($("#aviso"), "atencao", "Por segurança, contas de administrador entram de novo com a senha a cada 30 dias.");
     else if (parametros.has("destino") && categoriaPedida() && parametros.get("conta") !== "pendente") {
       // v0.9.6: veio de um cartão de serviço da Home
       U.mostrarMensagem($("#aviso"), "info", `Para ver os prestadores de ${categoriaPedida().nome} perto de você, entre ou crie sua conta grátis.`);

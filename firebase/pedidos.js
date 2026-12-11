@@ -20,7 +20,7 @@
    SEM SERVIDOR (grátis): prazos (10 dias, 1 ano) são conferidos quando
    cliente ou prestador abre o site; as regras do banco conferem as datas.
    ===================================================================== */
-import { db, auth, pronto, meusDados, mensagemErro, nomeCurto, COLECAO } from "./firebase.js";
+import { db, auth, pronto, meusDados, mensagemErro, nomeCurto, COLECAO, comCota } from "./firebase.js";
 import {
   doc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, collection, query, where, limit,
   serverTimestamp, Timestamp, increment
@@ -260,7 +260,8 @@ export async function registrarContato({ prestador, categoria, servicoNome, orig
   };
   if (registro.origem === "pedido") { registro.mensagem = String(mensagem || "").slice(0, REGRAS.maxMensagem); registro.fotos = fotos; }
   try {
-    await setDoc(ref, registro);
+    // v0.9.7: contato novo + limite do dia (cotas) no MESMO envio (regras 50 e 06)
+    await comCota("contatos", (lote) => lote.set(ref, registro));
   } catch (e) {
     fotos.forEach((f) => window.SDFotos.apagar(f).catch(() => null));   // não deixa foto solta
     throw e;

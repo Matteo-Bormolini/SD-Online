@@ -1,6 +1,40 @@
 # Testes e segurança
 
 
+## v0.9.7 — segurança e confiabilidade (11/12/2026)
+
+### Os 6 pontos pedidos pelo Matteo
+| Ponto | Antes (v0.9.6) | Agora (v0.9.7) | Onde o banco confere |
+|---|---|---|---|
+| Hierarquia | 4 tipos; ninguém virava adm pelo site; sem Master | + **Master** (UID nas regras) e **7 permissões** por adm; ninguém muda o próprio tipo/permissão; Master intocável | Áreas 01b, 20 |
+| Dados pessoais / LGPD | Regras por área; excluir conta | + **Baixar meus dados**; adm só lê contas com permissão; registro do adm; Privacidade atualizada (versão 2026-12-11); plano de incidente | Áreas 20, 96 · `docs/seguranca-adm.md` |
+| Cadastro e login | E-mail confirmado, nova senha, bloqueio do Firebase, suspensa barrada | + **Sair dos outros aparelhos**, **encerrar sessões** (adm), **adm 30 dias**, **senha de novo** nas ações críticas, **campo-isca** + tempo mínimo no cadastro | Área 01 (`bloqueada`, `sessaoAdmOk`, `recente`) |
+| Upload | Redesenho (sem EXIF), limite de tamanho | + **tipo real** (começo do arquivo) na tela E nas regras; 15 MB / 50 MP; **40 fotos por dia** | Áreas 02, 70, 06 |
+| Fraudes | Avaliação só de serviço confirmado | + limites por dia (contatos 30, avaliações 10, denúncias 5); denúncia 1 por alvo; prestador não denuncia concorrente; **Sinais de fraude** (10 tipos); **Verificado com critério público** e conferência do CNPJ na hora | Áreas 06, 50, 90, 95 |
+| Proteção do adm | Confirmações na tela | + **registro obrigatório** de toda ação; exclusão só de conta **suspensa** + motivo + EXCLUIR + senha; permissões individuais; Master não é excluído/suspenso | Áreas 20, 25, 30, 40, 70, 80, 90, 95, 96 |
+
+### Testado (Chrome 158 + Firebase FALSO, sem regras)
+- **50/50 verificações** (`teste/testar.py`, fora do repositório): 30 aberturas de página (4 contas × 1280/375 px) sem erro de JS nem rolagem lateral · abas por permissão (Master 6, adm comum 3) · Equipe com senha (senha errada recusada) · permissões + registro no mesmo envio · Excluir: conta ativa recusada, palavra errada recusada, conta suspensa excluída com contatos, foto, avaliação, lista privada e reserva + registros `exclusao_` e `avaliacao_` · Verificado sem critérios recusado, com critérios salvo (perfil + vitrine + registro) · Conferir CNPJ (APIs bloqueadas no teste → aviso correto) · Encerrar sessões · Comando do site pede senha e grava registro · Baixar meus dados (JSON) · Sair dos outros aparelhos (este continua; aparelho antigo vai para o login com aviso) · adm com login de 31 dias volta ao login · PDF e SVG com nome de foto recusados, PNG real aceito · cota de fotos (41ª recusada) · denúncia repetida recusada · campo-isca barra o cadastro sem chamar o servidor · site dentro de outro site fica escondido e o link abre na janela inteira.
+- **Acessibilidade (axe):** 14 telas (Segurança Master e adm comum, Usuários, pop-up Verificado, perfil do cliente, página Segurança na S.D, login com aviso) × claro/escuro = **0 problemas** (1 contraste achado e corrigido).
+- **CSP:** script injetado na página foi bloqueado pela CSP (prova de que código intruso não roda).
+- **Regras:** conferência estática (parênteses, funções, escopo, `let`, `return`) = OK · tipo real das imagens conferido em 9 arquivos WebP reais (pequenos e grandes) contra o padrão das regras.
+
+### NÃO testado (limite real do ambiente)
+- **As regras v0.9.7 no Firebase de verdade.** O simulador oficial não baixa aqui. Fazer depois de publicar (lista abaixo).
+- Limite de leituras das regras em envios grandes (o Firebase aceita 20 por envio): **excluir a própria conta com muitas avaliações** e **criar os 13 exemplos** (agora em envios de 4). Testar ao vivo.
+- Firefox, Safari/iPhone reais.
+
+### Teste com as regras reais (depois de publicar) — contas de teste
+1. Master: aba Segurança diz "Administrador Master"; Equipe aparece.
+2. Adm sem permissão: só Perfil e Segurança; ler `usuarios` pelo console do navegador → negado.
+3. Adm com "Contas": suspender/reativar (registro aparece); tentar excluir → negado.
+4. Cliente: `Sair dos outros aparelhos` → no outro navegador, a próxima ação manda para o login.
+5. Cliente: tentar gravar `permissoes`, `master: true`, `tipo: "adm"` ou `registroAdm` no próprio perfil → negado.
+6. Cliente: 2ª denúncia do mesmo prestador → "já denunciou"; prestador denunciando outro prestador → negado.
+7. Foto: enviar `data:image/jpeg;base64,` com conteúdo de PDF pelo console → negado.
+8. Adm: comando do site 20 min depois de entrar → pede senha; sem senha → negado.
+9. Excluir conta (suspensa) de teste com 2 avaliações e 1 foto → tudo apagado; registro `exclusao_` existe.
+
 ## v0.9.2 — auditoria e "Serviços concluídos" (01/12/2026)
 - **Site publicado (navegador do app, sem login):** Início, login, Suporte e Termos no computador e no celular (375 px): 0 rolagem lateral. 25 endereços conferidos: o site no ar é a v0.9.1 do GitHub; 9 arquivos antigos ainda abriam (apagar no GitHub).
 - **Telas com conta (Chromium + banco FALSO, dados fictícios):** 5 contas (visitante, CPF, CNPJ, prestador, adm) × 2 telas (1280 e 375 px) = 32 aberturas: 0 erro de JS, 0 rolagem lateral. Mapa não carrega no computador de testes (rede bloqueada); já testado no site publicado em 27/11.

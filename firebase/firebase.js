@@ -28,6 +28,9 @@
     11. Aba "Usuários" do adm (v0.9.4): grava o ÚLTIMO ACESSO de cada conta (seção 10e),
         barra conta SUSPENSA (login e sessão aberta) e carrega firebase/usuarios-adm.js
         SÓ no Perfil do adm.
+    12. SEGURANÇA (v0.9.7, seção 10f): sessão encerrada ("Sair dos outros aparelhos" ou pelo adm),
+        sessão do adm/Master vence em 30 dias, limites por dia (cotas) e o registro do adm
+        (firebase/registro-adm.js) nos comandos do site.
 
    SEGURANÇA: a apiKey abaixo PODE ficar pública (é assim no Firebase).
    Quem protege os dados são as REGRAS do banco: firebase/firestore.rules.
@@ -43,7 +46,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp,
-  collection, query, where, limit, deleteField
+  collection, query, where, limit, deleteField, Timestamp
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore-lite.js";
 
 /* ---------- 1. CONFIGURAÇÃO (cole aqui o bloco do console do Firebase) ----------
@@ -62,7 +65,8 @@ const firebaseConfig = {
 const COLECAO = { usuarios: "usuarios", documentos: "documentos", configuracoes: "configuracoes", pendentes: "cadastrosPendentes", vitrine: "vitrine",
                   orcamentos: "orcamentos", avisos: "avisos", fotos: "fotos",
                   divulgacoes: "divulgacoes",     // v0.8.2: eventos, grupos e comunicados da Home do prestador
-                  avaliacoes: "avaliacoes", avaliacoesFeitas: "avaliacoesFeitas" };   // v0.9.1: avaliações (firebase/avaliacoes.js)
+                  avaliacoes: "avaliacoes", avaliacoesFeitas: "avaliacoesFeitas",    // v0.9.1: avaliações (firebase/avaliacoes.js)
+                  registros: "registros", cotas: "cotas", denuncias: "denuncias" };   // v0.9.7: registro do adm, limites por dia, denúncias
 // Configurações gerais do site (configuracoes/site no banco; só o adm muda)
 // conferirDocumentos: true = confere CPF/CNPJ (dígitos + consulta do CNPJ do prestador)
 //                     false = MODO TESTE: aceita qualquer CPF/CNPJ com o tamanho certo
@@ -74,8 +78,9 @@ const TIPOS_CADASTRO = ["cliente-cpf", "cliente-cnpj", "prestador"];
 // Campos que a pessoa NÃO pode mudar sozinha (as regras do banco também bloqueiam)
 // "aceite" (v0.9.3): só muda pelo pop-up dos Termos (registrarAceite), nunca pelo "Salvar" do perfil
 // v0.9.4: suspensão (só o adm) e último acesso (só a seção 10e) também ficam fora do "Salvar"
+// v0.9.7: registro do adm, permissões (só o Master), sessões e marca de Master também ficam fora do "Salvar"
 const PROTEGIDOS = ["tipo", "documento", "documentoChave", "email", "criadoEm", "tags", "avaliacao", "servicosAnteriores", "cargoBase", "verificado", "cnpjConsulta", "aceite",
-                    "suspenso", "suspensoEm", "suspensoMotivo", "ultimoAcesso"];
+                    "suspenso", "suspensoEm", "suspensoMotivo", "ultimoAcesso", "registroAdm", "permissoes", "sessoesDesde", "master"];
 // Versão em vigor dos Termos de Uso e da Política de Privacidade (configuracoes/config.js → legal.versao)
 const versaoTermos = () => (window.SD && window.SD.config && window.SD.config.legal && window.SD.config.legal.versao) || "";
 // Valor da visita técnica (R$): limite igual ao das regras do banco ← MUDE AQUI
@@ -89,6 +94,10 @@ const MINUTOS_ULTIMO_ACESSO = 60;
 const INTERRUPTORES_DO_SITE = { "conferir-documentos": "conferirDocumentos", "mostrar-destaques": "mostrarDestaques", "pesquisa-inicio": "pesquisaInicio" };
 // Chave da "sessão da tela" (mesma de configuracoes/config.js)
 const CHAVE_SESSAO = "sd-sessao";
+// v0.9.7 · SEGURANÇA ← MUDE AQUI junto com firebase/firestore.rules (área 00)
+const DIAS_SESSAO_ADM = 30;                                   // adm/Master: digitar a senha de novo a cada X dias
+// Limites por conta, por dia (o dia vira à meia-noite UTC = 21h de Brasília)
+const COTAS = { fotos: 40, contatos: 30, denuncias: 5, avaliacoes: 10 };
 
 const configurado = !Object.values(firebaseConfig).some((v) => !v || v === "COLE_AQUI");
 
@@ -115,6 +124,15 @@ const ERROS = {
   NAO_CONFIGURADO: "O login ainda não está disponível: o Firebase não foi configurado (firebase/firebase.js).",
   SEM_LOGIN: "Sua sessão terminou. Entre de novo.",
   CADASTRO_INCOMPLETO: "Não encontramos os dados desta conta (o cadastro ficou incompleto ou a conta foi excluída). O login foi apagado: crie a conta de novo, se quiser.",
+  SESSAO_ENCERRADA: "Sua sessão neste aparelho foi encerrada (\"Sair dos outros aparelhos\" ou pela equipe da S.D). Entre de novo.",
+  SESSAO_ADM: `Por segurança, contas de administrador entram de novo com a senha a cada ${DIAS_SESSAO_ADM} dias.`,
+  MASTER_PROTEGIDO: "A conta Master não pode ser excluída pelo site. Para trocar de Master, siga docs/seguranca-adm.md.",
+  // v0.9.7: arquivo de imagem conferido pelo TIPO REAL (começo do arquivo), não só pelo nome
+  TIPO_INVALIDO: "Este arquivo não é uma imagem JPG, PNG ou WEBP de verdade (o nome pode enganar). Escolha outra foto.",
+  ARQUIVO_GRANDE: "Arquivo grande demais (máximo de 15 MB). Escolha outra foto ou tire um print dela.",
+  ARQUIVO_VAZIO: "O arquivo está vazio ou não pôde ser lido.",
+  FOTO_GRANDE_DEMAIS: "A foto tem pixels demais para reduzir no aparelho (máximo de 50 megapixels). Escolha outra.",
+  COTA_EXCEDIDA: "Você chegou ao limite de hoje para esta ação (proteção contra abuso). Tente de novo amanhã ou fale com o Suporte.",
   EMAIL_NAO_CONFIRMADO: "Falta confirmar o e-mail. Abra o link que enviamos (confira também o spam) para concluir o cadastro.",
   SEM_CADASTRO_PENDENTE: "Não encontramos um cadastro esperando confirmação. Crie a conta de novo.",
   ACEITE_OBRIGATORIO: "Para criar a conta, marque que leu e aceita os Termos de Uso.",
@@ -392,6 +410,8 @@ async function excluirConta() {
   const u = auth && auth.currentUser;
   if (!u) throw erro("SEM_LOGIN");
   const dados = await meusDados(true);
+  // v0.9.7: a conta Master não é excluída pelo site (as regras também barram)
+  if (dados && dados.master === true) throw erro("MASTER_PROTEGIDO");
   // Contatos/orçamentos e avisos da pessoa (LGPD): apaga o que as regras permitem.
   // O que não puder (ex.: serviço em andamento do prestador) é apagado no prazo de 1 ano.
   if (Date.now() - new Date(u.metadata.lastSignInTime).getTime() <= 5 * 60 * 1000) {
@@ -407,6 +427,7 @@ async function excluirConta() {
   if (dados && dados.tipo === "prestador") lote.delete(doc(db, COLECAO.vitrine, u.uid));   // cartão público some junto
   lote.delete(doc(db, COLECAO.usuarios, u.uid));
   lote.delete(doc(db, COLECAO.pendentes, u.uid));     // se existir (cadastro esperando confirmação)
+  lote.delete(doc(db, COLECAO.cotas, u.uid));         // v0.9.7: limites por dia (se existir)
   // Fotos da pessoa (coleção "fotos") somem junto (LGPD: apagar tudo)
   try {
     const fotos = await getDocs(query(collection(db, COLECAO.fotos), where("dono", "==", u.uid)));
@@ -664,6 +685,10 @@ async function sincronizarSessao() {
       if (new URLSearchParams(location.search).get("conta") !== "suspensa") location.replace(login + "?conta=suspensa");
       return;
     }
+    else if (await sessaoVencida(dados)) {
+      // v0.9.7: sessão encerrada ("Sair dos outros aparelhos"/adm) ou adm há mais de 30 dias sem digitar a senha
+      return;
+    }
     else {
       correta = { uid: u.uid, tipo: dados.tipo, nome: nomeCurto(dados) };
       registrarAcesso(dados);                            // v0.9.4: último acesso (no máximo 1 vez por hora)
@@ -708,10 +733,19 @@ async function configSite(forcar = false) {
   }
   return cacheConfigSite;
 }
+// v0.9.7: comando do site = ação crítica → senha confirmada há pouco + registro do adm no MESMO envio
 async function salvarConfigSite(campos) {
   await pronto;
   if (!auth || !auth.currentUser) throw erro("SEM_LOGIN");
-  await setDoc(doc(db, COLECAO.configuracoes, "site"), { ...campos, atualizadoEm: serverTimestamp() }, { merge: true });
+  const R = await import("./registro-adm.js");
+  await R.papel();
+  R.exigir("comandos");
+  const nomes = Object.entries(campos).map(([c, v]) => `${c}: ${v ? "ligado" : "desligado"}`).join(", ");
+  await R.exigirSenhaRecente("Mudar um comando do site todo");
+  const lote = writeBatch(db);
+  const registro = R.registrar(lote, { acao: "comando", alvoTipo: "comando", alvoId: "site", alvoNome: "Comandos do site", detalhe: nomes });
+  lote.set(doc(db, COLECAO.configuracoes, "site"), { ...campos, atualizadoEm: serverTimestamp(), registroAdm: registro }, { merge: true });
+  await lote.commit();
   cacheConfigSite = null;
 }
 
@@ -841,6 +875,71 @@ async function registrarAcesso(dados, forcar = false) {
   catch (e) { console.warn("[S.D] Último acesso não gravado:", e.code || e); }
 }
 
+/* ---------- 10f. SESSÕES E LIMITES POR DIA (v0.9.7) ----------
+   - "Sair dos outros aparelhos": grava sessoesDesde = hora do login DESTE aparelho. As regras
+     do banco recusam tudo de quem entrou antes disso (área 01 → bloqueada()). Trocar a senha
+     também derruba os outros aparelhos (padrão do Firebase).
+   - Adm e Master: a senha tem de ser digitada de novo a cada DIAS_SESSAO_ADM dias (regras: sessaoAdmOk()).
+   - Cotas: fotos, contatos, denúncias e avaliações novas vão JUNTO com cotas/{uid} (+1) no mesmo envio. */
+async function horaDoLogin() {
+  const u = auth && auth.currentUser;
+  if (!u) return 0;
+  try { return Date.parse((await u.getIdTokenResult()).authTime) || 0; } catch (_) { return 0; }
+}
+const msDe = (t) => (t && typeof t.toMillis === "function" ? t.toMillis() : 0);
+// true = a sessão desta tela não vale mais (já saiu e mandou para o login com o aviso)
+async function sessaoVencida(dados) {
+  const login = await horaDoLogin();
+  if (!login) return false;                                  // sem resposta do login: não mexe
+  let motivo = "";
+  if (msDe(dados.sessoesDesde) > login) motivo = "sessao";
+  else if (dados.tipo === "adm" && Date.now() - login > DIAS_SESSAO_ADM * 24 * 60 * 60 * 1000) motivo = "sessao-adm";
+  if (!motivo) return false;
+  await sair();
+  const pagina = window.SD ? window.SD.urlPagina("login") : "../login-cadastro/index.html";
+  if (new URLSearchParams(location.search).get("conta") !== motivo) location.replace(pagina + "?conta=" + motivo);
+  return true;
+}
+async function sairDosOutrosAparelhos() {
+  await pronto;
+  const u = auth && auth.currentUser;
+  if (!u) throw erro("SEM_LOGIN");
+  const login = await horaDoLogin();
+  if (!login) throw erro("SEM_LOGIN");
+  // Exatamente a hora do login deste aparelho (as regras conferem): este continua, os outros saem
+  await updateDoc(doc(db, COLECAO.usuarios, u.uid), { sessoesDesde: Timestamp.fromMillis(Math.floor(login / 1000) * 1000) });
+  cacheDados.promessa = null;
+}
+// Cotas: põe no lote a soma +1. "virou" = tenta a outra hipótese de dia (perto da meia-noite UTC o relógio
+// do aparelho pode estar alguns minutos diferente do servidor).
+const diaUtc = (ms) => new Date(ms).toISOString().slice(0, 10);
+async function cotaNoLote(lote, campo, virou = false) {
+  const u = auth && auth.currentUser;
+  if (!u) throw erro("SEM_LOGIN");
+  if (!COTAS[campo]) throw erro("permission-denied");
+  const s = await getDoc(doc(db, COLECAO.cotas, u.uid)).catch(() => null);
+  const atual = s && s.exists() ? s.data() : null;
+  let hoje = !!(atual && msDe(atual.dia) && diaUtc(msDe(atual.dia)) === diaUtc(Date.now()));
+  if (virou) hoje = !hoje;
+  const valor = (hoje ? Number(atual[campo] || 0) : 0) + 1;
+  if (valor > COTAS[campo]) throw erro("COTA_EXCEDIDA");
+  const dados = { dia: serverTimestamp() };
+  Object.keys(COTAS).forEach((c) => { dados[c] = hoje ? Math.max(0, Math.round(Number(atual[c] || 0))) : 0; });
+  dados[campo] = valor;
+  lote.set(doc(db, COLECAO.cotas, u.uid), dados);
+}
+const pertoDaVirada = () => { const d = new Date(); const min = d.getUTCHours() * 60 + d.getUTCMinutes(); return min < 15 || min > 1425; };
+// montar(lote) põe as gravações; a cota entra junto. Perto da meia-noite UTC tenta 1 vez com o outro dia.
+async function comCota(campo, montar) {
+  for (const virou of [false, true]) {
+    const lote = writeBatch(db);
+    await montar(lote);
+    await cotaNoLote(lote, campo, virou);
+    try { await lote.commit(); return; }
+    catch (e) { if (virou || !e || e.code !== "permission-denied" || !pertoDaVirada()) throw e; }
+  }
+}
+
 /* ---------- 11. BOTÕES LIGA/DESLIGA → BANCO ----------
    configuracoes/interruptores.js avisa cada troca com o evento "sd:interruptor". */
 document.addEventListener("sd:interruptor", async (ev) => {
@@ -876,12 +975,14 @@ window.SDFirebase = Object.freeze({
   atualizarLocal,                  // endereço → ponto no mapa (salvo no perfil)
   publicarVitrine, listarPrestadores, lerVitrine,   // cartão público do prestador
   solicitarLinkSenha, validarLinkSenha, redefinirSenha,
+  sairDosOutrosAparelhos,          // v0.9.7: encerra as sessões dos outros aparelhos
+  COTAS, DIAS_SESSAO_ADM,          // v0.9.7: limites por dia e sessão do adm
   emailAtual: () => (auth && auth.currentUser ? auth.currentUser.email : "")
 });
 document.dispatchEvent(new CustomEvent("sd:firebase-pronto"));
 
 // Para os módulos do Ciclo 3 (firebase/fotos.js e firebase/pedidos.js): mesma conexão
-export { db, auth, pronto, meusDados, publicarVitrine, mensagemErro, erro, nomeCurto, COLECAO };
+export { db, auth, pronto, meusDados, publicarVitrine, mensagemErro, erro, nomeCurto, COLECAO, comCota, COTAS };
 
 if (configurado) {
   tratarLinkDoEmail();
@@ -897,7 +998,9 @@ if (configurado) {
     import("./divulgacoes.js").catch((e) => console.warn("[S.D] divulgacoes.js:", e));
   }
   // v0.9.4: aba "Usuários" do adm (lista de contas, suspender, selo, destaque, liberar acesso)
+  // v0.9.7: hierarquia, permissões e registro do adm (abas filtradas pelas permissões + aba Segurança)
   if (corpo && corpo.dataset.logado === "sim" && corpo.dataset.recurso === "perfil-adm") {
+    import("./registro-adm.js").catch((e) => console.warn("[S.D] registro-adm.js:", e));
     import("./usuarios-adm.js").catch((e) => console.warn("[S.D] usuarios-adm.js:", e));
   }
   // v0.9.1: avaliações — página Avaliações e perfis (média, recentes e "Sua avaliação") · v0.9.2: busca (filtro por avaliação)

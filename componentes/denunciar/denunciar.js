@@ -115,6 +115,15 @@
         d.querySelector('[data-dn="cancelar"]').textContent = "Fechar";
       } catch (erro) {
         console.warn("[S.D] Denúncia não enviada pelo site:", erro.code || erro);
+        // v0.9.7: já denunciou este alvo · limite de denúncias do dia → aviso claro (sem plano B por e-mail)
+        if (erro && (erro.code === "JA_DENUNCIADO" || erro.code === "COTA_EXCEDIDA")) {
+          resultado.className = "dn-resultado mensagem atencao";
+          resultado.textContent = erro.code === "JA_DENUNCIADO"
+            ? "Você já denunciou isto. A equipe da S.D está analisando: não precisa enviar de novo."
+            : "Você chegou ao limite de denúncias de hoje (proteção contra abuso). Se for urgente, escreva para o e-mail da S.D ou, em caso de crime, ligue 190.";
+          enviarBtn.disabled = false; enviarBtn.textContent = "Enviar denúncia";
+          return;
+        }
         planoB(TEXTO.jaFeita, motivo, texto);
         enviarBtn.disabled = false; enviarBtn.textContent = "Enviar denúncia";
       }

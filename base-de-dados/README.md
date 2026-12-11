@@ -1,6 +1,6 @@
 # Banco de dados (Firestore)
 
-Banco **Firestore** (Firebase, plano grátis). Só a pasta `firebase/` fala com ele. Regras: `firebase/firestore.rules` (áreas 00–90).
+Banco **Firestore** (Firebase, plano grátis). Só a pasta `firebase/` fala com ele. Regras: `firebase/firestore.rules` (áreas 00–97, v0.9.7).
 Senha: só no **Firebase Authentication** (com hash). Ninguém vê, nem o adm.
 
 ## Mapa das coleções
@@ -16,6 +16,9 @@ Senha: só no **Firebase Authentication** (com hash). Ninguém vê, nem o adm.
 | `fotos` | aleatório | 1 foto compactada (texto) por documento | dono, adm, clientes (trabalho), prestador do contato (pedido e servico) | dono | dono, adm |
 | `divulgacoes` | aleatório | Comunicados, anúncios, eventos e grupos da Home | por público (área 80), adm | adm | adm |
 | `avaliacoes` | aleatório (20) | 1 avaliação **pública e anônima**: prestador, área, serviço, estrelas, comentário, nome (só se o cliente marcar), **mês**, resposta | clientes, adm, o prestador (só as dele) | cliente que teve o serviço confirmado (área 90); prestador só a resposta | quem avaliou, adm, prestador ao excluir a conta |
+| `denuncias` | `<uid de quem denuncia>_<alvoTipo>_<alvoId>` | **v0.9.7** Denúncia: de, deTipo, alvo, motivo, texto, situação (aberta · resolvida · descartada), apagarEm (1 ano) | moderação, quem denunciou (a própria) | cliente (prestador ou avaliação), prestador (avaliação do próprio perfil) · até 5 por dia · moderação muda só a situação (com registro) | moderação (vencida ou com registro) |
+| `registros` | aleatório · ou fixo: `exclusao_<uid>`, `liberar_<chave>_<uid>`, `pendente_<uid>_<data>`, `avaliacao_<id>`, `foto_<id>`, `divulgacao_<id>`, `denuncia_<id>` | **v0.9.7** Registro do adm: por, porNome, acao, alvoTipo, alvoId, alvoNome, motivo, detalhe, em, apagarEm (5 anos) | Master e quem tem "Registro de todos"; cada adm os dele | adm, no MESMO envio da ação | ninguém pelo site |
+| `cotas` | uid | **v0.9.7** Limites do dia: dia (hora da última soma), fotos, contatos, denuncias, avaliacoes | dono, moderação | dono, junto com a foto/contato/denúncia/avaliação nova (+1) | dono ao excluir a conta, exclusão pelo adm |
 | `avaliacoesFeitas` | uid do cliente | **Privado:** `itens` { idDaAvaliação: idDoOrçamento } → 1 avaliação por serviço | dono, adm | dono (junto com a avaliação) | dono (vazio ou ao excluir a conta), adm |
 
 ## Relações (quem aponta para quem)
@@ -37,6 +40,8 @@ avaliacoesFeitas/{clienteUid}.itens ──► avaliacoes/{id} e orcamentos/{id} 
 - **CNPJ:** `razaoSocial`, `nomeFantasia`, `responsavelNome`, `responsavelCargo`, `tipoEstabelecimento`, `autorizacaoExibir`, `contatoNome`, `contatoFuncao`, `contatoTelefone`, `horarioVisitas`, `fotosLocal`.
 - **Prestador:** os do CNPJ (menos local/visitas) + `areaAtuacao`, `especialidades`, `certificacoes`, `sobre`, `anoInicio`, `raioKm`, `emergencia`, `horarioAtendimento`, `cidadesAtendidas`, `cobraVisita`, `valorVisita`, `fotosTrabalho`, `cnpjConsulta`. Antigos (só podem ser apagados): `horario`, `bairrosAtendidos`.
 - **Só o adm muda:** `tags`, `avaliacao` { media, total }, `servicosAnteriores`, `cargoBase`, `verificado`, `interruptores.destaque` · **v0.9.4:** `suspenso`, `suspensoEm`, `suspensoMotivo` (só conta de cliente ou prestador; nunca a própria nem outro adm).
+- **v0.9.7:** `registroAdm` (id do registro da última ação do adm; só o adm) · `permissoes` { contas, excluir, moderar, comandos, divulgacoes, indicadores, registro } (só em conta adm; só o Master muda) · `sessoesDesde` (dono = hora do login dele em "Sair dos outros aparelhos"; adm = hora do servidor em "Encerrar sessões") · `master` (marca só para a tela; as regras só aceitam true na conta do `MASTER_UID`).
+- **Sessão encerrada (v0.9.7):** quem entrou ANTES de `sessoesDesde` não lê nem grava nada (área 01: `bloqueada()`), menos o próprio perfil (a tela avisa e manda para o login).
 - **Conta suspensa (v0.9.4):** as regras barram tudo (área 01: `logado()` confere `suspenso`), menos ler o próprio perfil (a tela avisa e sai). O CPF/CNPJ continua reservado.
 - **Adm:** `nome` + comuns.
 

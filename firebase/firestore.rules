@@ -1,29 +1,46 @@
 rules_version = '2';
-// S.D — REGRAS DO BANCO v0.9.5 (04/12/2026, área 40: comando "Pesquisa página inicial") · tudo que não está liberado aqui é PROIBIDO · 1 CPF/CNPJ = 1 conta
-// Limite do Firebase: 1.000 cálculos por pedido → cada área confere só os SEUS campos e, ao editar, só os que mudaram.
-// Áreas: 00-05 Geral · 10-13 Cadastro · 20-24 Perfil · 25 Vitrine · 30 Reserva CPF/CNPJ · 40 Comandos do site
+// S.D — REGRAS DO BANCO v0.9.7 (11/12/2026: Master + permissões do adm, registro do adm, sessões, limites por dia, denúncias, tipo real das fotos)
+// Tudo que não está liberado aqui é PROIBIDO · 1 CPF/CNPJ = 1 conta · a tela esconde, ESTAS REGRAS bloqueiam.
+// Limites do Firebase: 1.000 cálculos e 10 leituras de outros documentos por pedido (20 por envio em lote).
+// Áreas: 00-06 Geral · 10-13 Cadastro · 20-24 Perfil · 25 Vitrine · 30 Reserva CPF/CNPJ · 40 Comandos do site
 //        50 Contatos/Orçamentos · 60 Avisos (sino) · 70 Fotos · 80 Divulgações (Home) · 90 Avaliações
+//        95 Denúncias · 96 Registro do adm · 97 Limites por dia
+// Hierarquia: Cliente (cliente-cpf) · Empresa (cliente-cnpj) · Prestador · Administrador (adm) · Administrador Master
 service cloud.firestore {
   match /databases/{database}/documents {
 
     // ===== 00 · Interruptores ← MUDE AQUI e Publicar =====
+    // MASTER: Console → Authentication → Usuários → copie o "UID do usuário" da conta Master e cole entre as aspas.
+    // Ninguém muda o Master pelo site. Para trocar de conta Master, troque o UID aqui e publique.
+    function MASTER_UID() { return 'COLE_AQUI_O_UID_DO_MASTER'; }
+    function DIAS_SESSAO_ADM() { return 30; }              // adm e Master: digitar a senha de novo a cada X dias
+    function MINUTOS_CONFIRMAR_SENHA() { return 15; }      // ações críticas: senha digitada há no máximo X minutos
     function EXIGIR_EMAIL_CONFIRMADO() { return true; }   // false = aceita perfil sem e-mail confirmado (só teste)
     function ANO_MINIMO() { return 1975; }                 // "Início das atividades" (máximo = ano atual)
     function DIAS_PARA_RESPONDER() { return 10; }          // depois disso o contato pode virar "expirado"
     function FOTOS_PEDIDO_OBRIGATORIAS() { return false; } // true = "Pedir contato" exige 3 fotos
     function FOTOS_SERVICO_OBRIGATORIAS() { return false; } // true = confirmar o serviço exige 2 fotos do serviço finalizado
+    // Limites por conta, por dia (o dia vira à meia-noite UTC = 21h de Brasília) ← iguais a firebase/firebase.js → COTAS
+    function COTA_FOTOS() { return 40; }
+    function COTA_CONTATOS() { return 30; }
+    function COTA_DENUNCIAS() { return 5; }
+    function COTA_AVALIACOES() { return 10; }
 
     // ===== 01 · Funções de apoio =====
     function autenticado() { return request.auth != null; }   // login conferido (mesmo com a conta suspensa)
     function caminho(colecao, id) { return /databases/$(database)/documents/$(colecao)/$(id); }
-    // v0.9.4: conta SUSPENSA pelo adm não lê nem grava nada (só o próprio perfil, para a tela avisar)
-    function suspensa() {
-      return exists(caminho('usuarios', request.auth.uid)) && get(caminho('usuarios', request.auth.uid)).data.get('suspenso', false) == true;
+    function perfilEu() { return get(caminho('usuarios', request.auth.uid)).data; }
+    // Hora (em milissegundos) em que a pessoa digitou a senha pela última vez (login ou confirmação de senha)
+    function loginEm() { return request.auth.token.get('auth_time', 0) * 1000; }
+    // v0.9.4: conta SUSPENSA não lê nem grava nada (só o próprio perfil, para a tela avisar)
+    // v0.9.7: sessão ENCERRADA ("Sair dos outros aparelhos" ou pelo adm) = login feito antes de "sessoesDesde"
+    function bloqueada() {
+      return exists(caminho('usuarios', request.auth.uid)) && (perfilEu().get('suspenso', false) == true
+        || loginEm() < perfilEu().get('sessoesDesde', timestamp.value(0)).toMillis());
     }
-    function logado() { return autenticado() && !suspensa(); }
+    function logado() { return autenticado() && !bloqueada(); }
     function eDono(uid) { return logado() && request.auth.uid == uid; }
-    function tipoLogado() { return get(caminho('usuarios', request.auth.uid)).data.tipo; }
-    function ehAdm() { return logado() && exists(caminho('usuarios', request.auth.uid)) && tipoLogado() == 'adm'; }
+    function tipoLogado() { return perfilEu().tipo; }
     function novo() { return request.resource.data; }
     function emailOk() { return logado() && (!EXIGIR_EMAIL_CONFIRMADO() || request.auth.token.email_verified == true); }
     // d = dados · k = campos a conferir · campo ausente passa (apagar campo opcional é permitido) · número = limite
@@ -48,6 +65,32 @@ service cloud.firestore {
          || (tam == 40 && j.matches('([^|]{0,40}[|])*[^|]{0,40}'))
          || (tam == 60 && j.matches('([^|]{0,60}[|])*[^|]{0,60}')));
     }
+
+    // ===== 01b · Hierarquia e permissões (v0.9.7) =====
+    // Master = conta adm cujo UID está em MASTER_UID(). Tem todas as permissões e só ele muda os adms.
+    function ehMaster() { return autenticado() && request.auth.uid == MASTER_UID(); }
+    // Adm e Master: a senha tem de ter sido digitada nos últimos DIAS_SESSAO_ADM dias
+    function sessaoAdmOk() { return request.time < timestamp.value(loginEm()) + duration.value(DIAS_SESSAO_ADM(), 'd'); }
+    function ehAdm() { return logado() && exists(caminho('usuarios', request.auth.uid)) && tipoLogado() == 'adm' && sessaoAdmOk(); }
+    // Permissões que o Master liga para cada adm (usuarios/{uid}.permissoes) ← MUDE AQUI junto com firebase/registro-adm.js
+    //   contas = ver e cuidar das contas (suspender, selo, destaque, editar, sessões, liberar acesso)
+    //   excluir = excluir contas · moderar = denúncias, avaliações e fotos · comandos = comandos do site
+    //   divulgacoes = Home (comunicados, anúncios, eventos) · indicadores = números e tempo de resposta · registro = ver o registro de todos
+    function PERMISSOES() { return ['contas', 'excluir', 'moderar', 'comandos', 'divulgacoes', 'indicadores', 'registro']; }
+    function pode(p) { return ehAdm() && (ehMaster() || perfilEu().get('permissoes', {}).get(p, false) == true); }
+    function podeVerContas() { return pode('contas') || pode('excluir') || pode('moderar') || pode('indicadores'); }
+    // Ação crítica: senha confirmada há no máximo MINUTOS_CONFIRMAR_SENHA minutos
+    function recente() { return request.time < timestamp.value(loginEm()) + duration.value(MINUTOS_CONFIRMAR_SENHA(), 'm'); }
+    // Registro do adm: a mudança só passa com um registro NOVO, criado no MESMO envio, deste adm, agora e sobre este alvo
+    function registroNovo(id, alvo) {
+      return id is string && id.matches('[A-Za-z0-9_-]{10,160}') && !exists(caminho('registros', id))
+        && getAfter(caminho('registros', id)).data.por == request.auth.uid
+        && getAfter(caminho('registros', id)).data.alvoId == alvo
+        && getAfter(caminho('registros', id)).data.em == request.time;
+    }
+    // Exclusão de conta pelo adm: só com o registro "exclusao_<uid>" (criado com senha confirmada e conta suspensa)
+    // existsAfter = o registro já existe OU é criado no mesmo envio (vale para todos os apagamentos com registro)
+    function excluindo(uid) { return pode('excluir') && uid is string && existsAfter(caminho('registros', 'exclusao_' + uid)); }
 
     // ===== 02 · Campos comuns (todas as contas) =====
     function camposComuns() {
@@ -75,8 +118,15 @@ service cloud.firestore {
         && d.interruptores.keys().hasOnly(['localizacao', 'mostrar-contatos', 'compartilhar-dados-cpf', 'destaque'])
         && d.interruptores.values().hasOnly([true, false]));
     }
+    // v0.9.7 · TIPO REAL da imagem: o começo do arquivo tem de ser de WebP, JPEG ou PNG (não basta o nome)
+    //   WebP = "RIFF....WEBP" · JPEG = FF D8 FF · PNG = 89 50 4E 47 0D 0A 1A 0A (em base64)
+    function imagemReal(s) {
+      return s.matches('data:image/webp;base64,UklGR[A-Za-z0-9+/]{6}XRUJQ[A-Za-z0-9+/=]+')
+          || s.matches('data:image/jpeg;base64,/9j/[A-Za-z0-9+/=]+')
+          || s.matches('data:image/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]+');
+    }
     // Foto de perfil em texto (≈20 KB, máx. 60.000 caracteres) ← MUDE AQUI
-    function fotoOk(f) { return f is string && (f == '' || (f.size() <= 60000 && f.matches('data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+'))); }
+    function fotoOk(f) { return f is string && (f == '' || (f.size() <= 60000 && imagemReal(f))); }
     function foto(d, k) { return !('foto' in k) || !('foto' in d) || fotoOk(d.foto); }
     // Ponto no mapa: só dentro do Brasil
     function local(d, k) {
@@ -156,6 +206,16 @@ service cloud.firestore {
         && fref(d[c], 6) && fref(d[c], 7) && fref(d[c], 8) && fref(d[c], 9) && fref(d[c], 10) && fref(d[c], 11));
     }
 
+    // ===== 06 · Limite por dia (v0.9.7): o documento novo vai JUNTO com cotas/{uid} somando +1 no MESMO envio =====
+    // Protege a cota grátis do banco (1 GiB) e reduz abuso (contatos em massa, denúncias em série, avaliações em série).
+    // cotas.dia = hora do servidor da última soma · outro dia = os números recomeçam
+    function cotaOk(campo, max) {
+      let c = caminho('cotas', request.auth.uid);
+      let depois = getAfter(c).data;
+      let antes = (exists(c) && get(c).data.dia.date() == request.time.date()) ? get(c).data.get(campo, 0) : 0;
+      return depois.dia == request.time && depois.get(campo, 0) == antes + 1 && depois.get(campo, 0) <= max;
+    }
+
     // ===== 10 · Cadastro passo 1: dados esperando o e-mail ser confirmado =====
     function txt(p, c, max) { return p.get(c, '') is string && p.get(c, '').size() <= max; }
     function cadastroOk(p) {
@@ -193,16 +253,19 @@ service cloud.firestore {
         && (c.get('cnaesSecundarios', []).size() <= 10 || ate10(c.cnaesSecundarios[10:c.cnaesSecundarios.size()], 10));
     }
 
+    // Cadastro_Pendente: a pessoa cria/lê/apaga o seu · adm com "contas" lê e apaga (com registro) · exclusão de conta apaga junto
     match /cadastrosPendentes/{uid} {
-      allow read, delete: if eDono(uid) || ehAdm();
+      allow read: if eDono(uid) || pode('contas');
+      allow delete: if eDono(uid) || excluindo(uid)
+        || (pode('contas') && existsAfter(caminho('registros', 'pendente_' + uid + '_' + string(resource.data.criadoEm.toMillis()))));
       allow create, update: if eDono(uid) && request.resource.data.keys().hasOnly(['dados', 'criadoEm'])
         && request.resource.data.criadoEm == request.time && cadastroOk(request.resource.data.dados);
     }
 
     // ===== 20 · Perfil: ler, criar (passo 2), excluir e editar =====
     match /usuarios/{uid} {
-      // Conta suspensa ainda lê o PRÓPRIO perfil (a tela mostra "Conta suspensa" e sai)
-      allow read: if (autenticado() && request.auth.uid == uid) || ehAdm();
+      // A própria conta lê sempre (até suspensa ou com a sessão encerrada: a tela avisa e sai) · adm com permissão lê as contas
+      allow read: if (autenticado() && request.auth.uid == uid) || podeVerContas();
 
       // Passo 2: perfil = dados do passo 1 + e-mail, chave e datas; reserva do CPF/CNPJ no MESMO envio
       allow create: if eDono(uid) && emailOk() && perfilNovoOk(uid, novo(), get(caminho('cadastrosPendentes', uid)).data.dados);
@@ -215,16 +278,40 @@ service cloud.firestore {
           && getAfter(caminho('documentos', p.documentoChave)).data.tipo == p.tipo;
       }
 
-      // Excluir: junto com a reserva do CPF/CNPJ, ou o adm (v0.9.4: adm não exclui OUTRO adm pelo site)
-      allow delete: if (ehAdm() && (resource.data.tipo != 'adm' || request.auth.uid == uid))
-        || (eDono(uid) && !existsAfter(caminho('documentos', resource.data.documentoChave)));
+      // Excluir: a própria conta (junto com a reserva) · adm com "excluir": só conta SUSPENSA de cliente/prestador,
+      // senha confirmada há pouco e registro "exclusao_<uid>" · a conta Master NUNCA é excluída pelo site
+      allow delete: if uid != MASTER_UID() && (
+           (eDono(uid) && !existsAfter(caminho('documentos', resource.data.documentoChave)))
+        || (excluindo(uid) && recente() && resource.data.tipo != 'adm' && resource.data.get('suspenso', false) == true));
 
-      // Editar: dono só os campos do SEU tipo (21-24) · adm tudo menos tipo, documento, criação, último acesso e o aceite de outra conta · k = campos que mudaram
+      // Editar · k = campos que mudaram
+      //   1. dono: só os campos do SEU tipo (21-24) + "Sair dos outros aparelhos" + marca de Master (só o Master verdadeiro)
+      //   2. adm com "contas": conta de cliente/prestador (nunca a própria, outro adm ou o Master), sempre com registro
+      //   3. Master: permissões, cargo, sessão e suspensão de OUTRO adm, com senha confirmada e registro
       allow update: if editar(request.resource.data.diff(resource.data).affectedKeys());
       function editar(k) {
-        return (eDono(uid) && donoOk(k) && porTipo(resource.data.tipo, novo(), k))
-            || (ehAdm() && !k.hasAny(['tipo', 'documento', 'documentoChave', 'criadoEm', 'aceite', 'ultimoAcesso']) && admCamposOk(novo(), k)
-                && suspensaoOk(k) && porTipo(resource.data.tipo, novo(), k.difference(camposAdm().toSet())));
+        return (eDono(uid) && donoOk(k) && porTipo(resource.data.tipo, novo(), k.difference(['sessoesDesde', 'master'].toSet())))
+            || (uid != request.auth.uid && uid != MASTER_UID() && resource.data.tipo != 'adm' && pode('contas') && admMudaConta(k))
+            || (ehMaster() && uid != request.auth.uid && resource.data.tipo == 'adm' && masterMudaAdm(k));
+      }
+      // O dono NUNCA muda: tipo, documento, criação, consulta do CNPJ, campos do adm, permissões e "destaque"
+      function donoOk(k) {
+        return !k.hasAny(['tipo', 'documento', 'documentoChave', 'criadoEm', 'cnpjConsulta']) && !k.hasAny(camposAdm())
+          && (!('email' in k) || novo().email == request.auth.token.email)
+          && (!('atualizadoEm' in k) || novo().atualizadoEm == request.time)
+          && novo().get('interruptores', {}).get('destaque', false) == resource.data.get('interruptores', {}).get('destaque', false)
+          // v0.9.7: "Sair dos outros aparelhos" = derruba os logins feitos ANTES do login deste aparelho
+          && (!('sessoesDesde' in k) || novo().sessoesDesde == timestamp.value(loginEm()))
+          // v0.9.7: marca "master" (só para a tela): true só na conta do MASTER_UID()
+          && (!('master' in k) || novo().master == (uid == MASTER_UID()));
+      }
+      // Adm com "contas": suspender/reativar, Verificado, Destaque, corrigir dados, encerrar sessões · registro obrigatório
+      function admMudaConta(k) {
+        return !k.hasAny(['tipo', 'documento', 'documentoChave', 'criadoEm', 'aceite', 'ultimoAcesso', 'permissoes', 'master'])
+          && 'registroAdm' in k && registroNovo(novo().registroAdm, uid)
+          && admCamposOk(novo(), k) && suspensaoOk(k)
+          && (!('sessoesDesde' in k) || novo().sessoesDesde == request.time)
+          && porTipo(resource.data.tipo, novo(), k.difference(camposAdm().concat(['sessoesDesde']).toSet()));
       }
       // v0.9.4 · Suspender/reativar: só conta de cliente ou prestador, nunca a própria nem outro adm
       function suspensaoOk(k) {
@@ -232,13 +319,17 @@ service cloud.firestore {
           || (request.auth.uid != uid && resource.data.tipo != 'adm'
               && (!('suspensoEm' in novo()) || novo().suspensoEm == request.time || !('suspensoEm' in k)));
       }
-      // O dono NUNCA muda: tipo, documento, criação, consulta do CNPJ, campos do adm e "destaque"
-      function donoOk(k) {
-        return !k.hasAny(['tipo', 'documento', 'documentoChave', 'criadoEm', 'cnpjConsulta']) && !k.hasAny(camposAdm())
-          && (!('email' in k) || novo().email == request.auth.token.email)
-          && (!('atualizadoEm' in k) || novo().atualizadoEm == request.time)
-          && novo().get('interruptores', {}).get('destaque', false) == resource.data.get('interruptores', {}).get('destaque', false);
+      // Master → outro adm: permissões, cargo, encerrar sessões e suspender/reativar · senha confirmada + registro
+      function masterMudaAdm(k) {
+        return k.hasOnly(['permissoes', 'cargoBase', 'sessoesDesde', 'suspenso', 'suspensoEm', 'suspensoMotivo', 'registroAdm', 'atualizadoEm'])
+          && 'registroAdm' in k && recente() && registroNovo(novo().registroAdm, uid)
+          && (!('permissoes' in k) || !('permissoes' in novo()) || permissoesOk(novo().permissoes))
+          && texto(novo(), k, 'cargoBase', 30) && booleano(novo(), k, 'suspenso') && texto(novo(), k, 'suspensoMotivo', 200)
+          && (!('suspensoEm' in k) || !('suspensoEm' in novo()) || novo().suspensoEm == request.time)
+          && (!('sessoesDesde' in k) || novo().sessoesDesde == request.time)
+          && (!('atualizadoEm' in k) || novo().atualizadoEm == request.time);
       }
+      function permissoesOk(p) { return p is map && p.keys().hasOnly(PERMISSOES()) && p.values().hasOnly([true, false]); }
       function porTipo(t, d, k) {
         return comunsOk(d, k) && (
              (t == 'cliente-cpf'  && k.hasOnly(camposComuns().concat(camposCpf()))        && cpfOk(d, k))
@@ -288,8 +379,11 @@ service cloud.firestore {
           && visitaOk(d, k) && fotosLista(d, k, 'fotosTrabalho');
       }
 
-      // ----- 24 · Campos que SÓ o adm muda (qualquer conta) · v0.9.4: suspensão (motivo só a administração vê) -----
-      function camposAdm() { return ['tags', 'avaliacao', 'servicosAnteriores', 'cargoBase', 'verificado', 'suspenso', 'suspensoEm', 'suspensoMotivo']; }
+      // ----- 24 · Campos que SÓ o adm muda (qualquer conta) · v0.9.4: suspensão · v0.9.7: registro e permissões -----
+      function camposAdm() {
+        return ['tags', 'avaliacao', 'servicosAnteriores', 'cargoBase', 'verificado', 'suspenso', 'suspensoEm', 'suspensoMotivo',
+                'registroAdm', 'permissoes'];
+      }
       function admCamposOk(d, k) {
         return lista(d, k, 'tags', 10, 30) && texto(d, k, 'cargoBase', 30) && booleano(d, k, 'verificado')
           && booleano(d, k, 'suspenso') && texto(d, k, 'suspensoMotivo', 200)
@@ -304,16 +398,27 @@ service cloud.firestore {
     // Lê: clientes, adm e o próprio prestador (outro prestador NÃO: concorrência). É cópia do perfil já conferido.
     // v0.9.2: "Serviços concluídos" (servicosConcluidos) só sobe +1 pelo CLIENTE ao confirmar o serviço; o prestador só repete o valor.
     // v0.9.4: "verificado" e "destaque" = cópia do perfil (o prestador só repete o que o adm marcou) · "suspenso" só o adm grava.
+    // v0.9.7: "resposta" (tempo de resposta) só o adm com "indicadores" grava; o prestador só repete.
     match /vitrine/{uid} {
-      allow read: if logado() && (eDono(uid) || tipoLogado() in ['cliente-cpf', 'cliente-cnpj', 'adm']);
+      allow read: if logado() && (eDono(uid) || tipoLogado() in ['cliente-cpf', 'cliente-cnpj'] || ehAdm());
       // Vitrine_Prestador: Criar e Editar (cópia do perfil)
       allow create: if eDono(uid) && tipoLogado() == 'prestador' && vitrineOk(novo(), {});
-      allow update: if (eDono(uid) && tipoLogado() == 'prestador' && vitrineOk(novo(), resource.data)) || maisUmServico(uid) || marcasDoAdm();
-      allow delete: if eDono(uid) || ehAdm();
-      // Vitrine_Adm (v0.9.4): selo, destaque e suspensão, no MESMO envio em que muda o perfil
-      function marcasDoAdm() {
-        return ehAdm() && novo().diff(resource.data).affectedKeys().hasOnly(['verificado', 'destaque', 'suspenso'])
-          && novo().get('verificado', false) is bool && novo().get('destaque', false) is bool && novo().get('suspenso', false) is bool;
+      allow update: if (eDono(uid) && tipoLogado() == 'prestador' && vitrineOk(novo(), resource.data))
+        || maisUmServico(uid) || marcasDoAdm(uid) || tempoResposta();
+      allow delete: if eDono(uid) || excluindo(uid);
+      // Vitrine_Adm: selo, destaque e suspensão, no MESMO envio em que muda o perfil (que leva o registro do adm)
+      function marcasDoAdm(uid) {
+        return pode('contas') && novo().diff(resource.data).affectedKeys().hasOnly(['verificado', 'destaque', 'suspenso'])
+          && novo().get('verificado', false) is bool && novo().get('destaque', false) is bool && novo().get('suspenso', false) is bool
+          && getAfter(caminho('usuarios', uid)).data.get('registroAdm', '') != get(caminho('usuarios', uid)).data.get('registroAdm', '');
+      }
+      // Vitrine_Adm: tempo de resposta = { horas, total, em } calculado pelo adm com as datas reais dos contatos
+      function tempoResposta() {
+        return pode('indicadores') && novo().diff(resource.data).affectedKeys().hasOnly(['resposta'])
+          && novo().resposta is map && novo().resposta.keys().hasOnly(['horas', 'total', 'em'])
+          && novo().resposta.horas is number && novo().resposta.horas >= 0 && novo().resposta.horas <= 8760
+          && novo().resposta.total is int && novo().resposta.total >= 0 && novo().resposta.total <= 100000
+          && novo().resposta.em == request.time;
       }
       // Vitrine_Cliente: +1 serviço concluído — no MESMO envio em que o orçamento dele passa de "concluido" para "prestado"
       // (cada orçamento passa por isso 1 vez só → não dá para somar 2 vezes)
@@ -327,15 +432,16 @@ service cloud.firestore {
           && getAfter(caminho('orcamentos', o)).data.situacao == 'prestado';
       }
       // Campos "pesados" (listas, horário, fotos) só precisam ser IGUAIS aos do perfil (1 comparação cada)
-      // a = vitrine antes (vazia ao criar): o contador de serviços fica como está
+      // a = vitrine antes (vazia ao criar): contador de serviços e tempo de resposta ficam como estão
       function vitrineOk(v, a) {
         let k = v.keys();
         let p = get(caminho('usuarios', request.auth.uid)).data;
         return k.hasOnly(['nome', 'areaAtuacao', 'especialidades', 'categorias', 'sobre', 'anoInicio', 'emergencia', 'raioKm',
                           'cidadesAtendidas', 'bairro', 'cidade', 'uf', 'foto', 'whatsapp', 'localizacao', 'lat', 'lng',
                           'horarioAtendimento', 'atualizadoEm', 'cobraVisita', 'valorVisita', 'fotosTrabalho',
-                          'servicosConcluidos', 'ultimoPrestado', 'verificado', 'destaque'])
+                          'servicosConcluidos', 'ultimoPrestado', 'verificado', 'destaque', 'resposta'])
           && v.get('servicosConcluidos', 0) == a.get('servicosConcluidos', 0) && v.get('ultimoPrestado', '') == a.get('ultimoPrestado', '')
+          && v.get('resposta', null) == a.get('resposta', null)
           && v.get('verificado', false) == p.get('verificado', false)
           && v.get('destaque', false) == p.get('interruptores', {}).get('destaque', false)
           && v.nome is string && v.nome.size() > 0 && v.nome.size() <= 150
@@ -360,35 +466,44 @@ service cloud.firestore {
       }
     }
 
-    // ===== 30 · Reserva do CPF/CNPJ (só o adm lê; já existe → "CPF/CNPJ já cadastrado") =====
+    // ===== 30 · Reserva do CPF/CNPJ (só adm lê; já existe → "CPF/CNPJ já cadastrado") =====
     match /documentos/{chave} {
-      allow read: if ehAdm();
+      allow read: if pode('contas') || pode('excluir');
       allow create: if emailOk() && novo().keys().hasOnly(['uid', 'tipo', 'criadoEm']) && novo().uid == request.auth.uid
         && novo().criadoEm == request.time
         && getAfter(caminho('usuarios', request.auth.uid)).data.documentoChave == chave
         && getAfter(caminho('usuarios', request.auth.uid)).data.tipo == novo().tipo;
       allow update: if false;
-      allow delete: if ehAdm() || (logado() && resource.data.uid == request.auth.uid && !existsAfter(caminho('usuarios', request.auth.uid)));
+      // Apagar: a própria pessoa ao excluir a conta · exclusão pelo adm · "Liberar CPF/CNPJ" (só se a conta dona NÃO usa mais esta reserva)
+      allow delete: if (logado() && resource.data.uid == request.auth.uid && !existsAfter(caminho('usuarios', request.auth.uid)))
+        || excluindo(resource.data.uid)
+        || (pode('contas') && existsAfter(caminho('registros', 'liberar_' + chave + '_' + resource.data.uid))
+            && (!exists(caminho('usuarios', resource.data.uid)) || get(caminho('usuarios', resource.data.uid)).data.get('documentoChave', '') != chave));
     }
 
-    // ===== 40 · Comandos do site (todos leem; só o adm muda) ← MUDE AQUI ao criar comando novo =====
+    // ===== 40 · Comandos do site (todos leem; só adm com "comandos", senha confirmada e registro) ← MUDE AQUI ao criar comando novo =====
     match /configuracoes/{id} {
       allow read: if true;
-      allow write: if ehAdm() && id == 'site' && novo().keys().hasOnly(['conferirDocumentos', 'mostrarDestaques', 'pesquisaInicio', 'atualizadoEm'])
+      allow write: if pode('comandos') && recente() && id == 'site'
+        && novo().keys().hasOnly(['conferirDocumentos', 'mostrarDestaques', 'pesquisaInicio', 'atualizadoEm', 'registroAdm'])
         && novo().get('conferirDocumentos', true) is bool && novo().get('mostrarDestaques', true) is bool
-        && novo().get('pesquisaInicio', false) is bool;   // v0.9.5: Pesquisa página inicial
+        && novo().get('pesquisaInicio', false) is bool               // v0.9.5: Pesquisa página inicial
+        && registroNovo(novo().get('registroAdm', ''), 'site');
     }
 
     // ===== 50 · Contatos e orçamentos: id = pedidoId + "_" + prestadorUid (1 por prestador em cada pedido) =====
     // Situações: contato → orcado | nao-orcou | expirado → escolhido | nao-escolhido | cancelado | encerrado → concluido → prestado
     match /orcamentos/{id} {
-      allow read: if logado() && (resource.data.clienteUid == request.auth.uid || resource.data.prestadorUid == request.auth.uid || ehAdm());
-      allow create: if contatoNovo(id, novo());
+      allow read: if logado() && (resource.data.clienteUid == request.auth.uid || resource.data.prestadorUid == request.auth.uid
+        || pode('indicadores') || pode('moderar') || pode('excluir'));
+      // v0.9.7: + limite de contatos novos por dia (cotas)
+      allow create: if contatoNovo(id, novo()) && cotaOk('contatos', COTA_CONTATOS());
       allow update: if logado() && novo().atualizadoEm == request.time && orcMudanca(resource.data, novo(), novo().diff(resource.data).affectedKeys());
-      // Apagar: cliente (LGPD), prestador quando terminou, qualquer lado depois de 1 ano, ou o adm
-      allow delete: if logado() && (ehAdm() || resource.data.clienteUid == request.auth.uid
+      // Apagar: cliente (LGPD), prestador quando terminou, qualquer lado depois de 1 ano, ou exclusão de conta pelo adm
+      allow delete: if logado() && (resource.data.clienteUid == request.auth.uid
         || (resource.data.prestadorUid == request.auth.uid
-            && (resource.data.apagarEm < request.time || resource.data.situacao in ['nao-orcou', 'expirado', 'nao-escolhido', 'cancelado', 'encerrado', 'prestado'])));
+            && (resource.data.apagarEm < request.time || resource.data.situacao in ['nao-orcou', 'expirado', 'nao-escolhido', 'cancelado', 'encerrado', 'prestado']))
+        || excluindo(resource.data.clienteUid) || excluindo(resource.data.prestadorUid));
 
       function camposContato() {
         return ['pedidoId', 'clienteUid', 'prestadorUid', 'situacao', 'origem', 'categoria', 'servico', 'clienteNome', 'clienteTipo',
@@ -474,8 +589,9 @@ service cloud.firestore {
     // Só quem participa do orçamento avisa o OUTRO lado, e o tipo tem que bater com a situação real do orçamento.
     match /avisos/{id} {
       allow read: if logado() && resource.data.para == request.auth.uid;
-      // v0.9.4: o adm apaga (ao excluir uma conta) pelo id, SEM ler o aviso
-      allow delete: if logado() && (ehAdm() || resource.data.para == request.auth.uid);
+      // Exclusão de conta pelo adm: apaga pelo id, SEM ler (aviso que não existe = nada a apagar)
+      allow delete: if logado() && ((resource != null && resource.data.para == request.auth.uid)
+        || (pode('excluir') && (resource == null || excluindo(resource.data.para) || excluindo(resource.data.de))));
       allow create: if logado() && avisoNovo(id, novo(), getAfter(caminho('orcamentos', novo().orcamentoId)).data);
       allow update: if logado() && ((resource.data.para == request.auth.uid                 // quem recebe: só marca como lido
           && novo().diff(resource.data).affectedKeys().hasOnly(['lido']) && novo().lido == true)
@@ -498,18 +614,21 @@ service cloud.firestore {
     }
 
     // ===== 70 · Fotos compactadas no banco (sem Storage): 1 foto = 1 documento · "url" reservado (vazio) =====
-    // Lê: dono e adm · fotos de TRABALHO: clientes · fotos de PEDIDO e de SERVIÇO finalizado (v0.9.2): o prestador daquele contato
+    // Lê: dono e adm (moderação/exclusão) · fotos de TRABALHO: clientes · fotos de PEDIDO e de SERVIÇO finalizado (v0.9.2): o prestador daquele contato
     match /fotos/{id} {
-      allow read: if logado() && (resource.data.dono == request.auth.uid || ehAdm()
+      allow read: if logado() && (resource.data.dono == request.auth.uid || pode('moderar') || pode('excluir')
         || (resource.data.tipo == 'trabalho' && tipoLogado() in ['cliente-cpf', 'cliente-cnpj'])
         || (resource.data.tipo in ['pedido', 'servico'] && get(caminho('orcamentos', resource.data.ref)).data.prestadorUid == request.auth.uid
             && get(caminho('orcamentos', resource.data.ref)).data.clienteUid == resource.data.dono));
-      allow create: if logado() && emailOk() && fotoNova(novo());
+      // v0.9.7: + limite de fotos por dia (cotas) + tipo REAL do arquivo
+      allow create: if logado() && emailOk() && fotoNova(novo()) && cotaOk('fotos', COTA_FOTOS());
       allow update: if logado() && resource.data.dono == request.auth.uid
         && novo().diff(resource.data).affectedKeys().hasOnly(['legenda']) && novo().legenda is string && novo().legenda.size() <= 80;
       // v0.9.4: autenticado() (e não logado()): "Excluir perfil" apaga até 400 fotos num envio só e não pode
       // gastar 1 consulta extra por foto. Conta suspensa pode apagar as PRÓPRIAS fotos (são dados dela).
-      allow delete: if autenticado() && (resource.data.dono == request.auth.uid || ehAdm());
+      // v0.9.7: adm apaga com registro ("foto_<id>" na moderação ou a exclusão da conta do dono)
+      allow delete: if (autenticado() && resource.data.dono == request.auth.uid)
+        || (pode('moderar') && existsAfter(caminho('registros', 'foto_' + id))) || excluindo(resource.data.dono);
       // Tamanho máximo ← MUDE AQUI (igual a firebase/fotos.js)
       function fotoNova(f) {
         return f.keys().hasOnly(['dono', 'tipo', 'ref', 'legenda', 'formato', 'largura', 'altura', 'dados', 'url', 'criadoEm'])
@@ -520,20 +639,24 @@ service cloud.firestore {
               || (f.tipo == 'servico' && f.ref is string && f.ref.matches('[A-Za-z0-9]{10,30}_[A-Za-z0-9]{1,40}')        // v0.9.2: serviço finalizado
                   && get(caminho('orcamentos', f.ref)).data.clienteUid == request.auth.uid
                   && get(caminho('orcamentos', f.ref)).data.situacao in ['concluido', 'prestado']))
-          && f.legenda is string && f.legenda.size() <= 80 && f.formato in ['webp', 'jpeg']
+          && f.legenda is string && f.legenda.size() <= 80
           && f.largura is int && f.largura > 0 && f.largura <= 1080 && f.altura is int && f.altura > 0 && f.altura <= 1080
-          && f.dados is string && f.dados.size() <= 900000 && f.dados.matches('data:image/(webp|jpeg);base64,[A-Za-z0-9+/=]+');
+          && f.dados is string && f.dados.size() <= 900000
+          && ((f.formato == 'webp' && f.dados.matches('data:image/webp;base64,UklGR[A-Za-z0-9+/]{6}XRUJQ[A-Za-z0-9+/=]+'))
+           || (f.formato == 'jpeg' && f.dados.matches('data:image/jpeg;base64,/9j/[A-Za-z0-9+/=]+')));
       }
     }
 
-    // ===== 80 · Divulgações da Home (só o adm grava; visitante não lê; não guarda quem viu) =====
+    // ===== 80 · Divulgações da Home (só adm com "divulgacoes" grava, com registro; visitante não lê; não guarda quem viu) =====
     // Prestador: publico geral, todos ou atividades (a tela filtra pela área) · Cliente: clientes ou todos
     // Tipos: evento e grupo → só prestadores · anuncio → só clientes · comunicado → qualquer público
+    // Exemplos ilustrativos (exemplo: true) não precisam de registro.
     // ATENÇÃO: o Firebase Console ignora estas regras → ao cadastrar por lá, siga firebase/README.md
     match /divulgacoes/{id} {
       allow read: if emailOk() && (leituraPrestador(resource.data) || leituraCliente(resource.data) || ehAdm());
-      allow create, update: if ehAdm() && divulgacaoOk(novo());
-      allow delete: if ehAdm();
+      allow create, update: if pode('divulgacoes') && divulgacaoOk(novo())
+        && (novo().get('exemplo', false) == true || registroNovo(novo().get('registroAdm', ''), id));
+      allow delete: if pode('divulgacoes') && (resource.data.get('exemplo', false) == true || existsAfter(caminho('registros', 'divulgacao_' + id)));
       function leituraPrestador(d) {
         return tipoLogado() == 'prestador' && d.situacao == 'publicado' && d.publico in ['geral', 'todos', 'atividades'];
       }
@@ -546,7 +669,7 @@ service cloud.firestore {
       function horaOk(d, k, c) { return !(c in k) || hora(d[c]); }
       function imagemOk(d, k) {
         return !('imagem' in k) || (d.imagem is string && d.imagem.size() <= 300000
-          && (d.imagem.matches('[a-z0-9-]{1,60}[.](webp|jpg|jpeg|png)') || d.imagem.matches('data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+')));
+          && (d.imagem.matches('[a-z0-9-]{1,60}[.](webp|jpg|jpeg|png)') || imagemReal(d.imagem)));
       }
       function redesOk(d, k) {
         return !('redes' in k) || (d.redes is map && d.redes.keys().hasOnly(['facebook', 'instagram', 'youtube', 'whatsapp', 'telegram', 'linkedin', 'site'])
@@ -560,7 +683,7 @@ service cloud.firestore {
           && k.hasOnly(['tipo', 'titulo', 'situacao', 'publico', 'atividades', 'ordem', 'imagem', 'descricao', 'link', 'linkTexto',
                         'subtitulo', 'data', 'dataFim', 'horaInicio', 'horaFim', 'modalidade', 'localNome', 'cidade', 'uf', 'endereco',
                         'buffet', 'buffetEmpresa', 'estacionamento', 'estacionamentoObs', 'organizador', 'regiao', 'redes', 'nivel',
-                        'exemplo', 'criadoEm', 'atualizadoEm'])
+                        'exemplo', 'criadoEm', 'atualizadoEm', 'registroAdm'])
           && d.tipo in ['evento', 'grupo', 'comunicado', 'anuncio'] && d.situacao in ['publicado', 'suspenso', 'encerrado']
           && d.titulo is string && d.titulo.size() > 0 && d.titulo.size() <= 120
           && (d.publico in ['geral', 'clientes', 'todos'] || (d.publico == 'atividades' && d.atividades is list && d.atividades.size() > 0))
@@ -604,16 +727,20 @@ service cloud.firestore {
     }
 
     match /avaliacoes/{id} {
-      allow read: if emailOk() && (tipoLogado() in ['cliente-cpf', 'cliente-cnpj', 'adm'] || resource.data.prestadorUid == request.auth.uid);
-      // Avaliacoes_Cliente: Criar (junto com o item novo em avaliacoesFeitas, no mesmo envio)
+      allow read: if emailOk() && (tipoLogado() in ['cliente-cpf', 'cliente-cnpj'] || ehAdm() || resource.data.prestadorUid == request.auth.uid);
+      // Avaliacoes_Cliente: Criar (junto com o item novo em avaliacoesFeitas, no mesmo envio) · v0.9.7: + limite por dia
       allow create: if emailOk() && tipoLogado() in ['cliente-cpf', 'cliente-cnpj']
-        && avNova(novo(), get(caminho('orcamentos', getAfter(caminho('avaliacoesFeitas', request.auth.uid)).data.itens[id])).data);
+        && avNova(novo(), get(caminho('orcamentos', getAfter(caminho('avaliacoesFeitas', request.auth.uid)).data.itens[id])).data)
+        && cotaOk('avaliacoes', COTA_AVALIACOES());
       // Avaliacoes_Cliente: Editar · Avaliacoes_Prestador: Responder
       allow update: if logado() && (avEditar(id, novo(), novo().diff(resource.data).affectedKeys())
                                  || avResponder(novo(), novo().diff(resource.data).affectedKeys()));
-      // Apagar: quem avaliou (LGPD), o adm (moderação) ou o prestador ao excluir a própria conta
-      allow delete: if logado() && (ehAdm() || feita(id)
-        || (resource.data.prestadorUid == request.auth.uid && !existsAfter(caminho('usuarios', request.auth.uid))));
+      // Apagar: quem avaliou (LGPD), o prestador ao excluir a própria conta, a moderação (registro "avaliacao_<id>")
+      // ou a exclusão da conta do prestador pelo adm
+      allow delete: if logado() && (feita(id)
+        || (resource.data.prestadorUid == request.auth.uid && !existsAfter(caminho('usuarios', request.auth.uid)))
+        || ((pode('moderar') || pode('excluir')) && existsAfter(caminho('registros', 'avaliacao_' + id)))
+        || excluindo(resource.data.prestadorUid));
 
       function avNova(d, o) {
         return d.keys().hasAll(['prestadorUid', 'prestadorNome', 'categoria', 'servico', 'estrelas', 'comentario', 'autor', 'mes'])
@@ -635,11 +762,11 @@ service cloud.firestore {
     }
 
     match /avaliacoesFeitas/{uid} {
-      allow read: if eDono(uid) || ehAdm();
+      allow read: if eDono(uid) || pode('moderar') || pode('indicadores') || pode('excluir');
       allow create: if eDono(uid) && emailOk() && feitaNova(novo(), {});
       allow update: if eDono(uid) && (feitaRetirada(novo(), resource.data.itens) || feitaNova(novo(), resource.data.itens));
-      // Apagar o documento: vazio, ao excluir a conta ou o adm
-      allow delete: if ehAdm() || (eDono(uid) && (resource.data.itens.size() == 0 || !existsAfter(caminho('usuarios', uid))));
+      // Apagar o documento: vazio, ao excluir a conta ou na exclusão da conta pelo adm
+      allow delete: if (eDono(uid) && (resource.data.itens.size() == 0 || !existsAfter(caminho('usuarios', uid)))) || excluindo(uid);
       // Entra 1 item (a avaliação nova = "ultima"): orçamento "prestado" do próprio cliente, ainda não avaliado
       function feitaNova(f, antes) {
         let o = get(caminho('orcamentos', f.itens[f.ultima])).data;
@@ -655,6 +782,87 @@ service cloud.firestore {
         return f.keys().hasOnly(['itens', 'ultima']) && f.ultima is string && f.ultima in antes && !(f.ultima in f.itens)
           && f.itens.diff(antes).affectedKeys().hasOnly([f.ultima])
           && !existsAfter(caminho('avaliacoes', f.ultima));
+      }
+    }
+
+    // ===== 95 · Denúncias (v0.9.7): id = <quem denuncia>_<alvoTipo>_<alvoId> → 1 por pessoa para cada alvo =====
+    // Cliente denuncia prestador ou avaliação · prestador só denuncia avaliação do PRÓPRIO perfil (ele não vê concorrentes).
+    // Quem denunciou lê a sua (LGPD: acesso), mas não muda nem apaga. A moderação (adm com "moderar") lê e resolve com registro.
+    match /denuncias/{id} {
+      allow read: if pode('moderar') || (logado() && resource.data.de == request.auth.uid);
+      allow create: if logado() && emailOk() && denunciaNova(id, novo()) && cotaOk('denuncias', COTA_DENUNCIAS());
+      allow update: if pode('moderar') && novo().diff(resource.data).affectedKeys().hasOnly(['situacao', 'resolvidoEm', 'registroAdm'])
+        && novo().situacao in ['aberta', 'resolvida', 'descartada'] && novo().resolvidoEm == request.time
+        && registroNovo(novo().get('registroAdm', ''), id);
+      // Apagar: vencida (1 ano) ou com registro "denuncia_<id>"
+      allow delete: if pode('moderar') && (resource.data.apagarEm < request.time || existsAfter(caminho('registros', 'denuncia_' + id)));
+      function denunciaNova(id, d) {
+        return d.keys().hasOnly(['de', 'deTipo', 'alvoTipo', 'alvoId', 'alvoNome', 'motivo', 'texto', 'pagina', 'situacao', 'criadoEm', 'apagarEm'])
+          && d.keys().hasAll(['de', 'deTipo', 'alvoTipo', 'alvoId', 'motivo', 'texto', 'situacao', 'criadoEm', 'apagarEm'])
+          && d.de == request.auth.uid && d.deTipo == tipoLogado()
+          && d.alvoId is string && d.alvoId.matches('[A-Za-z0-9_-]{1,80}') && id == d.de + '_' + d.alvoTipo + '_' + d.alvoId
+          && d.motivo in ['golpe', 'falso', 'ofensa', 'servico', 'avaliacao', 'outro']
+          && d.texto is string && d.texto.size() >= 10 && d.texto.size() <= 1000
+          && d.get('alvoNome', '') is string && d.get('alvoNome', '').size() <= 120
+          && d.get('pagina', '') is string && d.get('pagina', '').size() <= 40
+          && d.situacao == 'aberta' && d.criadoEm == request.time
+          && d.apagarEm is timestamp && d.apagarEm > request.time && d.apagarEm < request.time + duration.value(366, 'd')
+          && ((d.alvoTipo == 'prestador' && tipoLogado() in ['cliente-cpf', 'cliente-cnpj'] && exists(caminho('vitrine', d.alvoId)))
+           || (d.alvoTipo == 'avaliacao' && (tipoLogado() in ['cliente-cpf', 'cliente-cnpj']
+               || (tipoLogado() == 'prestador' && get(caminho('avaliacoes', d.alvoId)).data.prestadorUid == request.auth.uid))));
+      }
+    }
+
+    // ===== 96 · Registro do adm (v0.9.7): QUEM fez O QUÊ, QUANDO e em QUEM · ninguém muda nem apaga pelo site =====
+    // Lê: o Master e quem tem "registro" (tudo) · cada adm lê os registros dele.
+    // Ids fixos (usados nas regras para apagar): exclusao_<uid> · liberar_<chave>_<uid> · pendente_<uid>_<data>
+    //   avaliacao_<id> · foto_<id> · divulgacao_<id> · denuncia_<id> · os demais têm id automático.
+    match /registros/{id} {
+      allow read: if pode('registro') || (ehAdm() && resource.data.por == request.auth.uid);
+      allow create: if ehAdm() && registroOk(id, novo());
+      allow update, delete: if false;
+      function registroOk(id, r) {
+        return id.matches('[A-Za-z0-9_-]{10,160}')
+          && r.keys().hasOnly(['por', 'porNome', 'acao', 'alvoTipo', 'alvoId', 'alvoNome', 'motivo', 'detalhe', 'em', 'apagarEm'])
+          && r.keys().hasAll(['por', 'acao', 'alvoTipo', 'alvoId', 'em'])
+          && r.por == request.auth.uid && r.em == request.time
+          && r.acao is string && r.acao.matches('[a-z-]{3,40}')
+          && r.alvoTipo in ['conta', 'adm', 'reserva', 'pendente', 'comando', 'divulgacao', 'denuncia', 'avaliacao', 'foto', 'vitrine']
+          && r.alvoId is string && r.alvoId.size() > 0 && r.alvoId.size() <= 160
+          && r.get('porNome', '') is string && r.get('porNome', '').size() <= 120
+          && r.get('alvoNome', '') is string && r.get('alvoNome', '').size() <= 150
+          && r.get('motivo', '') is string && r.get('motivo', '').size() <= 300
+          && r.get('detalhe', '') is string && r.get('detalhe', '').size() <= 500
+          && (!('apagarEm' in r) || r.apagarEm is timestamp)
+          && (!id.matches('exclusao_.*') || (r.acao == 'excluir-conta' && id == 'exclusao_' + r.alvoId && contaParaExcluir(r.alvoId)))
+          && (!id.matches('liberar_.*') || (r.acao == 'liberar-documento' && pode('contas')))
+          && (!id.matches('pendente_.*') || (r.acao == 'apagar-pendente' && pode('contas')))
+          && (!id.matches('avaliacao_.*') || (r.acao == 'apagar-avaliacao' && id == 'avaliacao_' + r.alvoId && (pode('moderar') || pode('excluir'))))
+          && (!id.matches('foto_.*') || (r.acao == 'apagar-foto' && id == 'foto_' + r.alvoId && pode('moderar')))
+          && (!id.matches('divulgacao_.*') || (r.acao == 'apagar-divulgacao' && id == 'divulgacao_' + r.alvoId && pode('divulgacoes')))
+          && (!id.matches('denuncia_.*') || (r.acao == 'apagar-denuncia' && id == 'denuncia_' + r.alvoId && pode('moderar')));
+      }
+      // Exclusão: só conta SUSPENSA de cliente/prestador (nunca adm nem o Master), com "excluir" e senha confirmada há pouco
+      function contaParaExcluir(alvo) {
+        return pode('excluir') && recente() && alvo != MASTER_UID()
+          && get(caminho('usuarios', alvo)).data.tipo != 'adm' && get(caminho('usuarios', alvo)).data.get('suspenso', false) == true;
+      }
+    }
+
+    // ===== 97 · Limites por dia (v0.9.7): cotas/{uid} = { dia (hora da última soma), fotos, contatos, denuncias, avaliacoes } =====
+    // Só a própria conta grava; no mesmo dia os números só sobem; no dia seguinte recomeçam. A moderação lê (sinais de abuso).
+    match /cotas/{uid} {
+      allow read: if eDono(uid) || pode('moderar');
+      allow create: if eDono(uid) && cotaFormato(novo());
+      allow update: if eDono(uid) && cotaFormato(novo()) && (resource.data.dia.date() != request.time.date() || naoDiminui(novo(), resource.data));
+      allow delete: if (eDono(uid) && !existsAfter(caminho('usuarios', uid))) || excluindo(uid);
+      function cotaFormato(c) {
+        return c.keys().hasOnly(['dia', 'fotos', 'contatos', 'denuncias', 'avaliacoes']) && c.dia == request.time
+          && c.get('fotos', 0) is int && c.get('contatos', 0) is int && c.get('denuncias', 0) is int && c.get('avaliacoes', 0) is int;
+      }
+      function naoDiminui(n, a) {
+        return n.get('fotos', 0) >= a.get('fotos', 0) && n.get('contatos', 0) >= a.get('contatos', 0)
+          && n.get('denuncias', 0) >= a.get('denuncias', 0) && n.get('avaliacoes', 0) >= a.get('avaliacoes', 0);
       }
     }
   }

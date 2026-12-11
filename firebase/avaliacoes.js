@@ -17,7 +17,7 @@
    Leituras (plano grátis): cliente/adm leem as mais novas de uma vez (LIMITES.lerTodas);
    o prestador lê as dele. Os filtros da página funcionam na tela, sem ler de novo.
    ===================================================================== */
-import { db, auth, pronto, meusDados, mensagemErro, COLECAO } from "./firebase.js";
+import { db, auth, pronto, meusDados, mensagemErro, COLECAO, comCota } from "./firebase.js";
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, collection, query, where, orderBy, limit, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore-lite.js";
@@ -135,10 +135,11 @@ export async function avaliar(orcamento, { estrelas, comentario, mostrarNome }) 
     autor: mostrarNome ? (orcamento.clienteNome || "") : "", mes: mesAtual()
   };
   const novos = { ...itens, [ref.id]: orcamento.id };
-  const lote = writeBatch(db);
-  lote.set(ref, dados);
-  lote.set(doc(db, C.feitas, u.uid), { itens: novos, ultima: ref.id });
-  await lote.commit();
+  // v0.9.7: avaliação + item privado + limite do dia (cotas), tudo no MESMO envio (regras 90 e 06)
+  await comCota("avaliacoes", (lote) => {
+    lote.set(ref, dados);
+    lote.set(doc(db, C.feitas, u.uid), { itens: novos, ultima: ref.id });
+  });
   estado.itens = novos;
   estado.notas.set(orcamento.id, dados.estrelas);
   avisar();
@@ -183,10 +184,17 @@ export async function responder(id, texto) {
   return resposta;
 }
 
-/* ---------- 7. ADM: EXCLUIR (moderação: ofensa, dado pessoal, propaganda) ---------- */
-export async function excluirComoAdm(id) {
+/* ---------- 7. ADM: EXCLUIR (moderação: ofensa, dado pessoal, propaganda) ----------
+   v0.9.7: só adm com "moderar" + registro "avaliacao_<id>" no MESMO envio (regras 90 e 96) */
+export async function excluirComoAdm(id, { motivo = "Moderação: ofensa, dado pessoal ou propaganda", nome = "" } = {}) {
   await pronto;
-  await deleteDoc(doc(db, C.publica, id));
+  const R = await import("./registro-adm.js");
+  await R.papel();
+  R.exigir("moderar");
+  const lote = writeBatch(db);
+  R.registrar(lote, { acao: "apagar-avaliacao", alvoTipo: "avaliacao", alvoId: id, alvoNome: nome ? "Avaliação de " + nome : "Avaliação", motivo }, "avaliacao_" + id);
+  lote.delete(doc(db, C.publica, id));
+  await lote.commit();
   avisar();
 }
 

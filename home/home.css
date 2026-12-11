@@ -79,6 +79,7 @@ body[data-logado="sim"] .previa-adm [data-visivel="visitante"] { display: block 
 }
 .porque-item h3 { margin: .25rem 0 .375rem; font-size: 1.125rem; font-weight: 700; }
 .porque-item p { margin: 0; color: var(--cor-texto-secundario); font-size: var(--texto-intro); }
+.porque-seguranca { margin: 1rem 0 0; text-align: center; color: var(--cor-texto-secundario); }   /* v0.9.7 */
 
 /* ---------- 6. PROPOSTAS ---------- */
 .propostas { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }

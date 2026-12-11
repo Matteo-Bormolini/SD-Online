@@ -393,3 +393,7 @@ h3 > a.link, h4 > a.link { display: inline-block; padding-block: .125rem; }
 .btn-denunciar { display: inline-flex; align-items: center; gap: .375rem; color: #5E5650; }
 .btn-denunciar svg { width: 1rem; height: 1rem; flex: none; }
 .btn-denunciar:hover { color: #A11B1B; border-color: #A11B1B; }
+
+/* v0.9.7 · Site aberto DENTRO de outro site (clickjacking): a página fica escondida (configuracoes/config.js, bloco 0) */
+html.sd-emoldurado body > :not(.sd-emoldurado-aviso) { display: none !important; }
+.sd-emoldurado-aviso { margin: 2rem 1rem; font-size: 1.125rem; text-align: center; }

@@ -6,14 +6,15 @@
    Banco: denuncias/{uid_alvoTipo_alvoId}  → 1 denúncia por pessoa para cada alvo
           (a mesma pessoa não consegue encher a fila repetindo o envio).
    LGPD: guarda só quem denunciou (uid), o alvo, o motivo, o texto e a data.
-         Apagada 1 ano depois (apagarEm). Só o adm lê.
-   ⚠ REGRAS DO BANCO: a coleção "denuncias" ainda NÃO existe nas regras publicadas.
-     Até o Matteo publicar as regras novas, o envio é recusado e a tela oferece o
-     e-mail da S.D (config.js → legal.email). Lista das mudanças: docs/regras-pendentes.md
+         Apagada 1 ano depois (apagarEm). A moderação lê; quem denunciou lê a SUA (acesso, LGPD).
+   v0.9.7 · regras área 95: cliente denuncia prestador ou avaliação; prestador só denuncia
+     avaliação do próprio perfil (não vê concorrentes) · até 5 denúncias por dia por conta (cotas) ·
+     resolver = adm com "moderar" + registro do adm no mesmo envio.
+     Se o banco recusar (ex.: sem internet), a tela oferece o e-mail da S.D (config.js → legal.email).
    ===================================================================== */
-import { db, auth, pronto, meusDados } from "./firebase.js";
+import { db, auth, pronto, meusDados, comCota, erro } from "./firebase.js";
 import {
-  doc, getDocs, setDoc, updateDoc, collection, query, orderBy, limit, serverTimestamp, Timestamp
+  doc, getDoc, getDocs, writeBatch, collection, query, orderBy, limit, serverTimestamp, Timestamp
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore-lite.js";
 
 /* ---------- 1. CONFIGURAÇÃO ← MUDE AQUI ---------- */
@@ -42,14 +43,18 @@ export async function enviar({ alvoTipo, alvoId, alvoNome, motivo, texto }) {
   if (!ALVOS.includes(alvoTipo) || !idValido(alvoId) || !MOTIVOS[motivo]) throw Object.assign(new Error("DADOS"), { code: "invalid-argument" });
   const eu = await meusDados().catch(() => null);
   const id = `${u.uid}_${alvoTipo}_${alvoId}`;
-  await setDoc(doc(db, COLECAO_DENUNCIAS, id), {
+  // v0.9.7: 1 denúncia por pessoa para cada alvo → já existe = avisa (a pessoa pode ler a própria)
+  const ja = await getDoc(doc(db, COLECAO_DENUNCIAS, id)).catch(() => null);
+  if (ja && ja.exists()) throw Object.assign(new Error("JA_DENUNCIADO"), { code: "JA_DENUNCIADO" });
+  // Junto com +1 no limite do dia (cotas/{uid}), no MESMO envio — regras área 95 e 06
+  await comCota("denuncias", (lote) => lote.set(doc(db, COLECAO_DENUNCIAS, id), {
     de: u.uid, deTipo: String((eu && eu.tipo) || "").slice(0, 20),
     alvoTipo, alvoId: String(alvoId), alvoNome: String(alvoNome || "").slice(0, LIMITES.alvoNome),
     motivo, texto: String(texto || "").trim().slice(0, LIMITES.texto),
     pagina: String(location.pathname.split("/").slice(-2, -1)[0] || "").slice(0, 40),
     situacao: "aberta", criadoEm: serverTimestamp(),
     apagarEm: Timestamp.fromMillis(Date.now() + LIMITES.diasGuardar * DIA)
-  });
+  }));
   return id;
 }
 
@@ -59,8 +64,16 @@ export async function listar(max = 200) {
   const r = await getDocs(query(collection(db, COLECAO_DENUNCIAS), orderBy("criadoEm", "desc"), limit(max)));
   return r.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
+// v0.9.7: adm com "moderar" + registro do adm no MESMO envio (regras área 95)
 export async function resolver(id, situacao) {
   await pronto;
   if (!SITUACOES[situacao]) throw Object.assign(new Error("SITUACAO"), { code: "invalid-argument" });
-  await updateDoc(doc(db, COLECAO_DENUNCIAS, id), { situacao, resolvidoEm: serverTimestamp() });
+  const R = await import("./registro-adm.js");
+  await R.papel();
+  R.exigir("moderar");
+  const lote = writeBatch(db);
+  const registro = R.registrar(lote, { acao: "denuncia", alvoTipo: "denuncia", alvoId: id, alvoNome: "Denúncia", detalhe: "Marcada como " + SITUACOES[situacao] });
+  lote.update(doc(db, COLECAO_DENUNCIAS, id), { situacao, resolvidoEm: serverTimestamp(), registroAdm: registro });
+  await lote.commit();
 }
+void erro;

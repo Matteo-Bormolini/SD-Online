@@ -274,22 +274,44 @@ async function listarTodas() {
   const r = await getDocs(collection(db, COLECAO.divulgacoes));
   return r.docs.map((s) => ({ id: s.id, ...s.data() }));
 }
+// v0.9.7: adm com "divulgacoes" + registro do adm no MESMO envio (regras, área 80). Exemplos não precisam.
+async function registro() {
+  const R = await import("./registro-adm.js");
+  await R.papel();
+  R.exigir("divulgacoes");
+  return R;
+}
 // id vazio = novo. Devolve o id salvo.
 async function salvar(id, dados, criadoEm) {
   await souAdm();
   const erros = validar(dados);
   if (Object.keys(erros).length) throw Object.assign(new Error("Campos com erro."), { code: "campos", erros });
+  const R = await registro();
+  const ref = id ? doc(db, COLECAO.divulgacoes, id) : doc(collection(db, COLECAO.divulgacoes));
+  const lote = writeBatch(db);
   const d = { ...montarDocumento(dados), atualizadoEm: serverTimestamp() };
-  if (id) { await setDoc(doc(db, COLECAO.divulgacoes, id), { ...d, criadoEm: criadoEm || serverTimestamp() }); return id; }
-  const novo = await addDoc(collection(db, COLECAO.divulgacoes), { ...d, criadoEm: serverTimestamp() });
-  return novo.id;
+  const reg = R.registrar(lote, { acao: "divulgacao-salvar", alvoTipo: "divulgacao", alvoId: ref.id, alvoNome: String(d.titulo || "").slice(0, 150), detalhe: id ? "Editou" : "Criou" });
+  lote.set(ref, { ...d, criadoEm: id ? (criadoEm || serverTimestamp()) : serverTimestamp(), registroAdm: reg });
+  await lote.commit();
+  return ref.id;
 }
-async function mudarSituacao(id, situacao) {
+async function mudarSituacao(id, situacao, titulo = "") {
   await souAdm();
   if (!["publicado", "suspenso", "encerrado"].includes(situacao)) throw new Error("Situação inválida.");
-  await updateDoc(doc(db, COLECAO.divulgacoes, id), { situacao, atualizadoEm: serverTimestamp() });
+  const R = await registro();
+  const lote = writeBatch(db);
+  const reg = R.registrar(lote, { acao: "divulgacao-situacao", alvoTipo: "divulgacao", alvoId: id, alvoNome: String(titulo).slice(0, 150), detalhe: "Situação: " + situacao });
+  lote.update(doc(db, COLECAO.divulgacoes, id), { situacao, atualizadoEm: serverTimestamp(), registroAdm: reg });
+  await lote.commit();
 }
-async function apagar(id) { await souAdm(); await deleteDoc(doc(db, COLECAO.divulgacoes, id)); }
+async function apagar(id, titulo = "") {
+  await souAdm();
+  const R = await registro();
+  const lote = writeBatch(db);
+  R.registrar(lote, { acao: "apagar-divulgacao", alvoTipo: "divulgacao", alvoId: id, alvoNome: String(titulo).slice(0, 150) }, "divulgacao_" + id);
+  lote.delete(doc(db, COLECAO.divulgacoes, id));
+  await lote.commit();
+}
 
 /* ---------- 6. EXEMPLOS ILUSTRATIVOS (só para visualizar; apagar antes do lançamento) ----------
    Datas contadas a partir de hoje, para não "vencerem". Imagens: fotos/divulgacoes/exemplo-*.webp */
@@ -341,19 +363,24 @@ function exemplos() {
       descricao: "Anúncio fictício. Proteja sua casa ou condomínio com assistência 24 horas." })
   ];
 }
+// v0.9.7: envios de até 4 (cada gravação confere a permissão do adm; o Firebase aceita até 20 consultas por envio)
+const POR_LOTE = 4;
+async function emLotes(itens, colocar) {
+  for (let i = 0; i < itens.length; i += POR_LOTE) {
+    const lote = writeBatch(db);
+    itens.slice(i, i + POR_LOTE).forEach((x) => colocar(lote, x));
+    await lote.commit();
+  }
+}
 async function criarExemplos() {
   await souAdm();
-  const lote = writeBatch(db);
-  exemplos().forEach((e) => lote.set(doc(collection(db, COLECAO.divulgacoes)), { ...montarDocumento(e), criadoEm: serverTimestamp(), atualizadoEm: serverTimestamp() }));
-  await lote.commit();
+  await emLotes(exemplos(), (lote, e) => lote.set(doc(collection(db, COLECAO.divulgacoes)), { ...montarDocumento(e), criadoEm: serverTimestamp(), atualizadoEm: serverTimestamp() }));
 }
 async function apagarExemplos() {
   await souAdm();
   const r = await getDocs(query(collection(db, COLECAO.divulgacoes), where("exemplo", "==", true)));
   if (!r.size) return 0;
-  const lote = writeBatch(db);
-  r.docs.forEach((s) => lote.delete(s.ref));
-  await lote.commit();
+  await emLotes(r.docs, (lote, s) => lote.delete(s.ref));
   return r.size;
 }
 

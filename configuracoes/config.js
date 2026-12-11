@@ -21,6 +21,27 @@
 (function () {
   "use strict";
 
+  /* ---------- 0. PROTEÇÃO CONTRA "SITE DENTRO DE OUTRO SITE" (v0.9.7) ----------
+     Clickjacking: um site falso coloca a S.D escondida dentro dele (iframe) para a pessoa clicar
+     sem perceber. O GitHub Pages não deixa mandar o cabeçalho que proíbe isso (frame-ancestors),
+     então a página confere sozinha: se estiver dentro de outro site, ESCONDE tudo (classe sd-emoldurado
+     em configuracoes/base.css) e mostra só um link para abrir a S.D na janela inteira (o navegador
+     só deixa trocar a janela com o clique da pessoa). */
+  let emoldurado = false;
+  try { emoldurado = window.top !== window.self; } catch (_) { emoldurado = true; }
+  if (emoldurado) {
+    document.documentElement.classList.add("sd-emoldurado");
+    document.addEventListener("DOMContentLoaded", () => {
+      const aviso = document.createElement("p");
+      aviso.className = "sd-emoldurado-aviso";
+      const link = document.createElement("a");
+      link.href = location.href; link.target = "_top"; link.rel = "noopener";
+      link.textContent = "Abrir a S.D Serviços Digitais com segurança";
+      aviso.append("Por segurança, a S.D não funciona dentro de outro site. ", link);
+      document.body.append(aviso);
+    });
+  }
+
   /* ---------- 1. CONFIGURAÇÃO (editar aqui) ---------- */
   const CONFIG = {
     nome: "S.D Serviços Digitais",
@@ -59,6 +80,7 @@
       politicas:   "politica-privacidade/index.html",
       termos:      "politica-privacidade/termos.html",               // Termos de Uso
       privacidade: "politica-privacidade/privacidade.html",          // Política de Privacidade
+      seguranca:   "politica-privacidade/seguranca.html",            // v0.9.7: Segurança na S.D (página pública)
       localizarPrestador: "localizar-prestador/index.html",
       perfilPrestador:    "perfil-prestador/index.html",             // abre com ?visao=cliente&id=...
       seusServicos:       "seus-servicos/index.html"                 // quadro do prestador (v0.8.7; pasta renomeada em 27/11)
@@ -100,7 +122,7 @@
     //   com CNPJ, preencher aqui, ex.: "12.345.678/0001-90").
     //   email = ÚNICO e-mail público da S.D (Termos, Privacidade, denúncias e Suporte).
     legal: {
-      versao:      "2026-12-10",
+      versao:      "2026-12-11",          // v0.9.7: segurança (registro do adm, sessões, limites por dia, denúncias, baixar meus dados)
       responsavel: "Matteo Carrion Bormolini",
       documento:   "",
       cidade:      "Indaiatuba/SP",

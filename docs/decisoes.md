@@ -4,6 +4,16 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 
 ## 1. Registro datado
 
+### 11/12/2026 — v0.9.7 · Segurança e confiabilidade (decisões do Matteo)
+- **Master = a conta principal do Matteo** (depois ele cria uma conta só para o Master). Fica fixo nas regras pelo UID (`MASTER_UID()`); ninguém muda, suspende ou exclui o Master pelo site.
+- **Hierarquia:** Cliente (cliente-cpf) · Empresa (cliente-cnpj) · Prestador · Administrador · Master. Adm só faz o que o Master liga: Contas · Excluir contas · Moderação · Comandos do site · Divulgações · Indicadores · Registro de todos.
+- **Excluir conta:** adm com a permissão dada pelo Master, só conta **suspensa**, com motivo, digitando EXCLUIR e com a senha.
+- **Sessão do adm/Master:** entrar de novo com a senha a cada **30 dias**. Ações críticas pedem a senha de novo (15 min). Todos ganham **Sair dos outros aparelhos**.
+- **Anti-robô sem Google:** campo-isca + tempo mínimo no cadastro + limites por dia nas regras (fotos 40, contatos 30, denúncias 5, avaliações 10). App Check/reCAPTCHA **não** (o grátis para o site ao passar de 10 mil verificações/mês).
+- **Registro do adm** guardado 5 anos; ninguém apaga pelo site. **Denúncias:** quem denunciou lê a própria (LGPD); prestador só denuncia avaliação do próprio perfil.
+- **Selo Verificado com critério público** (Termos, item 8): CNPJ ativo conferido na hora, razão social igual à da Receita e telefone confirmado.
+- Textos legais: versão **2026-12-11** (todos aceitam de novo ao entrar).
+
 ### 10/12/2026 — v0.9.6 parte 5 · Marca oficial, prova de que funciona e confiança (pedidos do Matteo)
 - **O que a S.D é:** liga cliente e prestador (intermedia o **contato**). **Não faz manutenção** e **não é só de Indaiatuba** (cidade inicial; serve qualquer região). Nenhum título fala de manutenção ou de cidade.
 - **Título da Home (escolha do Matteo):** "O profissional certo, perto de você." · frase: "Compare orçamentos e chame direto no WhatsApp. Grátis para quem contrata."
@@ -225,5 +235,4 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 |---|---|---|
 | Onde registrar acompanhante e nº de visitas (US48) | Avaliação · Serviços realizados · fechamento do pedido | Depois |
 | E-mail definitivo da S.D | Gmail próprio (sem hífen) · e-mail do domínio da S.D | Antes de divulgar |
-| Publicar as regras novas (denúncias e tempo de resposta) | Lista em `docs/regras-pendentes.md` | Quando o Matteo pedir |
 | Ícone do app em alta resolução | Arquivo de 1024 px ou mais (o atual tem 234 px; o de 512 px foi aumentado) | Antes do app (PWA) |

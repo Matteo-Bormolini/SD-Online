@@ -14,17 +14,19 @@ As telas usam só `window.SDFirebase`. O site continua no **GitHub Pages**.
 | `divulgacoes.js` | Comunicados, anúncios, eventos e grupos da Home (coleção `divulgacoes`). |
 | `avaliacoes.js` | Avaliações (coleções `avaliacoes` e `avaliacoesFeitas`): avaliar, editar, excluir, responder e média. |
 | `usuarios-adm.js` | **v0.9.4** Aba Usuários do adm: listar contas, suspender/reativar, Verificado, Destaque, editar, excluir conta, link de nova senha, cadastro pendente e CPF/CNPJ sem conta. |
-| `indicadores.js` | **v0.9.6** Aba Indicadores do adm: lê contas, vitrine, orçamentos e avaliações para os gráficos; publica o tempo de resposta na vitrine (precisa das regras novas). Baixado só quando a aba abre. |
-| `denuncias.js` | **v0.9.6** Coleção `denuncias`: enviar (qualquer conta), listar e resolver (adm). Precisa das regras novas (`docs/regras-pendentes.md`). |
+| `indicadores.js` | **v0.9.6** Aba Indicadores do adm: lê contas, vitrine, orçamentos e avaliações para os gráficos; publica o tempo de resposta na vitrine (adm com "Indicadores", regras v0.9.7). Baixado só quando a aba abre. |
+| `denuncias.js` | **v0.9.6** Coleção `denuncias`: enviar (cliente ou prestador; 1 por alvo, até 5 por dia), listar e resolver (moderação, com registro). Regras v0.9.7, área 95. |
+| `registro-adm.js` | **v0.9.7** Hierarquia e permissões do adm (Master), **registro de ações** (coleção `registros`), **pedir a senha de novo** nas ações críticas e a Equipe (só o Master). Baixado só no Perfil do adm. |
+| `meus-dados.js` | **v0.9.7** **Baixar meus dados** (LGPD): monta no aparelho um arquivo .json com tudo o que a pessoa pode ler sobre ela. Baixado só quando ela clica. |
 | `firestore.indexes.json` | Índice da coleção `divulgacoes` (já criado no console). |
 | `firestore.rules` | Regras de segurança do banco. Só valem depois de coladas e publicadas no console. |
 
 ## Uso no dia a dia
 | Preciso… | Como fazer |
 |---|---|
-| Publicar regras novas | Console → Firestore Database → **Regras** → apagar tudo → colar o texto novo → **Publicar**. Conferir a linha 2 (versão). |
+| Publicar regras novas | Console → Firestore Database → **Regras** → apagar tudo → colar o texto novo → **Publicar**. Conferir a linha 2 (versão). **v0.9.7:** antes, colar o UID do Master em `MASTER_UID()` (passo a passo: [`docs/seguranca-adm.md`](../docs/seguranca-adm.md)). |
 | Voltar às regras anteriores | Firestore Database → **Regras** → histórico (relógio, à esquerda) → versão anterior → Publicar. |
-| Criar outro administrador | 1) No site, criar uma conta Cliente CPF com o e-mail da pessoa. 2) Console → Firestore → `usuarios` → documento da conta → campo `tipo` = `adm`. 3) A pessoa sai e entra de novo. |
+| Criar outro administrador | 1) No site, criar uma conta Cliente CPF com o e-mail da pessoa. 2) Console → Firestore → `usuarios` → documento da conta → campo `tipo` = `adm`. 3) **v0.9.7:** o Master liga as permissões em Perfil do adm → **Segurança → Equipe** (sem permissão a conta não faz nada). 4) A pessoa sai e entra de novo. |
 | Dar o selo **Verificado** ou o **Destaque** a um prestador | No site: Perfil do adm → aba **Usuários** → Gerenciar (conferir antes a "Consulta do CNPJ"; se precisar, pedir o cartão CNPJ ou CCMEI). |
 | Suspender ou reativar uma conta | No site: aba **Usuários** → Gerenciar → **Conta ativa**. Para bloquear também o login: Authentication → Usuários → ⋮ → Desativar conta. |
 | Pessoa não consegue entrar (esqueceu a senha) | No site: aba **Usuários** → Gerenciar → **Enviar link de nova senha**. |
@@ -42,6 +44,7 @@ As telas usam só `window.SDFirebase`. O site continua no **GitHub Pages**.
 Detalhes técnicos (como entra nas páginas, configuração inicial, mapa das áreas das regras, limites de cada campo e campos para cadastrar divulgação pelo console): [`docs/guia-tecnico.md`](../docs/guia-tecnico.md), seção 13.
 
 ## Segurança (o que faz)
+- **v0.9.7 · Hierarquia:** Master (UID nas regras) dá permissões a cada adm; toda ação do adm leva um **registro** no mesmo envio; excluir conta, permissões e comandos pedem a **senha de novo**; adm entra de novo a cada 30 dias; **Sair dos outros aparelhos**; **limites por dia** (cotas); fotos conferidas pelo **tipo real**.
 - **Regras do banco:** tudo que não está liberado é proibido. Cada conta lê e grava só o que é dela. Ninguém muda o próprio tipo de conta nem o selo verificado; os comandos do site só o adm muda.
 - **Senha:** só o Firebase guarda, com hash. Ninguém vê, nem o adm.
 - **Avaliações:** só quem teve o serviço confirmado avalia, 1 vez por serviço; a avaliação não guarda quem avaliou (o prestador não descobre).

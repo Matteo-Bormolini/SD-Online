@@ -587,9 +587,13 @@
   async function salvarFoto(perfil, arq, msg, renderizar) {
     const anterior = perfil.foto;
     try {
+      // v0.9.7: tipo REAL do arquivo (começo do arquivo) e tamanho, antes de abrir (firebase/fotos.js)
+      if (arq && window.SDFotos && window.SDFotos.conferirArquivo) await window.SDFotos.conferirArquivo(arq);
       perfil.foto = arq ? await comprimirFoto(arq) : null;
     } catch (e) {
-      U.mostrarMensagem(msg, "erro", e.message === "FOTO_INVALIDA" ? `"${arq.name}": não foi possível ler a imagem.` : "Não foi possível reduzir esta imagem. Tente outra.");
+      const F = window.SDFirebase;
+      U.mostrarMensagem(msg, "erro", e.message === "FOTO_INVALIDA" ? `"${arq.name}": não foi possível ler a imagem.`
+        : e.code && F ? `"${arq.name}": ${F.mensagemErro(e)}` : "Não foi possível reduzir esta imagem. Tente outra.");
       return false;
     }
     renderizar();
@@ -658,6 +662,57 @@
         U.mostrarMensagem($("#msg-geral"), "erro", "A conta não foi excluída. " + F.mensagemErro(e));
         atualizarAltura();
       }
+    });
+    iniciarPrivacidadeConta();                                     // v0.9.7: todos os perfis chamam iniciarExclusao()
+  }
+
+  /* ---------- 7a. PRIVACIDADE E SEGURANÇA DA CONTA (v0.9.7) ----------
+     Bloco abaixo dos botões do perfil, em TODOS os tipos de conta:
+       - "Baixar meus dados": cópia de tudo o que a S.D guarda sobre a pessoa (LGPD, art. 18) → firebase/meus-dados.js
+       - "Sair dos outros aparelhos": este aparelho continua; os outros saem na próxima ação (regras: sessoesDesde) */
+  function iniciarPrivacidadeConta() {
+    const acoes = document.querySelector(".perfil-acoes");
+    if (!acoes || document.getElementById("perfil-privacidade")) return;
+    const novo = (tag, atributos = {}, filhos = []) => {
+      const e = document.createElement(tag);
+      Object.entries(atributos).forEach(([k, v]) => e.setAttribute(k, v));
+      [].concat(filhos).forEach((f) => e.append(f));
+      return e;
+    };
+    const msg = novo("div", { class: "mensagem", role: "status", "aria-live": "polite" });
+    const baixar = novo("button", { type: "button", class: "btn btn-pequeno", id: "btn-baixar-dados" }, ["Baixar meus dados"]);
+    const sairOutros = novo("button", { type: "button", class: "btn btn-pequeno", id: "btn-sair-outros" }, ["Sair dos outros aparelhos"]);
+    const caixa = novo("section", { class: "perfil-privacidade", id: "perfil-privacidade", "aria-labelledby": "perfil-privacidade-titulo" }, [
+      novo("h3", { id: "perfil-privacidade-titulo" }, ["Privacidade e segurança da conta"]),
+      novo("p", { class: "nota" }, ["Baixe uma cópia de tudo o que a S.D guarda sobre você (arquivo que abre no Bloco de Notas). ",
+        "Perdeu o celular ou entrou num computador de outra pessoa? Saia dos outros aparelhos e troque a senha."]),
+      novo("div", { class: "perfil-privacidade-botoes" }, [baixar, sairOutros]),
+      msg
+    ]);
+    acoes.after(caixa);
+
+    baixar.addEventListener("click", async () => {
+      const parar = U.carregando(baixar, "Preparando…");
+      try {
+        const M = await import(new URL(window.SD.caminho("firebase/meus-dados.js"), location.href).href);
+        await M.baixar();
+        U.mostrarMensagem(msg, "sucesso", "Pronto: o arquivo foi baixado (pasta Downloads). Guarde em lugar seguro: ele tem seus dados pessoais.");
+      } catch (e) {
+        U.mostrarMensagem(msg, "erro", "Não foi possível montar o arquivo agora. " + (window.SDFirebase ? window.SDFirebase.mensagemErro(e) : ""));
+      } finally { parar(); atualizarAltura(); }
+    });
+    sairOutros.addEventListener("click", async () => {
+      const ok = await confirmar({ tipo: "editar", titulo: "Sair dos outros aparelhos?", sim: "Sim, sair dos outros",
+        texto: "Este aparelho continua conectado. Os outros (celular, computador, outro navegador) saem na próxima ação e precisam da senha para entrar. Se desconfia de alguém, troque a senha também." });
+      if (!ok) return;
+      const parar = U.carregando(sairOutros, "Encerrando…");
+      try {
+        const F = await firebase();
+        await F.sairDosOutrosAparelhos();
+        U.mostrarMensagem(msg, "sucesso", "Feito: os outros aparelhos foram desconectados. Este continua.");
+      } catch (e) {
+        U.mostrarMensagem(msg, "erro", "Não foi possível agora. " + (window.SDFirebase ? window.SDFirebase.mensagemErro(e) : ""));
+      } finally { parar(); atualizarAltura(); }
     });
   }
 

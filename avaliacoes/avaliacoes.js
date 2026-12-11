@@ -508,7 +508,7 @@
         texto: `Avaliação de "${a.prestadorNome}" (${a.estrelas} de 5). Use só em caso de ofensa, dado pessoal ou propaganda. Não dá para desfazer.`, sim: "Sim, excluir" });
       if (!ok) return;
       try {
-        await D.excluirComoAdm(a.id);
+        await D.excluirComoAdm(a.id, { nome: a.prestadorNome || "" });   // v0.9.7: fica no registro do adm
         estado.lista = estado.lista.filter((x) => x.id !== a.id);
         mensagem("sucesso", "Avaliação excluída.");
         renderizarTudo();

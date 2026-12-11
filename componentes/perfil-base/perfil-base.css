@@ -256,3 +256,11 @@
 .aviso-cadastro-lista { margin: 0; padding-left: 1.125rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0 1rem; }
 .aviso-cadastro-btn { align-self: center; }
 @media (max-width: 47.99rem) { .aviso-cadastro-btn { width: 100%; } }
+
+/* v0.9.7 · Privacidade e segurança da conta (Baixar meus dados · Sair dos outros aparelhos) */
+.perfil-privacidade { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--cor-divisoria); }
+.perfil-privacidade h3 { margin: 0 0 .25rem; font-size: 1rem; }
+.perfil-privacidade .nota { margin: 0 0 .75rem; color: var(--cor-texto-secundario); }
+.perfil-privacidade-botoes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.perfil-privacidade .mensagem:empty { display: none; }
+.perfil-privacidade .mensagem { margin-top: .75rem; }
