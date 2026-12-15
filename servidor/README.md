@@ -13,12 +13,12 @@ Limites do plano grátis: 100 mil execuções por dia (usa ~1.440), 10 ms de CPU
 
 ---
 
-## 1. Chave pública dos avisos (Firebase)
+## 1. Chave pública dos avisos (Firebase) — ✅ feito (v0.9.8, 15/12/2026)
+A chave pública já está em `configuracoes/config.js → push.chaveVapid`. Só refaça se gerar um par de chaves novo:
 1. Console do Firebase → ⚙️ **Configurações do projeto** → aba **Cloud Messaging**.
 2. Confira: **API Firebase Cloud Messaging (V1)** = Ativada.
-3. **Configuração da Web** → **Certificados push da Web** → **Gerar par de chaves**.
-4. Copie a chave.
-5. GitHub → `configuracoes/config.js` → `push: { chaveVapid: "" }` → cole entre as aspas → Commit.
+3. **Configuração da Web** → **Certificados push da Web** → copie a chave pública.
+4. Troque em `configuracoes/config.js → push.chaveVapid`.
 
 ## 2. Conta de serviço (Google Cloud) — só com 3 permissões
 1. Abra **console.cloud.google.com** com a mesma conta do Firebase e escolha o projeto **plataforma-sdonline**.
@@ -33,12 +33,12 @@ Limites do plano grátis: 100 mil execuções por dia (usa ~1.440), 10 ms de CPU
 
 ## 3. Worker no Cloudflare
 1. Crie a conta grátis em **dash.cloudflare.com/sign-up**.
-2. **Workers & Pages** → **Create** → **Create Worker** → nome `sd-rotinas` → **Deploy**.
+2. **Workers & Pages** → **Create application** → modelo **Hello World** → nome `sd-rotinas` → **Deploy**.
 3. **Edit code** → apague tudo → cole o conteúdo de `servidor/cloudflare-worker.js` → **Deploy**.
 4. **Settings** → **Variables and Secrets** → **Add**:
    - Type **Secret** · Name `FIREBASE_CONTA` · Value = abra o `.json` no Bloco de Notas e cole **tudo** → **Deploy**.
    - Type **Text** · Name `SITE_URL` · Value `https://matteo-bormolini.github.io/SD-Online/` → **Deploy**.
-5. **Settings** → **Trigger Events** (ou **Triggers → Cron Triggers**) → **Add** → **Cron** → `* * * * *` → **Add**.
+5. **Settings** → **Triggers** → **Cron Triggers** → **Add** → `* * * * *` (a cada minuto) → **Add**. Pode levar até 15 min para começar.
 6. Apague o arquivo `.json` do computador (o Cloudflare já guardou).
 
 ## 4. Conferir
@@ -48,7 +48,8 @@ Limites do plano grátis: 100 mil execuções por dia (usa ~1.440), 10 ms de CPU
 4. Teste: numa conta de prestador de teste, **Perfil → Avisos no celular → Ligar neste aparelho**. Com uma conta de cliente de teste, peça um contato. O aviso chega em 1 a 2 minutos.
 
 ## Se a chave da API do site estiver restrita
-Google Cloud → **APIs e serviços** → **Credenciais** → chave do navegador → em "Restrições de API", inclua também **Firebase Installations API** e **FCM Registration API**.
+- **Restrição por site** (v0.9.8, guia em [`docs/seguranca-adm.md`](../docs/seguranca-adm.md) item 1b): não muda nada aqui. O Worker usa a conta de serviço, não a chave do site.
+- **Restrição de API:** a chave do navegador precisa ter **Firebase Installations API** e **FCM Registration API** na lista (o Firebase costuma já colocar).
 
 ## Problemas comuns
 | Aparece | O que fazer |

@@ -48,8 +48,9 @@
         ENDERECO,
         ...CAMPOS_SENHA
       ],
-      privTexto: "Autorizo que prestadores vejam meu primeiro nome e bairro quando eu solicitar um serviço.",
-      privNota: "Seu CPF, telefone e endereço completo nunca são exibidos publicamente. Nada é compartilhado sem a sua autorização, e você pode mudar isso a qualquer momento."
+      // v0.9.8: texto igual ao que acontece (o 1º nome e a cidade sempre vão para o prestador que você chamar; a caixa libera só o bairro)
+      privTexto: "Autorizo que o prestador que eu chamar veja também o meu bairro.",
+      privNota: "O prestador que você chamar vê só o seu primeiro nome e a cidade (e o bairro, se marcar acima). CPF, telefone, e-mail e endereço completo nunca aparecem para outros usuários. Você muda isso quando quiser em Meu perfil."
     },
     cnpj: {
       perfil: "cliente-cnpj",
@@ -65,8 +66,8 @@
         ENDERECO,
         ...CAMPOS_SENHA
       ],
-      privTexto: "Autorizo exibir o nome da empresa/condomínio para prestadores.",
-      privNota: "Telefone, endereço e responsável só são compartilhados com sua autorização. Clientes CPF não veem seus dados."
+      // v0.9.8: sem caixa "Autorizo exibir" (era gravada e não mudava nada). Só a nota com o que aparece de verdade.
+      privNota: "O prestador que você chamar vê só o nome da empresa/condomínio, o bairro e a cidade. CNPJ, telefone, e-mail, endereço completo e responsável nunca aparecem para outros usuários. Outros clientes não veem seus dados."
     },
     prest: {
       perfil: "prestador",
@@ -82,8 +83,8 @@
         ENDERECO,
         ...CAMPOS_SENHA
       ],
-      privTexto: "Autorizo exibir o perfil da minha empresa nas buscas de clientes.",
-      privNota: "Telefone, endereço e responsável só são mostrados a clientes com sua autorização.",
+      // v0.9.8: sem caixa "Autorizo exibir" (era gravada e não mudava nada). Quem decide o que aparece são os botões abaixo.
+      privNota: "Seu cartão aparece só para clientes com conta: nome da empresa, serviços, bairro, cidade e fotos. O WhatsApp aparece só com \"Mostrar meus contatos\" ligado e o ponto no mapa só com \"Localização\" ligada. CNPJ, e-mail, endereço completo e responsável nunca aparecem.",
       // Botões liga/desliga do cadastro (lista em configuracoes/interruptores.js). Começam no padrão de lá.
       interruptores: ["mostrar-contatos"]
     }
@@ -233,11 +234,12 @@
         grade.append(bloco);
       }
 
+      // Privacidade: caixa só onde ela muda algo (CPF: bairro). CNPJ e Prestador: só a nota (v0.9.8)
       const privacidade = el("div", { class: "privacidade" }, [
-        el("div", { class: "campo campo-check" }, [
+        ...(tipo.privTexto ? [el("div", { class: "campo campo-check" }, [
           el("input", { id: `${id}-priv`, name: "autorizacao", type: "checkbox" }),
           el("label", { for: `${id}-priv` }, [tipo.privTexto])
-        ]),
+        ])] : []),
         el("p", { class: "nota" }, [tipo.privNota])
       ]);
 
@@ -366,7 +368,8 @@
   function dadosDoCadastro(id) {
     const tipo = TIPOS[id];
     const v = (chave) => { const e = document.getElementById(`${id}-${chave}`); return e ? e.value.trim() : ""; };
-    const autorizou = document.getElementById(`${id}-priv`).checked;
+    const caixaPriv = document.getElementById(`${id}-priv`);           // só existe no CPF (v0.9.8)
+    const autorizou = !!(caixaPriv && caixaPriv.checked);
     const dados = {
       tipo: tipo.perfil,
       email: v("email").toLowerCase(),
@@ -379,12 +382,12 @@
     };
     if (id === "cpf") {
       dados.nome = v("nome");
-      dados.compartilharDados = autorizou;           // prestador vê 1º nome e bairro
+      dados.compartilharDados = autorizou;           // prestador vê também o bairro (1º nome e cidade sempre)
       dados.compartilharDadosEm = new Date().toISOString();
     } else {
       dados.razaoSocial = v("nome");
       dados.responsavelNome = v("resp");
-      dados.autorizacaoExibir = autorizou;           // nome/perfil aparece para prestadores ou nas buscas
+      // v0.9.8: "autorizacaoExibir" não é mais gravado (não mudava nada). Contas antigas podem ter o campo: as regras aceitam.
     }
     // Botões liga/desliga do cadastro (ex.: "Mostrar meus contatos")
     (tipo.interruptores || []).forEach((idBotao) => {
@@ -541,40 +544,37 @@
     };
   }
 
-  // Cadastro esperando o e-mail (passo 2 de 2) → aviso + "Reenviar" + "Já confirmei"
+  // Cadastro esperando o e-mail (passo 2 de 2) → cartão "Falta 1 passo" + "Já cliquei no link" + "Reenviar"
+  // v0.9.8: cartão próprio (#cadastro-pendente), fora do "Já conectado" (antes ficava escondido)
   async function avisoCadastroPendente() {
     const F = await firebase();
     if (!F || !F.ativo || !F.estadoCadastro) return;
     const est = await F.estadoCadastro();
     if (!est.logado || est.perfil || !est.pendente) return;
-    const caixa = $("#aviso-verificacao"), botao = $("#btn-reenviar-verificacao");
-    U.mostrarMensagem(caixa, "atencao", `Falta 1 passo: enviamos um link para ${est.email}. Abra o e-mail e clique no link para concluir o cadastro (confira também o spam).`);
-    botao.hidden = false;
-    botao.onclick = async () => {
-      botao.disabled = true;
+    const cartao = $("#cadastro-pendente"), caixa = $("#aviso-pendente");
+    const reenviar = $("#btn-reenviar-pendente"), jaConfirmei = $("#btn-ja-confirmei");
+    if (!cartao || !caixa || !reenviar || !jaConfirmei) return;
+    U.mostrarMensagem(caixa, "atencao", `Enviamos um link para ${est.email}. Abra o e-mail e clique no link para concluir o cadastro (confira também o spam). Depois volte aqui e toque em "Já cliquei no link".`);
+    cartao.hidden = false;
+    $("#login-colunas").hidden = true;               // os formulários voltam ao sair (link "Sair e usar outro e-mail")
+    U.limparMensagem($("#aviso"));                   // tira o "Entre na sua conta…" de cima
+    if (parametros.get("conta") === "pendente") $("#titulo-pendente").focus();   // leitor de tela e celular: vai direto ao aviso
+    reenviar.onclick = async () => {
+      reenviar.disabled = true;
       try { await F.reenviarVerificacao(); U.mostrarMensagem(caixa, "sucesso", `E-mail de confirmação enviado de novo para ${est.email}.`); }
       catch (e) { U.mostrarMensagem(caixa, "erro", F.mensagemErro(e)); }
-      setTimeout(() => { botao.disabled = false; }, 60000);       // espera 1 min para pedir de novo
+      setTimeout(() => { reenviar.disabled = false; }, 60000);    // espera 1 min para pedir de novo
     };
-    // "Já cliquei no link" (link aberto em outro aparelho, por exemplo)
-    let jaConfirmei = $("#btn-ja-confirmei");
-    if (!jaConfirmei) {
-      jaConfirmei = document.createElement("button");
-      jaConfirmei.type = "button";
-      jaConfirmei.className = "link-botao";
-      jaConfirmei.id = "btn-ja-confirmei";
-      jaConfirmei.textContent = "Já cliquei no link";
-      botao.after(jaConfirmei);
-    }
+    // "Já cliquei no link" (link aberto neste ou em outro aparelho). Sem o link aberto, NÃO conclui (firebase.js + regras).
     jaConfirmei.onclick = async () => {
-      jaConfirmei.disabled = true;
+      const parar = U.carregando(jaConfirmei, "Conferindo…");
       try {
         const r = await F.concluirCadastro();
-        U.mostrarMensagem(caixa, "sucesso", "Cadastro concluído!");
+        U.mostrarMensagem(caixa, "sucesso", "Cadastro concluído! Abrindo sua conta…");
         irParaDestino(r.tipo);
       } catch (e) {
+        parar();
         U.mostrarMensagem(caixa, e.code === "EMAIL_NAO_CONFIRMADO" ? "atencao" : "erro", F.mensagemErro(e));
-        jaConfirmei.disabled = false;
       }
     };
   }

@@ -136,7 +136,8 @@
     //   Firebase → Configurações do projeto → Cloud Messaging → Certificados push da Web → Gerar par de chaves.
     //   Vazio = o bloco "Avisos no celular" não aparece. Quem envia é servidor/cloudflare-worker.js.
     push: {
-      chaveVapid: ""
+      // v0.9.8 (15/12/2026): chave pública do projeto plataforma-sdonline (não é segredo). Os avisos só chegam com o Worker ligado.
+      chaveVapid: "BOP0v7va1TrZIR3xvBlQ9OSrtFeGNkzG6g68XgQCqc90Ytq7dQQiHIIZl-o8ocM21PJLBRX0SA3HUOqrPRxMRRU"
     },
     // Lojas: deixar href vazio até o app ser publicado (mostra "Em breve").
     // selo = arquivo OFICIAL baixado da Apple/Google (não desenhar nem recolorir).
@@ -201,7 +202,7 @@
       { id: "portoes",       nome: "Portões e interfones",            desc: "Motores, fechaduras e interfonia",    icone: "portao" },
       { id: "monitoramento", nome: "Câmeras e monitoramento",         desc: "CFTV, TVs e gravadores",              icone: "camera" },
       { id: "reparos",       nome: "Reparos gerais",                  desc: "Alvenaria, marcenaria e serralheria", icone: "chave" },
-      { id: "equipamentos",  nome: "Comprar equipamentos",            desc: "Compare preços do mercado",           icone: "carrinho" }
+      { id: "equipamentos",  nome: "Comprar equipamentos",            desc: "Orçamentos de equipamentos e materiais", icone: "carrinho" }   // v0.9.8: sem "Compare preços do mercado" (a S.D não pesquisa preços fora; só compara os orçamentos recebidos)
     ],
 
     // LISTA ÚNICA DE SERVIÇOS ← MUDE AQUI (prestador escolhe; a busca usa "cat")

@@ -1,17 +1,34 @@
-# Segurança do painel e plano de incidente (v0.9.7)
+# Segurança do painel e plano de incidente (v0.9.7 · v0.9.8)
 
 Guia do **Master** (Matteo). O que fazer, passo a passo, sem explicação longa.
 
-## 1. Publicar as regras v0.9.7 (uma vez)
-**O UID não se cria:** o Firebase gera sozinho quando a conta é cadastrada. Só copie.
-1. Console do Firebase → **Authentication** → **Usuários** → na linha da sua conta principal, passe o mouse na coluna **UID do usuário** e clique no ícone de copiar. (Depois da v0.9.7 no ar, também aparece em **Perfil do adm → Segurança → Seu acesso → Copiar UID**.)
-   - Confira em **Firestore Database → usuarios → (documento com esse UID)** que o campo `tipo` é `adm`.
-2. Abra `firebase/firestore.rules`, troque `COLE_AQUI_O_UID_DO_MASTER` pelo UID (entre as aspas).
-3. **Firestore Database** → **Regras** → apagar tudo → colar → **Publicar**. Conferir a linha 2: `v0.9.7`.
-4. Subir os arquivos da v0.9.7 no GitHub **no mesmo dia** (site novo + regras velhas, ou o contrário, falha em fotos, contatos e no painel).
-5. Abrir o Perfil do adm: a aba **Segurança** deve dizer **Administrador Master**.
+## 1. Master nas regras (v0.9.8: UID já preenchido)
+- `MASTER_UID()` já vem com o UID da conta principal: `h2c7HdR87JNyQwGqGSjvblwZYCz2`.
+- O UID não é senha: sozinho não dá acesso a nada. Pode ficar no GitHub.
+- **No banco, o Master continua com `tipo` = `adm`.** Isso é o certo. O que faz dele Master: o UID nas regras + o campo `master: true`, que o próprio site grava quando o Master abre o Perfil do adm.
 
-> O UID não é senha: pode ficar no GitHub. Se preferir, deixe o texto `COLE_AQUI...` no GitHub e cole o UID só no console.
+**Conferir (1 vez):**
+1. Console → **Firestore Database** → **Regras** → linha 2 = `v0.9.8` · `MASTER_UID()` com o UID acima · `EXIGIR_EMAIL_CONFIRMADO()` = `return true;`.
+2. Console → **Firestore Database** → **Dados** → `usuarios` → documento `h2c7HdR87JNyQwGqGSjvblwZYCz2` → `tipo` = `adm`.
+3. Site → entrar com a conta principal → **Perfil do adm** → aba **Segurança** → deve dizer **Administrador Master**. Se disser só "Administrador": aperte F5. Continuou? O UID das regras publicadas não é o desta conta (refaça o passo 1).
+
+**`EXIGIR_EMAIL_CONFIRMADO()`:** `true` = o perfil e a reserva do CPF/CNPJ só nascem depois que a pessoa clica no link do e-mail. Deixe sempre `true` (`false` só para teste).
+
+**Publicar regras novas:** Firestore Database → **Regras** → apagar tudo → colar → **Publicar** → subir os arquivos da versão no GitHub **no mesmo dia**.
+
+## 1b. Chave do Firebase só para o site (grátis, sem domínio próprio)
+O endereço do GitHub Pages já é fixo e grátis. Domínio próprio no futuro = só acrescentar mais uma linha.
+1. **console.cloud.google.com** → projeto **plataforma-sdonline** → **APIs e serviços** → **Credenciais**.
+2. Abra a chave **Browser key (auto created by Firebase)** (a mesma que está em `configuracoes/config.js`).
+3. **Restrições de aplicativos** → **Sites** → **Adicionar** (uma por vez):
+   - `https://matteo-bormolini.github.io/*`
+   - `https://plataforma-sdonline.firebaseapp.com/*`
+4. **Restrições de API:** não mexa (o Firebase já deixou só as APIs dele).
+5. **Salvar** → espere 5 min → teste: entrar, abrir a busca, sair, "Esqueci a senha".
+6. Deu erro "requests from referer … are blocked"? Volte em **Restrições de aplicativos** → **Nenhuma** → **Salvar** e me avise.
+
+O que isso faz: outro site não consegue usar a chave da S.D pelo navegador. Não barra um robô que finge ser o site: quem protege os dados continua sendo as **regras do banco**.
+Precisa da v0.9.8 no ar antes (a página de login mandava o endereço vazio e seria barrada).
 
 ## 2. Hierarquia
 | Nível | Quem | Pode |
@@ -58,7 +75,7 @@ Tudo fica no **Registro de ações** (5 anos). Ninguém apaga o registro pelo si
 | Até 20 dias úteis | Completar a comunicação à ANPD, se faltou informação |
 | Sempre | Guardar o registro do incidente por pelo menos **5 anos** |
 
-\* Agente de pequeno porte pode ter prazo diferente (Resolução CD/ANPD nº 2/2022). **Confirmar com advogado.** Isto não é parecer jurídico.
+\* Agente de pequeno porte pode ter prazo diferente (Resolução CD/ANPD nº 2/2022). **Conferir no site da ANPD (gov.br/anpd).** Isto não é parecer jurídico.
 
 ## 9. Conferências de rotina (5 minutos por semana)
 - **Segurança → Denúncias:** responder em até 3 dias úteis (prazo dos Termos).

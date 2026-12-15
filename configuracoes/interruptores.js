@@ -45,7 +45,7 @@
     },
     "mostrar-contatos": {
       nome: "Mostrar meus contatos",
-      oQueFaz: "Mostra telefone, WhatsApp e e-mail aos clientes que entram no perfil do prestador. (Clientes CPF/CNPJ não têm este botão: o contato deles nunca aparece; quem libera contato é o prestador.)",
+      oQueFaz: "Mostra o telefone principal (botões WhatsApp e Ligar) aos clientes com conta, no cartão da busca e no perfil do prestador. O e-mail nunca aparece. (Clientes CPF/CNPJ não têm este botão: o contato deles nunca aparece; quem libera contato é o prestador.)",
       ligado: "Quem entra no seu perfil vê os contatos (prestador: botões WhatsApp e Ligar funcionam, também na busca).",
       desligado: "Contatos escondidos. Eles só são liberados depois do orçamento, quando você autorizar.",
       padrao: true,
@@ -56,9 +56,9 @@
     },
     "compartilhar-dados-cpf": {
       nome: "Mostrar meus dados aos prestadores",
-      oQueFaz: "Mostra seu primeiro nome e bairro aos prestadores com quem você negocia.",
-      ligado: "Prestador vê primeiro nome e bairro.",
-      desligado: "Prestador vê só a região aproximada.",
+      oQueFaz: "Mostra também o seu bairro ao prestador que você chamar (o primeiro nome e a cidade vão sempre).",
+      ligado: "Prestador vê primeiro nome, bairro e cidade.",
+      desligado: "Prestador vê só primeiro nome e cidade.",
       padrao: false,
       quem: ["cliente-cpf"],
       onde: "Meu perfil (Cliente CPF) — bloco Privacidade",

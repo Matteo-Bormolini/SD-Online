@@ -33,4 +33,5 @@ Rodapé: **Termos de Uso** · **Política de Privacidade** (`configuracoes/confi
 - 🟠 Textos dos 2 documentos e aceite (cadastro + pop-up) — v0.9.3. Testado com banco falso; falta testar com as regras publicadas.
 - ✅ Campos `[ ]` preenchidos (v0.9.6): Matteo Carrion Bormolini · Indaiatuba/SP · sd.online.suporte@gmail.com · sem CPF.
 - ⬜ Trocar pelo e-mail próprio da S.D quando existir (só `legal.email`).
-- ⬜ Revisão com advogado — antes da v1.0.0.
+- ✅ Sem revisão de advogado (decisão do Matteo, 15/12/2026). Os textos seguem a LGPD e dizem só o que o site faz.
+- ✅ v0.9.8: página Segurança corrigida (bairro e cidade aparecem sempre no cartão; o ponto no mapa só com "Localização").

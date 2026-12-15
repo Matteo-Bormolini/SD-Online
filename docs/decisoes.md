@@ -4,6 +4,20 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 
 ## 1. Registro datado
 
+### 15/12/2026 — v0.9.8 · Pontos que faltavam para o MVP (decisões do Matteo)
+- **Conferir CPF e CNPJ:** liga por último (antes de abrir ao público).
+- **Master:** UID `h2c7HdR87JNyQwGqGSjvblwZYCz2` (conta principal) já fica nas regras. No banco o Master continua `tipo = adm` (certo); a marca `master: true` é gravada pelo site.
+- **Caixa "Autorizo exibir" (CNPJ e Prestador) retirada:** era gravada e não mudava nada. O que aparece é o mínimo para o serviço funcionar (execução de contrato) e está escrito no cadastro e na Privacidade. Quem decide o resto são os botões (Prestador: Mostrar meus contatos e Localização · CPF: bairro). **As regras do banco garantem:** cartão com WhatsApp ou ponto no mapa é recusado com o botão desligado. Quem não quer aparecer nem com o mínimo: Excluir perfil.
+- **"Compare preços do mercado" retirado** (informação falsa: a S.D não pesquisa preços fora). Agora: "Orçamentos de equipamentos e materiais". A única comparação é entre os orçamentos que os prestadores mandam.
+- **Chave do Firebase:** restringir ao endereço do GitHub Pages (fixo e grátis) + firebaseapp.com. Domínio próprio só se o projeto seguir (aí é só acrescentar a linha). Login com `strict-origin` (antes `no-referrer`, que quebraria com a chave restrita).
+- **Cloudflare (Worker):** grátis, liga seguindo `servidor/README.md`.
+- **E-mail:** e-mail empresarial (domínio próprio) só se o projeto seguir. A caixa Gmail sd.online.suporte@gmail.com é grátis.
+- **Prestadores reais:** só depois de decidir se o projeto segue.
+- **Sem advogado** para os textos legais.
+- **Regras do banco:** o texto completo vai no chat **só quando o Matteo pedir** (antes: a cada mudança).
+- **Avisos no celular:** chave pública colada em `config.js` (o bloco já aparece nos perfis; os avisos chegam quando o Worker for ligado, previsto para 16/12).
+- **Comparar orçamentos:** o Matteo entende que é de **até 4 prestadores**. Conferido em 15/12: o código hoje compara todos os orçamentos do pedido, sem limite. Decisão pendente: criar o limite ou não.
+
 ### 11/12/2026 — v0.9.7 · Segurança e confiabilidade (decisões do Matteo)
 - **Master = a conta principal do Matteo** (depois ele cria uma conta só para o Master). Fica fixo nas regras pelo UID (`MASTER_UID()`); ninguém muda, suspende ou exclui o Master pelo site.
 - **Hierarquia:** Cliente (cliente-cpf) · Empresa (cliente-cnpj) · Prestador · Administrador · Master. Adm só faz o que o Master liga: Contas · Excluir contas · Moderação · Comandos do site · Divulgações · Indicadores · Registro de todos.

@@ -20,14 +20,14 @@ As telas usam só `window.SDFirebase`. O site continua no **GitHub Pages**.
 | `meus-dados.js` | **v0.9.7** **Baixar meus dados** (LGPD): monta no aparelho um arquivo .json com tudo o que a pessoa pode ler sobre ela. Baixado só quando ela clica. |
 | `senha-recente.js` | **v0.9.7** Pop-up "Confirme sua senha" das ações críticas (adm e dono da conta ao convidar/mudar funcionários). |
 | `equipe.js` | **v0.9.7** Funcionários das empresas: convidar, cancelar, mudar permissões, pausar, remover (dono) · abrir, criar acesso e aceitar o convite (funcionário). Coleções `equipes` e `convites`. |
-| `push.js` | **v0.9.7** Avisos no celular: ligar/desligar por aparelho (coleção `tokensPush`) e o bloco "Avisos no celular" nos perfis. Precisa da chave pública em `configuracoes/config.js → push.chaveVapid`. Quem envia: `servidor/cloudflare-worker.js`. |
+| `push.js` | **v0.9.7** Avisos no celular: ligar/desligar por aparelho (coleção `tokensPush`) e o bloco "Avisos no celular" nos perfis. Chave pública em `configuracoes/config.js → push.chaveVapid` (colada na v0.9.8). Quem envia: `servidor/cloudflare-worker.js`. |
 | `firestore.indexes.json` | Índice da coleção `divulgacoes` (já criado no console). |
 | `firestore.rules` | Regras de segurança do banco. Só valem depois de coladas e publicadas no console. |
 
 ## Uso no dia a dia
 | Preciso… | Como fazer |
 |---|---|
-| Publicar regras novas | Console → Firestore Database → **Regras** → apagar tudo → colar o texto novo → **Publicar**. Conferir a linha 2 (versão). **v0.9.7:** antes, colar o UID do Master em `MASTER_UID()` (passo a passo: [`docs/seguranca-adm.md`](../docs/seguranca-adm.md)). |
+| Publicar regras novas | Console → Firestore Database → **Regras** → apagar tudo → colar o texto novo → **Publicar**. Conferir a linha 2 (versão). **v0.9.8:** o UID do Master já vem preenchido em `MASTER_UID()` (conta principal do Matteo). Para trocar de Master: [`docs/seguranca-adm.md`](../docs/seguranca-adm.md). |
 | Voltar às regras anteriores | Firestore Database → **Regras** → histórico (relógio, à esquerda) → versão anterior → Publicar. |
 | Criar outro administrador | 1) No site, criar uma conta Cliente CPF com o e-mail da pessoa. 2) Console → Firestore → `usuarios` → documento da conta → campo `tipo` = `adm`. 3) **v0.9.7:** o Master liga as permissões em Perfil do adm → **Segurança → Equipe** (sem permissão a conta não faz nada). 4) A pessoa sai e entra de novo. |
 | Dar o selo **Verificado** ou o **Destaque** a um prestador | No site: Perfil do adm → aba **Usuários** → Gerenciar (conferir antes a "Consulta do CNPJ"; se precisar, pedir o cartão CNPJ ou CCMEI). |

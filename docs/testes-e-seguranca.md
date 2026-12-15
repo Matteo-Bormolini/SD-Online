@@ -1,6 +1,16 @@
 # Testes e segurança
 
 
+## v0.9.8 — pontos que faltavam (15/12/2026)
+| Teste | Resultado |
+|---|---|
+| Cartão "Falta 1 passo" (Chrome + banco falso): aparece logo depois do cadastro e ao entrar antes de confirmar; formulários somem; foco no aviso; "Já cliquei no link" sem o link não grava nada; "Enviar de novo" envia e trava 1 min; com o link aberto grava perfil + reserva do CPF e abre a busca; celular 375 px sem rolagem lateral, tema escuro | **18/18** |
+| Cadastros: CPF com a caixa do bairro (texto novo); CNPJ e Prestador sem "Autorizo exibir"; cadastro CNPJ de verdade (passo 1) não grava mais `autorizacaoExibir` e mostra "Falta 1 passo"; Home sem "Compare preços do mercado"; login manda só o endereço do site (`strict-origin`) | **15/15** |
+| Avisos no celular com a chave pública real: bloco aparece no perfil, "Ligar neste aparelho" usa a chave do `config.js` e grava o aparelho (`tokensPush`) | **5/5** |
+| Acessibilidade (axe) no cartão (PC e celular escuro), nos 3 cadastros e no perfil com o bloco de avisos | **0 problemas** |
+
+**Não testado aqui:** regras v0.9.8 no Firebase de verdade (o simulador não baixa; o Console confere ao Publicar); chave restrita ao site (só dá para testar depois de restringir); token de verdade do Google e o Worker do Cloudflare.
+
 ## v0.9.7 parte 2 — spam, funcionários, avisos no celular e limpeza (11/12/2026)
 | Teste | Resultado |
 |---|---|

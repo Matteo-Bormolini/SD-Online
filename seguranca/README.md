@@ -34,14 +34,14 @@ Define o que cada tipo de pessoa pode ver. Regra: **cada um vê só o que precis
 | Cuidado | Situação |
 |---|---|
 | Sem cookies e sem rastreadores **hoje** | ✅ (anúncios vão exigir aviso e consentimento — depois do MVP) |
-| Autorização clara no cadastro | ✅ |
-| Botões de privacidade (localização, contatos, dados do CPF) | ✅ Salvos no banco; a busca e os pedidos respeitam |
+| Autorização clara no cadastro | ✅ v0.9.8: caixa só onde muda algo (CPF: bairro). A caixa "Autorizo exibir" do CNPJ e do Prestador saiu (era gravada e não fazia nada) |
+| Botões de privacidade (localização, contatos, dados do CPF) | ✅ Salvos no banco; a busca e os pedidos respeitam · v0.9.8: as regras recusam cartão com WhatsApp ou ponto no mapa com o botão desligado |
 | Fotos sem localização escondida (EXIF) | ✅ Redesenhadas antes de salvar · conferir no Ciclo 5 |
 | Pedidos encerrados apagados em 1 ano | ✅ O site apaga quando cliente ou prestador entra · apagar sem ninguém entrar = pago |
 | Avaliação anônima por padrão | 🟠 v0.9.1: sem quem avaliou, sem o orçamento e só o mês · falta teste real (regras v0.9.1) |
 | Ver, corrigir, baixar e apagar meus dados | ✅ Ver, corrigir, **baixar (v0.9.7: Baixar meus dados)** e apagar a conta |
 | Política de privacidade e canal de contato | ⬜ Textos no Ciclo 4 ou 5 · revisão final no Ciclo 5 |
-| Plano de aviso de vazamento (ANPD) | ✅ v0.9.7: [`docs/seguranca-adm.md`](../docs/seguranca-adm.md), item 8 (revisar com advogado) |
+| Plano de aviso de vazamento (ANPD) | ✅ v0.9.7: [`docs/seguranca-adm.md`](../docs/seguranca-adm.md), item 8 (sem advogado: decisão do Matteo, 15/12/2026) |
 | Registro das ações da administração | ✅ v0.9.7 (coleção `registros`, as regras exigem) |
 
 ## Situação

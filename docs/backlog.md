@@ -86,12 +86,23 @@ Hoje (01/12/2026): **Ciclos 1, 2 e 3 concluídos (v0.6.0 a v0.8.7). Ciclo 4 em a
 - [x] Matteo: publicar as regras **v0.9.3** (aceite) **antes** de subir os arquivos e testar (cadastro novo + pop-up numa conta antiga).
 - [x] **v0.9.4 · Aba Usuários do adm** (03/12, Ato final parte 1, item 2): todas as contas numa página (busca, tipo, situação, letra A–Z, ordem; criada em e último acesso); botões **Conta ativa** (suspender/reativar), **Verificado** e **Destaque**; editar dados básicos, link de nova senha, excluir conta; apagar cadastro pendente e liberar CPF/CNPJ sem conta (US10, US44).
 - [x] Matteo: publicar as regras **v0.9.4** **antes** de subir os arquivos e testar com contas reais (suspender e entrar com a conta suspensa, selo e destaque na busca, excluir uma conta de teste).
-- [ ] Matteo: decidir e preencher responsável, CPF/CNPJ, cidade e e-mail próprio da S.D (`config.js → legal`) antes de divulgar ao público.
+- [x] Matteo: responsável, cidade e e-mail da S.D preenchidos em `config.js → legal` (v0.9.6, sem CPF nas páginas).
 - [x] **v0.9.5 · Ajustes das páginas + site mais rápido** (04/12): busca em grade 2 × 2 com blocos menores, marcar/desmarcar, selos em ícone (✓ Verificado · P Destaque), "Destaque" sem "pago"; pesquisa da Home desligada (comando do adm); sino com **Apagar lidos**; Firestore Lite e downloads em paralelo.
 - [x] Matteo: publicar as regras **v0.9.5** **antes** de subir os arquivos e conferir no site publicado (busca no PC e no celular, comando da pesquisa, Apagar lidos).
+- [x] **v0.9.6 · Organização e identidade** (10/12): dados legais, Home entendida em 3 segundos, marca oficial e visual igual em todas as páginas.
+- [x] **v0.9.7 · Segurança e confiabilidade** (11/12): Master e permissões do adm, registro do adm, sessões, limites por dia, denúncias, funcionários das empresas, avisos no celular e limpeza automática (Worker).
+- [x] **v0.9.8 · Pontos que faltavam** (15/12): aviso "Falta 1 passo" visível depois do cadastro; caixa "Autorizo exibir" (CNPJ e Prestador) retirada; "Compare preços do mercado" trocado; UID do Master nas regras; regras garantem WhatsApp e mapa só com o botão ligado; página de login pronta para a chave restrita ao site.
+- [ ] Matteo: publicar as regras **v0.9.8** e subir os arquivos no mesmo dia; conferir "Administrador Master" na aba Segurança.
+- [ ] Matteo: restringir a chave do Firebase ao site ([`seguranca-adm.md`](seguranca-adm.md), item 1b) — **depois** da v0.9.8 no ar.
+- [x] Chave pública dos avisos no celular colada em `configuracoes/config.js` (15/12).
+- [ ] **Matteo, 16/12:** ligar o Worker do Cloudflare (avisos no celular + limpeza) — [`servidor/README.md`](../servidor/README.md), passos 2 a 4.
+- [ ] **Matteo, 16/12:** criar o(s) e-mail(s) da SD-Online (o endereço **sd.online.suporte@gmail.com** já está nos Termos). Domínio próprio só se o projeto seguir.
+- [ ] Decidir: limite de **4 prestadores** por pedido (o Matteo entende que a comparação é de até 4; o código hoje não limita).
+- [ ] Matteo: ligar **Conferir CPF e CNPJ** (por último, antes de abrir ao público).
+- [ ] Matteo: prestadores reais em Indaiatuba para os testes (quando decidir seguir).
 
 ### ⬜ Depois (na ordem)
-- **Ciclo 5 · Segurança e LGPD (v0.10.0):** US32–US34 + correções de [`testes-e-seguranca.md`](testes-e-seguranca.md) + textos legais revisados e canal de contato (US28). **Segurança e LGPD terminam aqui** (decisão de 27/11).
+- **Ciclo 5 · Segurança e LGPD (v0.10.0):** US32–US34 + correções de [`testes-e-seguranca.md`](testes-e-seguranca.md) + canal de contato funcionando (US28; sem advogado, decisão de 15/12). **Segurança e LGPD terminam aqui** (decisão de 27/11).
 - **Ciclo 6 · Lançamento fechado (v1.0.0):** domínio, hospedagem de produção, marca registrada no INPI, poucos usuários reais. **Na última versão antes do MVP:** apagar os exemplos ilustrativos (aba Divulgações) e as imagens `fotos/divulgacoes/exemplo-*.webp`.
 - **Depois do MVP:** Home do prestador paga/presença/capacitação (US64–US67), segunda verificação no login (US60), Sobre nós (US29), anúncios (US51), página de parceiros e ofertas (US55), destaque pago (US37; o texto do selo passa a identificar o anúncio), pesquisa inteligente na Home (IA/machine learning), painel do adm com números (US35), Perfil Master (US47), app nas lojas (US39) e as outras ideias da seção 4.
 
@@ -189,7 +200,7 @@ Prioridade: **M** obrigatória no MVP · **S** importante · **C** desejável.
 | Nº | História | Prior. | Ciclo | Situação |
 |---|---|---|---|---|
 | US27 | Tirar dúvidas e enviar sugestões. | M | — | ✅ (e-mail definido em 09/11) |
-| US28 | Ler termos, privacidade e responsabilidades em linguagem simples (com advogado). Textos no Ciclo 4 ou 5; revisão final e canal de contato no Ciclo 5. | M | 4–5 | 🟠 textos e aceite prontos (v0.9.3); faltam dados `[ ]`, e-mail próprio e revisão com advogado |
+| US28 | Ler termos, privacidade e responsabilidades em linguagem simples. Sem advogado (decisão do Matteo, 15/12/2026). | M | 4–5 | 🟠 textos, aceite e dados prontos (v0.9.3 · v0.9.6); falta criar a caixa sd.online.suporte@gmail.com |
 | US29 | Sobre nós (história da empresa). Página retirada na v0.8.7. | S | Depois | ⬜ |
 
 ### Servidor, segurança e LGPD
@@ -197,9 +208,9 @@ Prioridade: **M** obrigatória no MVP · **S** importante · **C** desejável.
 |---|---|---|---|---|
 | US30 | Dados guardados com segurança; senha nunca visível. | M | 2 | ✅ (11/11) |
 | US31 | Servidor bloqueia os **dados** por tipo de conta (páginas: bloqueio na tela). | M | 2 | ✅ Regras publicadas (11/11) |
-| US32 | Ver, corrigir, baixar e apagar meus dados (LGPD). | M | 5 | 🟠 Ver, corrigir e apagar a conta (com fotos, contatos e avisos) prontos; falta "baixar meus dados" |
+| US32 | Ver, corrigir, baixar e apagar meus dados (LGPD). | M | 5 | ✅ Ver, corrigir, apagar a conta e **Baixar meus dados** (v0.9.7) |
 | US33 | Fotos sem localização escondida (EXIF). | M | 5 | ✅ As fotos são redesenhadas antes de enviar (o EXIF não vai junto) — conferir no Ciclo 5 |
-| US34 | Plano de aviso de vazamento (ANPD). | M | 5 | ⬜ |
+| US34 | Plano de aviso de vazamento (ANPD). | M | 5 | ✅ v0.9.7 ([`seguranca-adm.md`](seguranca-adm.md), item 8) |
 
 ### Depois do MVP
 | Nº | História | Prior. |

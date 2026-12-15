@@ -33,8 +33,11 @@
 <meta property="og:image:alt" content="S.D Serviços Digitais: o profissional certo, perto de você.">
 <meta name="twitter:card" content="summary_large_image">
 
-<!-- O link de nova senha não pode vazar para outros sites (OWASP: Referrer-Policy no-referrer) -->
-<meta name="referrer" content="no-referrer">
+<!-- O link de nova senha não pode vazar para outros sites (OWASP: Referrer-Policy).
+     v0.9.8: "strict-origin" = envia só o endereço do site (sem caminho, sem ?código, sem #token).
+     Precisa ser assim para a chave do Firebase restrita ao site funcionar nesta página
+     (com "no-referrer" o Google não sabe de qual site veio e recusa o login). -->
+<meta name="referrer" content="strict-origin">
 <!-- Padrão do site -->
 <!-- v0.9.6: fonte da marca baixa junto com a página (sem "pular" de fonte) -->
 <link rel="preload" href="../configuracoes/fontes/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -67,6 +70,7 @@
        ?acao=criar-conta&perfil=cpf|cnpj|prestador → já abre o cadastro escolhido
        ?destino=<id do menu>                   → avisa que é preciso entrar
        ?sair=1                                 → confirma a saída da conta
+       ?conta=pendente                         → conta criada, falta confirmar o e-mail (cartão "Falta 1 passo")
        #redefinir=<token>                      → link do e-mail "nova senha" (abre o pop-up) -->
 <body data-pagina="" data-logado="nao" data-raiz="../">
 <header id="sd-navbar"></header>
@@ -79,6 +83,18 @@
 
   <!-- Avisos gerais (sair, destino bloqueado, sucesso) -->
   <div class="mensagem" id="aviso" role="status" aria-live="polite"></div>
+
+  <!-- v0.9.8: cadastro esperando o e-mail (passo 2 de 2). Fica FORA do "Já conectado"
+       (antes o aviso ficava dentro dele, escondido, e a pessoa não via o que fazer). -->
+  <section class="login-cartao login-conectado" id="cadastro-pendente" hidden aria-labelledby="titulo-pendente">
+    <h2 id="titulo-pendente" tabindex="-1">Falta 1 passo: confirme seu e-mail</h2>
+    <div class="mensagem" id="aviso-pendente" role="status" aria-live="polite"></div>
+    <div class="login-acoes">
+      <button type="button" class="btn btn-principal" id="btn-ja-confirmei">Já cliquei no link</button>
+      <button type="button" class="link-botao" id="btn-reenviar-pendente">Enviar o e-mail de novo</button>
+      <a class="link-botao" href="index.html?sair=1">Sair e usar outro e-mail</a>
+    </div>
+  </section>
 
   <!-- Já conectado (sessão ativa) -->
   <section class="login-cartao login-conectado" id="ja-conectado" hidden aria-labelledby="titulo-conectado">

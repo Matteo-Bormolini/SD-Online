@@ -92,6 +92,10 @@
 .login-conectado h2 { margin: 0 0 .5rem; font-size: 1.25rem; }
 .login-conectado p { margin: 0; }
 .login-acoes { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+/* v0.9.8: "Falta 1 passo" (cadastro esperando o e-mail) · o título recebe o foco só para o leitor de tela (sem moldura) */
+#cadastro-pendente .login-acoes { align-items: center; gap: .75rem 1.25rem; }
+#cadastro-pendente .mensagem:not(:empty) { margin-top: .25rem; }
+#titulo-pendente:focus { outline: none; }
 
 /* ---------- 3b. POP-UPS DE RECUPERAÇÃO DE ACESSO ----------
    Base do pop-up: configuracoes/base.css (seção 9). Aqui só o exclusivo. */

@@ -1,6 +1,7 @@
 rules_version = '2';
-// S.D — REGRAS DO BANCO v0.9.7 (11/12/2026: Master + permissões do adm, registro do adm, sessões, limites por dia, denúncias, tipo real das fotos,
-//        anti-spam de 7 dias nas regras, funcionários das empresas, avisos no celular e rotinas automáticas)
+// S.D — REGRAS DO BANCO v0.9.8 (15/12/2026: UID do Master já preenchido · cartão do prestador sem WhatsApp/mapa com o botão desligado)
+//        v0.9.7 (11/12/2026): Master + permissões do adm, registro do adm, sessões, limites por dia, denúncias, tipo real das fotos,
+//        anti-spam de 7 dias nas regras, funcionários das empresas, avisos no celular e rotinas automáticas
 // Tudo que não está liberado aqui é PROIBIDO · 1 CPF/CNPJ = 1 conta · a tela esconde, ESTAS REGRAS bloqueiam.
 // Limites do Firebase: 1.000 cálculos e 10 leituras de outros documentos por pedido (20 por envio em lote).
 // Áreas: 00-06 Geral · 10-13 Cadastro · 20-24 Perfil · 25 Vitrine · 30 Reserva CPF/CNPJ · 40 Comandos do site
@@ -15,10 +16,12 @@ service cloud.firestore {
     // ===== 00 · Interruptores ← MUDE AQUI e Publicar =====
     // MASTER: Console → Authentication → Usuários → copie o "UID do usuário" da conta Master e cole entre as aspas.
     // Ninguém muda o Master pelo site. Para trocar de conta Master, troque o UID aqui e publique.
-    function MASTER_UID() { return 'COLE_AQUI_O_UID_DO_MASTER'; }
+    // v0.9.8: UID da conta principal do Matteo (o UID não é senha: sozinho não dá acesso a nada)
+    function MASTER_UID() { return 'h2c7HdR87JNyQwGqGSjvblwZYCz2'; }
     function DIAS_SESSAO_ADM() { return 30; }              // adm e Master: digitar a senha de novo a cada X dias
     function MINUTOS_CONFIRMAR_SENHA() { return 15; }      // ações críticas: senha digitada há no máximo X minutos
-    function EXIGIR_EMAIL_CONFIRMADO() { return true; }   // false = aceita perfil sem e-mail confirmado (só teste)
+    // true = o perfil só é criado DEPOIS de clicar no link do e-mail (deixe sempre true) · false = aceita sem confirmar (só teste)
+    function EXIGIR_EMAIL_CONFIRMADO() { return true; }
     function ANO_MINIMO() { return 1975; }                 // "Início das atividades" (máximo = ano atual)
     function DIAS_PARA_RESPONDER() { return 10; }          // depois disso o contato pode virar "expirado"
     // Anti-spam: mesmo cliente + mesmo prestador + mesmo tipo de serviço = 1 contato novo (e 1 aviso "novo contato") a cada X dias
@@ -505,6 +508,11 @@ service cloud.firestore {
           && (!('raioKm' in v) || (v.raioKm is number && v.raioKm >= 0 && v.raioKm <= 200))
           && texto(v, k, 'bairro', 80) && texto(v, k, 'cidade', 80) && digitos(v, k, 'uf', '([A-Z]{2})?')
           && digitos(v, k, 'whatsapp', '[0-9]{0,11}') && (!('foto' in v) || fotoOk(v.foto))
+          // v0.9.8: o BANCO garante as escolhas do prestador (não só a tela):
+          //   "Mostrar meus contatos" desligado → sem WhatsApp · "Localização" desligada → sem ponto no mapa
+          && (p.get('interruptores', {}).get('mostrar-contatos', true) == true || v.get('whatsapp', '') == '')
+          && (p.get('interruptores', {}).get('localizacao', true) == true
+              || (v.get('localizacao', false) == false && !('lat' in v) && !('lng' in v)))
           && visitaOk(v, k)
           && (!('lat' in v) || (v.lat is number && v.lat >= -34 && v.lat <= 6))
           && (!('lng' in v) || (v.lng is number && v.lng >= -74 && v.lng <= -28))
