@@ -29,6 +29,7 @@
 <script src="../rodape/rodape.js" defer></script>
 <script src="../componentes/utilidades/utilidades.js" defer></script>
 <script src="../componentes/confirmacao/confirmacao.js" defer></script>
+<script src="../componentes/senha/senha.js" defer></script>
 <script src="convite.js" defer></script>
 <!-- Firebase (login e banco). Sempre o ÚLTIMO script, com type="module" -->
 <script type="module" src="../firebase/firebase.js"></script>
@@ -50,9 +51,11 @@
     <!-- 1. Criar o acesso (e-mail do convite + senha) -->
     <form id="cv-criar" novalidate hidden>
       <h2>Criar seu acesso</h2>
+      <!-- v0.9.8: quem já tem conta na S.D com este e-mail é recusado (1 e-mail = 1 conta) -->
+      <p class="nota" id="cv-aviso-email">Este acesso é só da equipe. Use um e-mail <strong>sem conta na S.D</strong>: se este e-mail já tem conta (como cliente ou prestador), ele não serve. Nesse caso, peça ao responsável um convite para outro e-mail.</p>
       <div class="campo"><label for="cv-nome">Seu nome</label><input type="text" id="cv-nome" autocomplete="name" maxlength="120" required></div>
       <div class="campo"><label for="cv-email-campo">E-mail</label><input type="email" id="cv-email-campo" readonly aria-describedby="cv-email-dica"><span class="dica" id="cv-email-dica">É o e-mail do convite (não dá para trocar).</span></div>
-      <div class="campo"><label for="cv-senha">Crie uma senha</label><input type="password" id="cv-senha" autocomplete="new-password" minlength="8" required aria-describedby="cv-senha-dica"><span class="dica" id="cv-senha-dica">Mínimo 8 caracteres, com letras e números.</span></div>
+      <div class="campo"><label for="cv-senha">Crie uma senha</label><input type="password" id="cv-senha" autocomplete="new-password" minlength="8" required aria-describedby="cv-senha-dica"><span class="dica" id="cv-senha-dica">Mínimo de 8 caracteres.</span></div>
       <div class="campo"><label for="cv-senha2">Repita a senha</label><input type="password" id="cv-senha2" autocomplete="new-password" minlength="8" required></div>
       <div class="campo-isca" aria-hidden="true"><label for="cv-isca">Não preencha</label><input type="text" id="cv-isca" name="sd_campo_vazio" tabindex="-1" autocomplete="off"></div>
       <label class="eq-aceite"><input type="checkbox" id="cv-aceite" required> <span>Li e aceito os <a class="link" id="cv-termos" href="../politica-privacidade/termos.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a class="link" id="cv-privacidade" href="../politica-privacidade/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
@@ -65,6 +68,8 @@
       <h2>Entrar</h2>
       <div class="campo"><label for="cv-senha-entrar">Senha</label><input type="password" id="cv-senha-entrar" autocomplete="current-password" required></div>
       <button type="submit" class="btn btn-principal" id="cv-entrar-btn">Entrar</button>
+      <!-- v0.9.8: quem já criou o acesso e esqueceu a senha recebe o link no e-mail do convite -->
+      <p class="nota"><button type="button" class="eq-link-botao" id="cv-esqueci">Esqueci a senha</button></p>
       <p class="nota"><button type="button" class="eq-link-botao" id="cv-voltar-criar">Ainda não criei: criar acesso</button></p>
     </form>
 

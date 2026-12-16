@@ -370,7 +370,7 @@
     if (d.senha || d.senha2) {
       const r = window.SDSenha
         ? window.SDSenha.avaliar(d.senha, { nome: perfil.nome || perfil.responsavelNome, email: perfil.email, documento: perfil.documento })
-        : { ok: d.senha.length >= 6, erros: ["Use pelo menos 6 caracteres."] };
+        : { ok: d.senha.length >= 8, erros: ["Use pelo menos 8 caracteres."] };     // v0.9.8: sem o componente, mínimo 8
       if (!d.senha) marcar("f-senha", "Informe a nova senha.");
       else if (!r.ok) marcar("f-senha", r.erros[0]);
       else if (d.senha !== d.senha2) marcar("f-senha2", "As senhas não coincidem.");

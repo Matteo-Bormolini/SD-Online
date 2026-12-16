@@ -154,6 +154,25 @@
     }
   }
 
+  /* v0.9.8 · A PARTIR DO 4º PRESTADOR NO MESMO SERVIÇO: confirma antes (sem limite rígido).
+     Mostra quantos já tem em aberto e um link para a aba Serviços. true = pode seguir. */
+  async function confirmarMaisUm(dados) {
+    try { await D.carregar(); } catch (_) { return true; }               // sem a lista: não trava o cliente
+    const c = D.chamadosNoPedido(dados.categoria, dados.prestador.id);
+    if (c.jaChamado || c.total < D.REGRAS.confirmarAPartirDe - 1) return true;
+    const servico = esc(dados.servicoNome || "este serviço");
+    const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+    const corpo = `
+      <p>Você já pediu orçamento a <strong>${plural(c.total, "prestador", "prestadores")}</strong> para ${servico}${c.orcados ? ` (${plural(c.orcados, "já respondeu", "já responderam")})` : ""}.</p>
+      <p><a class="link pd-link-servicos" href="${esc(SD.urlPerfil() + "#servicos")}">Ver os orçamentos na aba Serviços</a></p>
+      <p class="pd-sutil">Pode chamar mais um, se quiser. Os orçamentos ficam lado a lado na aba Serviços para comparar.</p>`;
+    const v = await janela({
+      titulo: "Chamar mais um prestador?", corpo, classe: "pd-janela-mais-um",
+      acoes: [{ texto: "Voltar", valor: false }, { texto: "Chamar mesmo assim", valor: true, principal: true }]
+    });
+    return v === true;
+  }
+
   /* Use no clique do botão/link do WhatsApp:
        link.addEventListener("click", (e) => SDPedidos.chamarWhatsApp(e, { prestador, categoria, servicoNome, link: link.href }));
      Contato recente (menos de 7 dias): abre direto (sem repetir o aviso) e só atualiza a data. */
@@ -161,12 +180,13 @@
     if (evento) evento.preventDefault();
     const abrir = () => window.open(dados.link, "_blank", "noopener,noreferrer");
     if (D.contatoRecente(dados.prestador.id, dados.categoria)) { abrir(); registrar(dados); return Promise.resolve(true); }
-    return janela({
+    // v0.9.8: a partir do 4º prestador no mesmo serviço, confirma antes (o WhatsApp abre no clique da janela seguinte)
+    return confirmarMaisUm(dados).then((seguir) => (!seguir ? false : janela({
       titulo: `Antes de chamar ${dados.prestador.nome}`,
       corpo: textoCobranca(dados.prestador),
       acoes: [{ texto: "Voltar", valor: false }, { texto: "Entendi, abrir WhatsApp", valor: true, principal: true }],
       aoClicar: (v) => { if (v) abrir(); }                       // abre DENTRO do clique
-    }).then((ok) => { if (ok) registrar(dados); return !!ok; });
+    }).then((ok) => { if (ok) registrar(dados); return !!ok; })));
   }
 
   /* Campo de fotos (escolher, ver miniaturas e tirar) — usado no Pedir contato e no serviço finalizado.
@@ -199,7 +219,8 @@
   }
 
   /* "Pedir contato": prestador com os contatos escondidos */
-  function pedirContato(dados) {
+  async function pedirContato(dados) {
+    if (!(await confirmarMaisUm(dados))) return false;           // v0.9.8: a partir do 4º prestador no mesmo serviço
     const R = D.REGRAS;
     const obrig = R.fotosPedidoObrigatorias;
     let arquivos = () => [];

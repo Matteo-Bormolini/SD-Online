@@ -1,10 +1,12 @@
 /* =====================================================================
    S.D — REGRAS DE SENHA (componentes/senha/senha.js)
-   UMA regra de senha para o site todo: cadastro, Editar perfil e
-   "Esqueceu a senha?". Mudou a regra? Mude só aqui (e no servidor).
+   UMA regra de senha para o site todo: cadastro, convite de funcionário,
+   Editar perfil e "Esqueceu a senha?". Mudou a regra? Mude só aqui.
 
-   Regra atual (mínimo trocado de 12 para 6 em 11/11/2026, pedido do Matteo):
-     - mínimo de 6 caracteres (máximo 128) — igual à política do Firebase;
+   Regra atual (v0.9.8, 16/12/2026: mínimo 8, como pede o NIST; antes 6):
+     - mínimo de 8 caracteres (máximo 128) só para senha NOVA ou trocada;
+       entrar e "confirmar a senha" aceitam as senhas antigas (ex.: adm com 6);
+       a política do Firebase continua em 6 para não barrar quem tem senha antiga;
      - aceita letras, números, espaços e símbolos (não obriga misturar);
      - bloqueia senhas comuns e previsíveis (123456..., "senha2026",
        "qwerty", repetições, sequências e variações como "S3nh@");
@@ -23,7 +25,7 @@
 
   /* ---------- 1. CONFIGURAÇÃO ---------- */
   const REGRA = {
-    minimo: 6,
+    minimo: 8,             // v0.9.8 (antes 6) ← MUDE AQUI
     maximo: 128,
     textoIgualAnterior: "A nova senha não pode ser igual à sua senha anterior."
   };

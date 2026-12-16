@@ -126,7 +126,7 @@
     //   com CNPJ, preencher aqui, ex.: "12.345.678/0001-90").
     //   email = ÚNICO e-mail público da S.D (Termos, Privacidade, denúncias e Suporte).
     legal: {
-      versao:      "2026-12-11",          // v0.9.7: segurança (registro do adm, sessões, limites por dia, denúncias, baixar meus dados)
+      versao:      "2026-12-16",          // v0.9.8: o prestador autoriza mostrar o WhatsApp (antes começava ligado) · 2026-12-11: segurança
       responsavel: "Matteo Carrion Bormolini",
       documento:   "",
       cidade:      "Indaiatuba/SP",
@@ -139,7 +139,7 @@
       // v0.9.8 (15/12/2026): chave pública do projeto plataforma-sdonline (não é segredo). Os avisos só chegam com o Worker ligado.
       chaveVapid: "BOP0v7va1TrZIR3xvBlQ9OSrtFeGNkzG6g68XgQCqc90Ytq7dQQiHIIZl-o8ocM21PJLBRX0SA3HUOqrPRxMRRU"
     },
-    // Lojas: deixar href vazio até o app ser publicado (mostra "Em breve").
+    // Lojas: deixar href vazio até o app ser publicado. v0.9.8: loja sem link NÃO aparece (sem "Em breve").
     // selo = arquivo OFICIAL baixado da Apple/Google (não desenhar nem recolorir).
     // Vazio = botão de texto com ícone de celular. Depois de salvar o arquivo em
     // fotos/marca/lojas/ (ver LEIA-ME de lá), preencher: "fotos/marca/lojas/app-store.svg".

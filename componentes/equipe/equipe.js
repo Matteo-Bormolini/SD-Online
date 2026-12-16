@@ -51,7 +51,8 @@
     const resultado = el("div", { class: "eq-resultado", hidden: true });
     const form = el("form", { class: "eq-form", novalidate: true }, [
       el("div", { class: "campo" }, [el("label", { for: "eq-email" }, ["E-mail do funcionário"]), email,
-        el("span", { class: "dica", id: "eq-email-dica" }, ["Ele vai criar o acesso com este mesmo e-mail."])]),
+        // v0.9.8: e-mail que já tem conta na S.D é recusado no convite (1 e-mail = 1 conta)
+        el("span", { class: "dica", id: "eq-email-dica" }, ["Use um e-mail sem conta na S.D (quem já tem conta é recusado). Ele vai criar o acesso com este mesmo e-mail."])]),
       el("fieldset", { class: "eq-fieldset" }, [el("legend", {}, ["O que ele pode fazer"]), caixasPerm]),
       el("div", { class: "eq-form-acoes" }, [gerar]), resultado
     ]);

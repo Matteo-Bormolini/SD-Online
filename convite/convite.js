@@ -3,6 +3,8 @@
    Abre com ?c=código. Passos: ver o convite → criar o acesso (e-mail do convite + senha)
    → confirmar o e-mail → "Entrar na equipe". Dados: firebase/equipe.js (window.SDEquipe).
    O banco confere tudo: e-mail igual ao do convite, e-mail confirmado, prazo de 7 dias (regras 26 e 27).
+   v0.9.8: senha pela regra única do site (componentes/senha: mínimo 8) · "Esqueci a senha" no Entrar
+           (link no e-mail do convite; depois de trocar, o login oferece "Voltar ao convite").
    ===================================================================== */
 (function () {
   "use strict";
@@ -25,7 +27,11 @@
   const mostrar = (sel) => PARTES.forEach((p) => { $(p).hidden = p !== sel; });
   const guardarNome = (n) => { try { localStorage.setItem(CHAVE_NOME, n); } catch (_) { /* sem armazenamento */ } };
   const nomeGuardado = () => { try { return localStorage.getItem(CHAVE_NOME) || ""; } catch (_) { return ""; } };
-  const senhaBoa = (s) => s.length >= 8 && /[A-Za-z]/.test(s) && /\d/.test(s);
+  // v0.9.8: mesma regra de senha do site todo (antes: 8 + letras e números só aqui)
+  const avaliarSenha = (s, nome) => (window.SDSenha
+    ? window.SDSenha.avaliar(s, { nome, email: convite ? convite.email : "" })
+    : { ok: s.length >= 8, erros: ["Use pelo menos 8 caracteres."] });
+  const ESPERA_ESQUECI = 60000;                                               // 1 min entre pedidos do link
 
   /* ---------- 1. MOSTRA O CONVITE E O PASSO CERTO ---------- */
   async function passo() {
@@ -54,7 +60,8 @@
       const nome = $("#cv-nome").value.trim(), senha = $("#cv-senha").value;
       if ($("#cv-isca").value) return;                                        // robô: não faz nada
       if (nome.length < 2) { msg("erro", "Digite seu nome."); $("#cv-nome").focus(); return; }
-      if (!senhaBoa(senha)) { msg("erro", "A senha precisa de 8 caracteres ou mais, com letras e números."); $("#cv-senha").focus(); return; }
+      const r = avaliarSenha(senha, nome);
+      if (!r.ok) { msg("erro", r.erros[0]); $("#cv-senha").focus(); return; }
       if (senha !== $("#cv-senha2").value) { msg("erro", "As senhas não são iguais."); $("#cv-senha2").focus(); return; }
       if (!$("#cv-aceite").checked) { msg("erro", E.mensagemErro({ code: "ACEITE_OBRIGATORIO" })); $("#cv-aceite").focus(); return; }
       const parar = U().carregando($("#cv-criar-btn"), "Criando…");
@@ -64,6 +71,20 @@
     });
     $("#cv-ja-tenho").addEventListener("click", () => { mostrar("#cv-entrar"); $("#cv-senha-entrar").focus(); });
     $("#cv-voltar-criar").addEventListener("click", () => { mostrar("#cv-criar"); $("#cv-nome").focus(); });
+    // v0.9.8 · Esqueci a senha: manda o link de senha nova para o e-mail do convite (o mesmo pop-up do login)
+    $("#cv-esqueci").addEventListener("click", async () => {
+      const b = $("#cv-esqueci");
+      if (!window.SDFirebase || !window.SDFirebase.solicitarLinkSenha) { msg("erro", "Não foi possível enviar agora. Recarregue a página e tente de novo."); return; }
+      b.disabled = true;
+      try {
+        E.lembrarConvite(convite.codigo);                                          // depois de trocar, o login oferece voltar aqui
+        await window.SDFirebase.solicitarLinkSenha(convite.email);
+        msg("sucesso", `Se este e-mail já tem acesso, enviamos para ${convite.email} um link para criar uma senha nova (confira também o spam). Depois de trocar, volte a este convite.`);
+      } catch (e) {
+        msg("erro", e && e.code === "auth/too-many-requests" ? "Muitos pedidos seguidos. Aguarde alguns minutos e tente de novo." : texto(e));
+      }
+      setTimeout(() => { b.disabled = false; }, ESPERA_ESQUECI);                  // evita pedidos em série
+    });
     $("#cv-entrar").addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const parar = U().carregando($("#cv-entrar-btn"), "Entrando…");

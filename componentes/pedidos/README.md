@@ -6,6 +6,7 @@ Carregado **sozinho** por `firebase/pedidos.js` para quem tem conta completa (n�
 |---|---|---|
 | Aviso de cobrança | Cliente | Antes do WhatsApp: visita técnica, taxa extra, "a S.D não participa da negociação". Repete só depois de 7 dias. |
 | Pedir contato | Cliente | Prestador com contatos escondidos: descrição (10–500) + fotos opcionais (até 6). |
+| "Chamar mais um prestador?" | Cliente | v0.9.8: sem limite rígido. Até 3 prestadores no mesmo serviço é livre; a partir do 4º, a janela mostra quantos já tem (e quantos responderam) com link para a aba **Serviços**, e pede confirmação. Número em `firebase/pedidos.js → REGRAS.confirmarAPartirDe`. |
 | "Você fez orçamento?" | Prestador | Janela ao entrar no site. Não → Encerrados · Sim → formulário · Responder depois. |
 | Formulário do orçamento | Prestador | Informativo: valor total*, validade*, visita, visitas, materiais, mão de obra, funcionários, início, duração, observações. |
 | Bloco "Em orçamento" | Cliente | Perfil → Serviços. Um bloco por pedido, um cartão por prestador, "Fechei com este" (vale também antes do orçamento: fechou fora do app, só anotação), "Não fechei com nenhum", aviso sutil de 10 dias, lembretes. |
@@ -28,4 +29,5 @@ Arquivos: `pedidos.js`, `pedidos.css` (prefixo `pd-`).
 - 🟠 Fotos do serviço finalizado (v0.9.2) — testado só no computador de testes; falta publicar as regras e testar com contas reais.
 - ⏸️ Fotos do serviço finalizado obrigatórias (2) — só com o Storage (pago).
 - ⏸️ Fotos do "Pedir contato" obrigatórias (3) — só com o Storage (pago).
+- 🟠 v0.9.8: confirmação a partir do 4º prestador no mesmo serviço (WhatsApp e Pedir contato). Testado com banco falso.
 - 🟠 v0.9.6 parte 5: `compararOrcamentos()` (tabela lado a lado, Menor valor, Fechei com este por coluna), `etapasPedido()` (linha do tempo), tempo de resposta (`horasResposta`, `SD.tempoResposta`) e `avisarPorWhatsApp()` (Fechei com este, orçamento salvo, Concluído). Testado com banco falso.

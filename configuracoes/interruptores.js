@@ -50,7 +50,8 @@
       desligado: "Contatos escondidos. Eles só são liberados depois do orçamento, quando você autorizar.",
       padrao: true,
       quem: ["prestador"],
-      onde: "Cadastro do Prestador e Meu perfil (Prestador) — linha das abas, à direita",
+      // v0.9.8: no cadastro virou a caixa "Autorizo mostrar meu WhatsApp" (desmarcada = desligado). Contas antigas sem o campo: ligado.
+      onde: "Cadastro do Prestador (caixa \"Autorizo mostrar meu WhatsApp\") e Meu perfil (Prestador) — linha das abas, à direita",
       situacao: "ativo",
       avisoDesligado: "Com os contatos escondidos, fica mais difícil o cliente falar com você antes do orçamento. Muitos clientes preferem prestadores que mostram o contato."
     },
