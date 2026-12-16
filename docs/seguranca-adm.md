@@ -16,7 +16,7 @@ Guia do **Master** (Matteo). O que fazer, passo a passo, sem explicação longa.
 
 **Publicar regras novas:** Firestore Database → **Regras** → apagar tudo → colar → **Publicar** → subir os arquivos da versão no GitHub **no mesmo dia**.
 
-## 1b. Chave do Firebase só para o site (grátis, sem domínio próprio)
+## 1b. Chave do Firebase só para o site (grátis, sem domínio próprio) — ✅ feito em 16/12/2026
 O endereço do GitHub Pages já é fixo e grátis. Domínio próprio no futuro = só acrescentar mais uma linha.
 1. **console.cloud.google.com** → projeto **plataforma-sdonline** → **APIs e serviços** → **Credenciais**.
 2. Abra a chave **Browser key (auto created by Firebase)** (a mesma que está em `configuracoes/config.js`).

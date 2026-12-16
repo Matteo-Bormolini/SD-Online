@@ -39,6 +39,9 @@ export const REGRAS = {
   diasGuardarPar: 30,           // v0.9.7: registro do anti-spam (contatosPar) é apagado em 30 dias
   diasAvisos: 30,               // avisos do sino são apagados em 30 dias
   lembretesCliente: [3, 7, 15], // dias depois do último orçamento sem "Fechei com este"
+  // v0.9.8: sem limite rígido de prestadores por pedido. Até 3 é livre; a partir do 4º o cliente confirma
+  // (a janela mostra quantos já tem e leva para a aba Serviços) ← MUDE AQUI
+  confirmarAPartirDe: 4,
   // US13 — fotos do "Pedir contato": OPCIONAIS enquanto não houver Storage pago.
   // Quando pagar, mude para true (volta a exigir 3 fotos). As regras também têm um interruptor.
   fotosPedidoObrigatorias: false,
@@ -218,6 +221,20 @@ export function grupoAberto(categoria) {
     if (!fechado) return pedidoId;
   }
   return null;
+}
+// v0.9.8: prestadores já chamados no pedido ABERTO deste tipo de serviço (para confirmar a partir do 4º)
+//   total = contatos ainda em aberto (aguardando ou já orçados) · orcados = já mandaram orçamento
+//   jaChamado = este prestador já está no pedido (chamar de novo não conta como mais um)
+export function chamadosNoPedido(categoria, prestadorId) {
+  const pedidoId = grupoAberto(categoriaValida(categoria));
+  if (!pedidoId) return { total: 0, orcados: 0, jaChamado: false };
+  const itens = (estado.lista || []).filter((o) => o.pedidoId === pedidoId);
+  const abertos = itens.filter((o) => ABERTAS.includes(o.situacao));
+  return {
+    total: abertos.length,
+    orcados: abertos.filter((o) => o.situacao === SITUACAO.orcado).length,
+    jaChamado: itens.some((o) => o.prestadorUid === prestadorId)
+  };
 }
 // Contato recente com o mesmo prestador (para não repetir o aviso de cobrança)
 export function contatoRecente(prestadorId, categoria) {
@@ -477,7 +494,7 @@ window.SDPedidosDados = Object.freeze({
   REGRAS, SITUACAO, ABERTAS, ANDAMENTO, FINAIS, AVISO, CAMPOS_ORCAMENTO,
   carregar, lista, papel: () => estado.papel, diasDesde, ms,
   ator: () => estado.ator, semPermissao: () => estado.semPermissao,     // v0.9.7: funcionários
-  grupoAberto, contatoRecente, registrarContato, doPedido,
+  grupoAberto, contatoRecente, chamadosNoPedido, registrarContato, doPedido,
   responderNao, salvarOrcamento, concluir, encerrarPeloPrestador, arquivar,
   escolher, cancelarPedido, confirmarConclusao, adicionarFotosServico, excluir, lembretesCliente,
   listarAvisos, marcarLido, apagarAviso, mensagemErro

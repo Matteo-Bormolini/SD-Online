@@ -33,7 +33,7 @@
 <header id="sd-navbar"></header>
 <main id="conteudo" class="pagina">
   <h1>Regras de acesso</h1>
-  <p>Quem pode ver cada parte do site. Fonte única: <code>seguranca/acesso.js</code> (tela) e <code>seguranca/permissoes.json</code> (servidor).</p>
+  <p>Quem pode ver cada parte do site. Fonte única: <code>seguranca/acesso.js</code> (tela). Quem protege os dados é o banco: <code>firebase/firestore.rules</code>.</p>
 
   <div class="tabela-rolagem">
     <table class="tabela-acesso" id="tabela-acesso">
@@ -55,7 +55,7 @@
 
   <section class="caixa">
     <h2>A tela esconde, o servidor bloqueia</h2>
-    <p>Esconder um botão não protege o dado. Na plataforma real, cada página e cada consulta ao banco conferem no servidor o perfil de quem está logado e se o dado é dele, usando estas mesmas regras. Ao mudar uma regra, altere <code>acesso.js</code> <strong>e</strong> <code>permissoes.json</code>.</p>
+    <p>Esconder um botão não protege o dado. Na plataforma real, cada página e cada consulta ao banco conferem no servidor o perfil de quem está logado e se o dado é dele, usando estas mesmas regras. Ao mudar uma regra, altere <code>acesso.js</code> <strong>e</strong> as regras do banco (<code>firebase/firestore.rules</code>).</p>
   </section>
 </main>
 <footer id="sd-rodape"></footer>

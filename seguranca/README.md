@@ -6,7 +6,6 @@ Define o que cada tipo de pessoa pode ver. Regra: **cada um vê só o que precis
 | Arquivo | Para que serve |
 |---|---|
 | `acesso.js` | Regras usadas pela tela: esconde menus e páginas de quem não pode ver. |
-| `permissoes.json` | As mesmas regras em lista (para um servidor próprio no futuro). **Manter igual ao `acesso.js`.** |
 | `index.html` | Tabela de consulta das regras. |
 | `recuperacao-acesso.md` | Regras de "esqueci a senha / o login". |
 | `csp.md` | Lista do que o site pode carregar (proteção contra código malicioso). |

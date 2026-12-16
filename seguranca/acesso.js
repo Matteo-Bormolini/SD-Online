@@ -2,7 +2,7 @@
    S.D — REGRAS DE ACESSO DA TELA (seguranca/acesso.js)
    Diz QUEM pode ver CADA parte do site. Carregar em TODAS as páginas,
    ANTES de configuracoes/config.js.
-   Manter IGUAL a seguranca/permissoes.json (versão que o servidor usa).
+   Quem protege os dados de verdade é o banco (firebase/firestore.rules). v0.9.8: permissoes.json foi apagado (ninguém lia).
 
    IMPORTANTE: isto só ESCONDE itens na tela. O bloqueio real tem de ser
    feito no SERVIDOR, conferindo o perfil em cada página e em cada consulta.
@@ -14,7 +14,7 @@
      v0.9.7 · Hierarquia: Cliente (cliente-cpf) · Empresa (cliente-cnpj) · Prestador · Administrador (adm)
      · Administrador Master (adm cujo UID está nas regras do banco). As PERMISSÕES de cada adm
      (contas, excluir, moderar, comandos, divulgacoes, indicadores, registro) ficam em usuarios/{uid}.permissoes,
-     só o Master muda, e quem confere é o banco (firebase/firestore.rules). Lista: seguranca/permissoes.json → hierarquia.
+     só o Master muda, e quem confere é o banco (firebase/firestore.rules).
      v0.9.7 · Funcionário (equipe-prestador / equipe-cnpj): login próprio ligado à conta CNPJ por convite.
      Age em nome da empresa SÓ no que o dono liberar (contatos e orçamentos · responder avaliações). */
   const PERFIS = {

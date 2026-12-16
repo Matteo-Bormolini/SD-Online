@@ -52,7 +52,7 @@ A confirmação de identidade pelo Suporte será definida depois.
 - **Não bloquear a conta** por causa de pedidos de recuperação (alguém poderia travar a conta de outra pessoa).
 
 ### Nova senha
-- Mesma regra da tela (`componentes/senha/senha.js`): **mínimo 6 caracteres** (era 12 até 11/11/2026), máximo 128; letras, números, espaços e símbolos.
+- Mesma regra da tela (`componentes/senha/senha.js`): **mínimo 8 caracteres** (v0.9.8; era 6 desde 11/11/2026 e 12 antes), máximo 128; letras, números, espaços e símbolos.
 - Recusar senhas comuns/previsíveis (de preferência, também conferir uma lista de senhas vazadas).
 - Recusar se for **igual à senha atual** (comparar com o hash) → código `SENHA_IGUAL`.
   Mensagem: "A nova senha não pode ser igual à sua senha anterior."
@@ -99,7 +99,7 @@ Na tela, as mesmas partes estão em `servicos/identificadores.js` e `servicos/re
 1. Escolher um provedor **grátis e sem prazo** (regra do projeto). Exemplo conferido em 06/11/2026: **Brevo**, plano grátis com 300 e-mails/dia. Planos mudam: conferir de novo antes de usar.
 2. Ter um **domínio próprio** e configurar no DNS: **SPF**, **DKIM** e **DMARC** (sem isso, os e-mails caem no spam).
 3. Remetente fixo, ex.: `nao-responda@<dominio>`.
-4. Variáveis no `.env` do servidor (nunca no GitHub — ver `chaves-api/`):
+4. Variáveis secretas do servidor (nunca no GitHub; hoje o único servidor, o Worker do Cloudflare, guarda as dele em **Secrets**):
 
 ```
 EMAIL_PROVEDOR=brevo

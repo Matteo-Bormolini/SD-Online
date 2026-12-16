@@ -1,6 +1,6 @@
 # Selos das lojas (Baixe o app)
 
-Enquanto os selos não forem ligados, o rodapé mostra o botão de texto com o ícone de celular.
+A coluna "Baixe o app" só aparece no rodapé quando a loja tiver link (`href`). Sem selo, mostra o botão de texto com o ícone de celular. (v0.9.8: sem "Em breve".)
 
 | Arquivo | De onde baixar | Versão |
 |---|---|---|

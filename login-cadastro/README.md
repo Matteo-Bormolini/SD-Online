@@ -9,7 +9,7 @@ A porta de entrada: aqui a pessoa entra na conta ou cria uma nova.
 - **Entrar** com **e-mail** + senha (MVP; CPF/CNPJ voltam depois). Login real pelo Firebase (`firebase/firebase.js`).
 - **Criar conta** em 3 tipos, cada botão com 1 linha dizendo para quem é (v0.9.6): **Cliente CPF** "Para sua casa ou apartamento" · **Cliente CNPJ** "Para empresa ou condomínio" · **Prestador** "Ofereço serviços (CNPJ ou MEI)". O cabeçalho virou **Criar conta** (antes "Criar login"), igual ao botão do topo.
 - **Veio de um cartão de serviço da Home** (v0.9.6, `?destino=clientes&categoria=<id>`): aviso "Para ver os prestadores de <serviço> perto de você, entre ou crie sua conta grátis." Ao entrar, o cliente abre a busca já no serviço. O cadastro leva a categoria junto até o passo 2 (mesma aba). Só ids da lista oficial (`config.js → categorias`); outro valor é ignorado.
-- E-mail obrigatório. Endereço com CEP automático. Senha com 6 caracteres ou mais.
+- E-mail obrigatório. Endereço com CEP automático. Senha nova com 8 caracteres ou mais (v0.9.8). Entrar aceita as senhas antigas.
 - Prestador: botão **Mostrar meus contatos** já vem **ligado** (com aviso se desligar).
 - **Privacidade (v0.9.8):** só o Cliente CPF tem caixa (mostrar também o **bairro** ao prestador que ele chamar). CNPJ e Prestador não têm mais a caixa "Autorizo exibir" (era gravada e não mudava nada): cada um vê uma nota com o que aparece de verdade.
 - **Esqueceu a senha? / Não lembra o e-mail?** em pop-ups (o progresso não se perde ao fechar). v0.9.6: erro de CPF, CNPJ, telefone e e-mail aparece **ao sair do campo**.

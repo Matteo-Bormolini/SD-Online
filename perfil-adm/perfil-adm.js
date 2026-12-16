@@ -34,7 +34,9 @@
   function renderizarDados() {
     P.preencherCampos({
       nome: perfil.nome,
-      cargo: perfil.cargoLider ? perfil.cargoBase + " - " + perfil.cargoLider : perfil.cargoBase,  // espaço antes e depois do "-"
+      // v0.9.8: a conta Master mostra "Administrador Master" também no Cargo (antes só na aba Segurança)
+      cargo: perfil.master === true ? "Administrador Master"
+        : perfil.cargoLider ? perfil.cargoBase + " - " + perfil.cargoLider : perfil.cargoBase,  // espaço antes e depois do "-"
       email: perfil.email,
       ...P.enderecoParaTela(perfil)
     });

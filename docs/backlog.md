@@ -92,12 +92,12 @@ Hoje (01/12/2026): **Ciclos 1, 2 e 3 concluídos (v0.6.0 a v0.8.7). Ciclo 4 em a
 - [x] **v0.9.6 · Organização e identidade** (10/12): dados legais, Home entendida em 3 segundos, marca oficial e visual igual em todas as páginas.
 - [x] **v0.9.7 · Segurança e confiabilidade** (11/12): Master e permissões do adm, registro do adm, sessões, limites por dia, denúncias, funcionários das empresas, avisos no celular e limpeza automática (Worker).
 - [x] **v0.9.8 · Pontos que faltavam** (15/12): aviso "Falta 1 passo" visível depois do cadastro; caixa "Autorizo exibir" (CNPJ e Prestador) retirada; "Compare preços do mercado" trocado; UID do Master nas regras; regras garantem WhatsApp e mapa só com o botão ligado; página de login pronta para a chave restrita ao site.
-- [ ] Matteo: publicar as regras **v0.9.8** e subir os arquivos no mesmo dia; conferir "Administrador Master" na aba Segurança.
-- [ ] Matteo: restringir a chave do Firebase ao site ([`seguranca-adm.md`](seguranca-adm.md), item 1b) — **depois** da v0.9.8 no ar.
+- [x] Regras **v0.9.8** publicadas e "Administrador Master" conferido ao vivo (16/12).
+- [x] Chave do Firebase restrita ao site (16/12, conferido ao vivo).
 - [x] Chave pública dos avisos no celular colada em `configuracoes/config.js` (15/12).
 - [ ] **Matteo, 16/12:** ligar o Worker do Cloudflare (avisos no celular + limpeza) — [`servidor/README.md`](../servidor/README.md), passos 2 a 4.
 - [ ] **Matteo, 16/12:** criar o(s) e-mail(s) da SD-Online (o endereço **sd.online.suporte@gmail.com** já está nos Termos). Domínio próprio só se o projeto seguir.
-- [ ] Decidir: limite de **4 prestadores** por pedido (o Matteo entende que a comparação é de até 4; o código hoje não limita).
+- [x] **v0.9.8 parte 2** (16/12): senha nova com 8 · convite com "Esqueci a senha" e aviso de e-mail sem conta · prestador autoriza o WhatsApp no cadastro · confirmação a partir do 4º prestador no mesmo serviço · sem selos "Em breve", `permissoes.json` e `chaves-api/`.
 - [ ] Matteo: ligar **Conferir CPF e CNPJ** (por último, antes de abrir ao público).
 - [ ] Matteo: prestadores reais em Indaiatuba para os testes (quando decidir seguir).
 

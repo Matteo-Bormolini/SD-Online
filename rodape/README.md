@@ -5,7 +5,7 @@ A faixa vinho no fim de todas as páginas.
 ## O que tem
 - Atalhos: Serviços · Seus Serviços · Suporte (cada um vê o que pode usar).
 - Linha de baixo (v0.9.3): **Termos de Uso** · **Política de Privacidade**.
-- **Baixe o app:** "Em breve" até existirem os selos oficiais em `fotos/marca/lojas/`.
+- **Baixe o app:** só aparece quando o app estiver publicado (link da loja em `configuracoes/config.js → lojas`). Sem "Em breve" (v0.9.8).
 - Aviso: o Suporte é para dúvidas e melhorias, não para reclamações.
 
 ## Arquivos

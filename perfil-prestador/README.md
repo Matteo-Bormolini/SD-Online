@@ -17,7 +17,7 @@ A "vitrine" do prestador: empresa, fotos e avaliações.
 - **Avaliações (v0.9.1):** média real, as 3 mais novas (só o mês, anônimas salvo autorização) e "Ver todas", que abre a página **Avaliações** já filtrada por este prestador.
 - **Visita técnica (aviso de preço)** em Editar perfil: não informar / não cobro / cobro + valor. O cliente vê antes de chamar no WhatsApp (v0.8.0).
 - **Barra do perfil (à direita):** botões **Mostrar meus contatos** e **Localização**.
-  - *Mostrar meus contatos* (começa ligado): o cliente vê telefone e e-mail, e os botões **WhatsApp** e **Ligar** funcionam (o WhatsApp passa pelo aviso de cobrança e registra o contato). Desligado: o cliente usa **Pedir contato**; seu WhatsApp vai junto com o orçamento.
+  - *Mostrar meus contatos* (v0.9.8: só liga se o prestador autorizar no cadastro): o cliente vê telefone e e-mail, e os botões **WhatsApp** e **Ligar** funcionam (o WhatsApp passa pelo aviso de cobrança e registra o contato). Desligado: o cliente usa **Pedir contato**; seu WhatsApp vai junto com o orçamento.
   - *Localização* (começa ligado): desligado, a empresa não aparece em mapas nem listas.
 - **Ver como cliente:** mostra o perfil como o cliente vê.
 

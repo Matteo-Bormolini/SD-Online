@@ -222,6 +222,15 @@
       estado.nova = { etapa: "concluido", token: "" };
       recomecarSenha();                                              // o pedido anterior acabou
       atualizar("nova");
+      // v0.9.8: senha trocada a partir de um convite de funcionário → botão "Voltar ao convite da equipe"
+      const convite = (() => { try { return localStorage.getItem("sd-convite") || ""; } catch (_) { return ""; } })();
+      const voltar = $("#pn-voltar-convite");
+      if (voltar && /^[A-Za-z0-9]{20,40}$/.test(convite)) {
+        voltar.querySelector("a").href = SD.urlPagina("convite") + "?c=" + encodeURIComponent(convite);
+        voltar.hidden = false;
+        voltar.querySelector("a").focus();
+        return;
+      }
       $('[data-voltar-login]', popups.nova).focus();
       return;
     }

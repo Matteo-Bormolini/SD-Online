@@ -4,6 +4,15 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 
 ## 1. Registro datado
 
+### 16/12/2026 — v0.9.8 parte 2 (decisões do Matteo)
+- **Senha:** mínimo **8** para senha nova ou trocada (cadastro, convite, nova senha, editar perfil). Entrar e "confirmar a senha" aceitam as antigas: adm e Master continuam com 6 por enquanto. A política de senha do Firebase fica em 6 (subir para 8 no modo "Exigir" pode barrar quem tem senha antiga).
+- **Prestador autoriza o WhatsApp no cadastro:** caixa "Autorizo mostrar meu WhatsApp" começa desmarcada. Sem autorizar, o WhatsApp não aparece e o cliente usa "Pedir contato" (por isso o botão continua). Muda depois em Meu perfil → Mostrar meus contatos. Privacidade/Termos versão 2026-12-16.
+- **Orçamentos por serviço:** sem limite rígido. Até 3 prestadores é livre; a partir do 4º, confirmação com quantos já tem e link para a aba Serviços.
+- **Convite:** "Esqueci a senha" na página do convite; aviso "use um e-mail sem conta na S.D" (convite e bloco Funcionários).
+- **Campo-isca: mantido.** Barra robôs simples que preenchem formulários; não custa nada e não atrapalha ninguém. Os robôs que chamam o Firebase direto são barrados pelos limites por dia nas regras.
+- **Tirados:** `seguranca/permissoes.json` (não estava vazio, mas nada lia), pasta `chaves-api/` (só um modelo de `.env`, sem uso: o site não tem servidor com `.env`) e selos "Em breve" das lojas.
+- **Chave do Firebase restrita ao site: feito em 16/12** (Sites: `https://matteo-bormolini.github.io/*` e `https://plataforma-sdonline.firebaseapp.com/*`; restrições de API sem mudança). Conferido ao vivo: o site e o login funcionam; outro site é recusado. O Google avisou uso da chave para geocodificação do Google, que o site não usa (usa OpenStreetMap).
+
 ### 15/12/2026 — v0.9.8 · Pontos que faltavam para o MVP (decisões do Matteo)
 - **Conferir CPF e CNPJ:** liga por último (antes de abrir ao público).
 - **Master:** UID `h2c7HdR87JNyQwGqGSjvblwZYCz2` (conta principal) já fica nas regras. No banco o Master continua `tipo = adm` (certo); a marca `master: true` é gravada pelo site.

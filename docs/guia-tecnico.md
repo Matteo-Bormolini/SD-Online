@@ -17,7 +17,7 @@ Tudo o que você precisa saber para mexer no código sem quebrar o padrão.
 |---|---|
 | Cores, fontes, botões, links, mensagens | `configuracoes/base.css` |
 | Links das páginas, itens do menu e do rodapé, ícones | `configuracoes/config.js` |
-| Quem vê cada página e cada dado | `seguranca/acesso.js` **e** `seguranca/permissoes.json` |
+| Quem vê cada página e cada dado | `seguranca/acesso.js` (tela) **e** `firebase/firestore.rules` (banco) |
 | Botões liga/desliga (lista, padrão ligado/desligado) | `configuracoes/interruptores.js` (consulta: Perfil do adm → aba Administração) |
 | Pop-up "Tem certeza?" de excluir/editar | `componentes/confirmacao/confirmacao.js` |
 | Barra do topo | `navbar/` |
@@ -81,7 +81,7 @@ Cada página fica em `<pasta>/index.html`, com o CSS e o JS dela na mesma pasta.
 1. Copie a pasta `modelo-pagina/` e renomeie (ex.: `sobre/`).
 2. Troque o `<title>`, o `data-pagina` e o conteúdo.
 3. Se precisar de estilo próprio, crie `sobre.css` usando só as cores `var(--cor-...)` do `base.css`.
-4. Se a página não for pública, crie a regra em `seguranca/acesso.js` **e** em `seguranca/permissoes.json`, e coloque `data-recurso` no `<body>`.
+4. Se a página não for pública, crie a regra em `seguranca/acesso.js` (e no banco, se ela ler dados) e coloque `data-recurso` no `<body>`.
 5. Coloque o caminho da página em `configuracoes/config.js`.
 6. Escreva o README da pasta (use o modelo do item 9).
 
@@ -129,7 +129,7 @@ Regras visuais completas: [`padrao-global.md`](padrao-global.md) e [`prompt-mest
 - Chaves de API, fotos de usuários e cópias do banco **nunca** vão para o GitHub. O `.gitignore` da raiz bloqueia esses arquivos.
 - Localização: o servidor envia ao navegador só uma área aproximada, nunca o endereço exato.
 - Recuperação de acesso (senha e login): regras completas em [`seguranca/recuperacao-acesso.md`](../seguranca/recuperacao-acesso.md).
-- Senhas: mínimo de 6 caracteres (desde 11/11/2026), guardadas pelo **Firebase Authentication** (regra da tela em `componentes/senha/`).
+- Senhas: mínimo de 8 caracteres para senha nova ou trocada (v0.9.8; antes 6), guardadas pelo **Firebase Authentication** (regra da tela em `componentes/senha/`). Senhas antigas continuam entrando.
 
 ## 9. Modelo de README de pasta
 

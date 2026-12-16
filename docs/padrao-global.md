@@ -104,6 +104,6 @@ Desabilitado: borda tracejada. Tamanhos: `.btn-pequeno`, `.btn-grande`, `.btn-ic
 - Campos: .campo, .campo-erro, .campo-check, .senha-caixa + .btn-olho, .form-grade.
 - Pop-up: dialog.modal (+ .modal-largo para formulários) em base.css; fecha clicando fora com SDUtil.ligarPopup().
 - Endereço: componentes/endereco (CEP primeiro, preenche rua/bairro/cidade/UF). Ordem: CEP | Endereço · UF | Cidade | Bairro · Número | Complemento.
-- Senha: componentes/senha (mínimo 6 caracteres, bloqueia senhas comuns, medidor de força).
+- Senha: componentes/senha (mínimo 8 caracteres para senha nova, bloqueia senhas comuns, medidor de força).
 - Data e hora: componentes/datahora (digitar, rodinhas horas : minutos ou calendário). Usar SEMPRE este componente.
 - Interruptor liga/desliga: .interruptor (role="switch"), com o estado escrito ("Ligado"/"Desligado").

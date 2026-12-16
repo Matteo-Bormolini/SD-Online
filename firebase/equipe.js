@@ -146,6 +146,8 @@ export async function lerConvite(codigo) {
 }
 const guardarConvite = (codigo) => { try { localStorage.setItem(CHAVE_CONVITE, codigo); } catch (_) { /* sem armazenamento */ } };
 export const esquecerConvite = () => { try { localStorage.removeItem(CHAVE_CONVITE); } catch (_) { /* sem armazenamento */ } };
+// v0.9.8: "Esqueci a senha" na página do convite guarda o código para o login oferecer "Voltar ao convite"
+export const lembrarConvite = (codigo) => guardarConvite(codigo);
 
 // Situação de quem abriu o convite: { logado, email, verificado, temPerfil }
 export async function situacao() {
@@ -218,7 +220,7 @@ export async function aceitar(convite, nome) {
 window.SDEquipe = Object.freeze({
   LIMITES, PERMISSOES_EQUIPE, permissoesDoTipo,
   minhaEquipe, convidar, cancelarConvite, salvarMembro, removerMembro,
-  lerConvite, situacao, criarAcesso, entrar, reenviarConfirmacao, aceitar, esquecerConvite,
+  lerConvite, situacao, criarAcesso, entrar, reenviarConfirmacao, aceitar, esquecerConvite, lembrarConvite,
   sair: () => signOut(auth), mensagemErro
 });
 document.dispatchEvent(new CustomEvent("sd:equipe-pronto"));

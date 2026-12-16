@@ -83,10 +83,11 @@
         ENDERECO,
         ...CAMPOS_SENHA
       ],
-      // v0.9.8: sem caixa "Autorizo exibir" (era gravada e não mudava nada). Quem decide o que aparece são os botões abaixo.
-      privNota: "Seu cartão aparece só para clientes com conta: nome da empresa, serviços, bairro, cidade e fotos. O WhatsApp aparece só com \"Mostrar meus contatos\" ligado e o ponto no mapa só com \"Localização\" ligada. CNPJ, e-mail, endereço completo e responsável nunca aparecem.",
-      // Botões liga/desliga do cadastro (lista em configuracoes/interruptores.js). Começam no padrão de lá.
-      interruptores: ["mostrar-contatos"]
+      // v0.9.8 parte 2: o prestador AUTORIZA mostrar o WhatsApp (caixa desmarcada = não mostra).
+      //   Sem autorizar, o cliente usa "Pedir contato" (o prestador recebe um aviso e responde pela S.D).
+      //   A caixa grava interruptores["mostrar-contatos"] (o mesmo botão "Mostrar meus contatos" do perfil).
+      privTexto: "Autorizo mostrar meu WhatsApp (telefone principal) aos clientes com conta na S.D.",
+      privNota: "Sem marcar, seu WhatsApp não aparece: o cliente usa \"Pedir contato\", você recebe um aviso e responde pela S.D. Você muda isso quando quiser em Meu perfil (Mostrar meus contatos). Seu cartão aparece só para clientes com conta: nome da empresa, serviços, bairro, cidade e fotos. O ponto no mapa só com \"Localização\" ligada. CNPJ, e-mail, endereço completo e responsável nunca aparecem."
     }
   };
 
@@ -234,7 +235,7 @@
         grade.append(bloco);
       }
 
-      // Privacidade: caixa só onde ela muda algo (CPF: bairro). CNPJ e Prestador: só a nota (v0.9.8)
+      // Privacidade: caixa só onde ela muda algo (CPF: bairro · Prestador: WhatsApp). CNPJ: só a nota (v0.9.8)
       const privacidade = el("div", { class: "privacidade" }, [
         ...(tipo.privTexto ? [el("div", { class: "campo campo-check" }, [
           el("input", { id: `${id}-priv`, name: "autorizacao", type: "checkbox" }),
@@ -368,7 +369,7 @@
   function dadosDoCadastro(id) {
     const tipo = TIPOS[id];
     const v = (chave) => { const e = document.getElementById(`${id}-${chave}`); return e ? e.value.trim() : ""; };
-    const caixaPriv = document.getElementById(`${id}-priv`);           // só existe no CPF (v0.9.8)
+    const caixaPriv = document.getElementById(`${id}-priv`);           // CPF (bairro) e Prestador (WhatsApp) · v0.9.8
     const autorizou = !!(caixaPriv && caixaPriv.checked);
     const dados = {
       tipo: tipo.perfil,
@@ -388,6 +389,8 @@
       dados.razaoSocial = v("nome");
       dados.responsavelNome = v("resp");
       // v0.9.8: "autorizacaoExibir" não é mais gravado (não mudava nada). Contas antigas podem ter o campo: as regras aceitam.
+      // v0.9.8 parte 2: Prestador → a caixa decide se o WhatsApp aparece (desmarcada = "Pedir contato")
+      if (id === "prest") dados.interruptores["mostrar-contatos"] = autorizou;
     }
     // Botões liga/desliga do cadastro (ex.: "Mostrar meus contatos")
     (tipo.interruptores || []).forEach((idBotao) => {

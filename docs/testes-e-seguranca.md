@@ -1,6 +1,21 @@
 # Testes e segurança
 
 
+## v0.9.8 parte 2 — senha, convite, WhatsApp autorizado e 4º orçamento (16/12/2026)
+| Teste | Resultado |
+|---|---|
+| Senha: 7 recusado, 8 aceito (cadastro, convite, pop-up de senha nova); entrar com senha antiga de 6 (adm) funciona; "confirme sua senha" não exige tamanho | **6/6** + 3 no convite e no pop-up |
+| Convite: aviso "e-mail sem conta na S.D"; senha comum recusada; "Esqueci a senha" manda o link para o e-mail do convite e trava 1 min; depois de trocar, "Voltar ao convite da equipe" com o código | **13/13** |
+| Prestador: caixa "Autorizo mostrar meu WhatsApp" começa desmarcada; sem marcar grava `mostrar-contatos = false`, marcando grava `true`; sem o botão antigo | **8/8** |
+| A partir do 4º prestador no mesmo serviço: janela com quantos já tem (e quantos responderam), link para a aba Serviços, "Voltar" cancela, "Chamar mesmo assim" segue para o aviso de cobrança e o WhatsApp; Pedir contato também; quem já está no pedido e o 3º não perguntam | **12/12** |
+| Rodapé sem "Em breve"/"Baixe o app" (Home, Privacidade, Segurança, página de acesso, convite); Privacidade com a data 16/12/2026; pop-up para aceitar os Termos novos e gravar a versão 2026-12-16 | **10/10** |
+| Repetidos da parte 1 (cartão "Falta 1 passo", avisos no celular, cadastros) | sem falhas novas |
+| Perfil do adm: Cargo "Administrador Master" só na conta Master | **2/2** |
+| **Ao vivo (site publicado, 16/12):** chave restrita → o site (Home e login com `strict-origin`) usa a chave; outro site (example.com) é recusado (403); login real da conta Master funciona; aba Segurança mostra "Administrador Master" (regras v0.9.8 publicadas com o UID) | **OK** |
+| Acessibilidade (axe): convite, cadastro do prestador, janela do 4º orçamento, pop-up dos Termos | **0 problemas** |
+
+**Não testado aqui:** e-mail de senha nova de verdade (Google) e o Worker.
+
 ## v0.9.8 — pontos que faltavam (15/12/2026)
 | Teste | Resultado |
 |---|---|
@@ -199,7 +214,7 @@ Chromium (Playwright) + Firebase FALSO em memória que imita a área 80 das regr
 | Cenário | Risco | Como contornar | Quando |
 |---|---|---|---|
 | Alguém se passa por adm ou por outro usuário | Médio | ✅ Login do Firebase + regras do banco conferem o tipo em toda consulta; demonstração desligada. ⏸️ Cookie HttpOnly: pausado (precisa de servidor pago). | Feito no Ciclo 2 |
-| Alguém quer dados de outras pessoas | Alto | Servidor só envia o que o tipo de conta pode ver (`permissoes.json`); prestador recebe só região aproximada; nada de CPF/telefone de cliente no navegador. | Ciclos 2 e 4 |
+| Alguém quer dados de outras pessoas | Alto | As regras do banco só entregam o que o tipo de conta pode ver (`firebase/firestore.rules`); prestador recebe só região aproximada; nada de CPF/telefone de cliente no navegador. | Ciclos 2 e 4 |
 | Prestador falso para descobrir endereço de condomínios | Alto | ✅ CNPJ consultado na Receita no cadastro (inativo não entra) + selo dado pelo adm. ✅ Prestador vê só a cidade do cliente (bairro só com autorização) e **não existe mapa de clientes** (decisão de 30/11). | Ciclos 2 e 3 |
 | Robô copiando a lista de prestadores | Médio | Lista só para clientes logados (já é assim); limite de consultas por conta e por IP. | Ciclo 5 |
 | Derrubar o site (muitos acessos de uma vez) | Médio | Páginas estáticas em CDN aguentam bem. No servidor: proteção grátis da Cloudflare, limite de tentativas e verificação anti-robô grátis (Cloudflare Turnstile) em login, cadastro e Suporte. | Ciclos 2 e 5 |
