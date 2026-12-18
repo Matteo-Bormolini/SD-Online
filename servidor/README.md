@@ -4,7 +4,7 @@ Arquivo: `cloudflare-worker.js`. Ele roda **fora** do GitHub, no Cloudflare. Nã
 
 O que ele faz:
 - **A cada minuto:** envia os **avisos no celular** (push) de contato, orçamento e respostas, para o dono da conta e para os funcionários com "Contatos e orçamentos".
-- **A cada hora (minuto 17):** **apaga o que passou do prazo**: orçamentos de 1 ano (com as fotos deles), avisos de 30 dias, denúncias de 1 ano, registros do adm de 5 anos, anti-spam, convites vencidos, cadastros e logins que nunca confirmaram o e-mail (7 dias) e limites por dia antigos.
+- **A cada hora (minuto 05):** **apaga o que passou do prazo**: orçamentos de 1 ano (com as fotos deles), avisos de 30 dias, denúncias de 1 ano, registros do adm de 5 anos, anti-spam, convites vencidos, cadastros e logins que nunca confirmaram o e-mail (7 dias) e limites por dia antigos.
 - Grava como foi em `sistema/push` e `sistema/limpeza`. Você vê em **Perfil do adm → Segurança → Rotinas automáticas**.
 
 Limites do plano grátis: 100 mil execuções por dia (usa ~1.440), 10 ms de CPU e 50 pedidos de rede por execução. O código já respeita isso.

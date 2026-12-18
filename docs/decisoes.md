@@ -4,6 +4,11 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 
 ## 1. Registro datado
 
+### 18/12/2026 — Worker no Cloudflare (Matteo)
+- **Limpeza automática no minuto 05 de cada hora** (antes 17), de hora em hora para usar o limite grátis do dia (cada vez limpa 1 dos 9 tipos; cada tipo 2 a 3 vezes por dia). Os outros minutos continuam com os avisos no celular.
+- Worker `sd-rotinas` criado na conta pessoal do Matteo no Cloudflare (trocar para a conta da plataforma depois).
+- **Chave da conta de serviço:** nunca colar em chat, e-mail ou GitHub. Se vazar, apagar no Google Cloud (Contas de serviço → Chaves) e criar outra.
+
 ### 16/12/2026 — v0.9.8 parte 2 (decisões do Matteo)
 - **Senha:** mínimo **8** para senha nova ou trocada (cadastro, convite, nova senha, editar perfil). Entrar e "confirmar a senha" aceitam as antigas: adm e Master continuam com 6 por enquanto. A política de senha do Firebase fica em 6 (subir para 8 no modo "Exigir" pode barrar quem tem senha antiga).
 - **Prestador autoriza o WhatsApp no cadastro:** caixa "Autorizo mostrar meu WhatsApp" começa desmarcada. Sem autorizar, o WhatsApp não aparece e o cliente usa "Pedir contato" (por isso o botão continua). Muda depois em Meu perfil → Mostrar meus contatos. Privacidade/Termos versão 2026-12-16.

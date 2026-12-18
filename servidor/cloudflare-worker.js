@@ -6,7 +6,7 @@
      AVISOS NO CELULAR (todo minuto): lê os avisos novos (coleção "avisos") e manda push
                    (Firebase Cloud Messaging) para os aparelhos ligados do destinatário e dos
                    funcionários da empresa com "Contatos e orçamentos".
-     LIMPEZA AUTOMÁTICA (no minuto 17 de cada hora, no lugar dos avisos daquele minuto):
+     LIMPEZA AUTOMÁTICA (no minuto 05 de cada hora, no lugar dos avisos daquele minuto):
                    1 tarefa por hora, em rodízio (cada uma roda 2 ou 3 vezes por dia):
                    apaga o que passou do prazo (orçamentos de 1 ano + fotos deles, avisos de 30 dias,
                    denúncias de 1 ano, registros do adm de 5 anos, anti-spam e convites vencidos,
@@ -33,7 +33,7 @@ const CONFIG = {
   diasNaoConfirmado: 7,           // login sem e-mail confirmado (e o cadastro pendente) é apagado depois disso
   diasCotas: 2,                   // limites por dia antigos
   minutosSinal: 10,               // grava "estou funcionando" em sistema/push a cada X minutos sem avisos
-  minutoLimpeza: 17               // minuto de cada hora em que roda a limpeza (no lugar dos avisos)
+  minutoLimpeza: 5                // minuto de cada hora (05) em que roda a limpeza (no lugar dos avisos)
 };
 // Texto do aviso por tipo (sem nome nem telefone: aparece na tela bloqueada) · paraPrestador decide o link
 const TEXTOS = {
