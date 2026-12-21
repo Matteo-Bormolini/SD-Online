@@ -130,7 +130,7 @@
       responsavel: "Matteo Carrion Bormolini",
       documento:   "",
       cidade:      "Indaiatuba/SP",
-      email:       "sd.online.suporte@gmail.com"
+      email:       "suporte.sdonline@gmail.com"
     },
     // v0.9.7 · AVISOS NO CELULAR (push) ← COLE AQUI a chave PÚBLICA (não é segredo):
     //   Firebase → Configurações do projeto → Cloud Messaging → Certificados push da Web → Gerar par de chaves.

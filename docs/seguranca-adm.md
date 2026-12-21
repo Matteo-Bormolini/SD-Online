@@ -1,4 +1,4 @@
-# Segurança do painel e plano de incidente (v0.9.7 · v0.9.8)
+# Segurança do painel e plano de incidente (v0.9.7 · v0.9.8 · v0.9.9)
 
 Guia do **Master** (Matteo). O que fazer, passo a passo, sem explicação longa.
 
@@ -71,11 +71,11 @@ Tudo fica no **Registro de ações** (5 anos). Ninguém apaga o registro pelo si
 |---|---|
 | Na hora | Trocar a sua senha · **Segurança → Equipe → Encerrar sessões** dos adms · suspender a conta suspeita · se preciso, voltar as regras para uma versão segura (Regras → histórico) |
 | Mesmo dia | Anotar: o que aconteceu, quando soube, quais dados, quantas pessoas. Baixar o **Registro de ações** (CSV) |
-| Até 3 dias úteis* | Se houver risco ou dano relevante: comunicar a **ANPD** (gov.br/anpd → Comunicação de Incidente) e as pessoas afetadas (e-mail ou aviso no site) |
-| Até 20 dias úteis | Completar a comunicação à ANPD, se faltou informação |
+| Até 3 dias úteis* (pequeno porte: 6) | Se houver risco ou dano relevante: comunicar a **ANPD** (gov.br/anpd → Comunicação de Incidente) e as pessoas afetadas (e-mail **suporte.sdonline@gmail.com** ou **Comunicado da S.D** para todos) |
+| Até 20 dias úteis* (pequeno porte: 40) | Completar a comunicação à ANPD, se faltou informação |
 | Sempre | Guardar o registro do incidente por pelo menos **5 anos** |
 
-\* Agente de pequeno porte pode ter prazo diferente (Resolução CD/ANPD nº 2/2022). **Conferir no site da ANPD (gov.br/anpd).** Isto não é parecer jurídico.
+\* A S.D hoje é de uma pessoa física: em regra conta como **agente de pequeno porte** (Resolução CD/ANPD nº 2/2022) e tem os **prazos em dobro** (Resolução CD/ANPD nº 15/2024, art. 6º, § 8º), salvo as exceções da norma. Melhor não esperar: comunicar o quanto antes. Conferido em 21/12/2026. Isto não é parecer jurídico.
 
 ## 9. Conferências de rotina (5 minutos por semana)
 - **Segurança → Denúncias:** responder em até 3 dias úteis (prazo dos Termos).

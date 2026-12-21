@@ -19,7 +19,7 @@ Lugar para tirar dúvidas sobre o site e mandar ideias de melhoria.
 
 ## Como mudar
 - Perguntas frequentes e dicas → `index.html` (cada pergunta é um `<details>`).
-- **E-mail** → `configuracoes/config.js` → `legal.email` (o mesmo dos Termos e da Privacidade; v0.9.6). Hoje: **sd.online.suporte@gmail.com**. A página mostra 1 cartão "E-mail da S.D".
+- **E-mail** → `configuracoes/config.js` → `legal.email` (o mesmo dos Termos e da Privacidade; v0.9.6). Hoje: **suporte.sdonline@gmail.com**. A página mostra 1 cartão "E-mail da S.D".
 - Prazo de resposta → `suporte.js`, `PRAZO_RESPOSTA`.
 
 ## Visual (v0.9.6)

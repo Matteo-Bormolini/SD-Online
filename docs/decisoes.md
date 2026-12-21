@@ -4,6 +4,13 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 
 ## 1. Registro datado
 
+### 21/12/2026 — v0.9.9 · E-mail oficial e rotinas automáticas (decisões do Matteo)
+- **E-mail público da S.D:** `suporte.sdonline@gmail.com` (criado em 21/12). Trocado em todo o site, nos .md e nos README. O endereço planejado antes não foi criado. Sem domínio próprio por enquanto. A versão dos textos (`legal.versao`) **não** muda: só o contato mudou, ninguém precisa aceitar de novo.
+- **Pesquisa de campo** com prestadores de Indaiatuba antes de seguir (5 perguntas). Domínio pago só se a pesquisa mostrar que o app faz falta em Indaiatuba e região.
+- **Ordem até o lançamento:** pesquisa de campo → conferir a limpeza automática → **teste real logo após a pesquisa** → exemplos da aba Divulgações: **deixar 1 ou 2** e apagar o resto → ligar **Conferir CPF e CNPJ** assim que possível → limpeza do código, compactar e PWA → v1.0.0.
+- **Versões:** cada versão tem um número só, sem "parte 1 / parte 2" no nome (o Matteo divide o trabalho, a versão continua uma).
+- Chave da conta de serviço trocada (21/12). Worker conferido no Perfil do adm: avisos e limpeza rodando (21/12, 09:05).
+
 ### 18/12/2026 — Worker no Cloudflare (Matteo)
 - **Limpeza automática no minuto 05 de cada hora** (antes 17), de hora em hora para usar o limite grátis do dia (cada vez limpa 1 dos 9 tipos; cada tipo 2 a 3 vezes por dia). Os outros minutos continuam com os avisos no celular.
 - Worker `sd-rotinas` criado na conta pessoal do Matteo no Cloudflare (trocar para a conta da plataforma depois).
@@ -25,7 +32,7 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 - **"Compare preços do mercado" retirado** (informação falsa: a S.D não pesquisa preços fora). Agora: "Orçamentos de equipamentos e materiais". A única comparação é entre os orçamentos que os prestadores mandam.
 - **Chave do Firebase:** restringir ao endereço do GitHub Pages (fixo e grátis) + firebaseapp.com. Domínio próprio só se o projeto seguir (aí é só acrescentar a linha). Login com `strict-origin` (antes `no-referrer`, que quebraria com a chave restrita).
 - **Cloudflare (Worker):** grátis, liga seguindo `servidor/README.md`.
-- **E-mail:** e-mail empresarial (domínio próprio) só se o projeto seguir. A caixa Gmail sd.online.suporte@gmail.com é grátis.
+- **E-mail:** e-mail empresarial (domínio próprio) só se o projeto seguir. A caixa Gmail suporte.sdonline@gmail.com é grátis.
 - **Prestadores reais:** só depois de decidir se o projeto segue.
 - **Sem advogado** para os textos legais.
 - **Regras do banco:** o texto completo vai no chat **só quando o Matteo pedir** (antes: a cada mudança).
@@ -57,7 +64,7 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 
 ### 10/12/2026 — v0.9.6 · Organização, identidade e dados legais (pedidos do Matteo)
 - **Responsável (controlador):** Matteo Carrion Bormolini, Indaiatuba/SP. **Sem CPF nas páginas** (a LGPD, art. 9º, pede identificação e contato do controlador; para o site grátis, nome + cidade + e-mail bastam). Sem CNPJ por enquanto; se abrir, preencher `config.js → legal.documento` e a linha volta sozinha. Revisar com advogado antes de cobrar o Destaque (Decreto 7.962/2013 pede CPF/CNPJ de quem vende pela internet).
-- **E-mail público único:** `sd.online.suporte@gmail.com` (Termos, Privacidade, denúncias e Suporte), em `config.js → legal.email`. O Gmail não aceita hífen nem "_" no nome (só letras, números e ponto). **Criar a conta ANTES de subir a v0.9.6.** O e-mail da faculdade saiu do site.
+- **E-mail público único:** `suporte.sdonline@gmail.com` (Termos, Privacidade, denúncias e Suporte), em `config.js → legal.email`. O Gmail não aceita hífen nem "_" no nome (só letras, números e ponto). **Criar a conta ANTES de subir a v0.9.6.** O e-mail da faculdade saiu do site.
 - **CPF:** o Matteo confirmou de novo (10/12) que o CPF **não** aparece nas páginas.
 - **Versão dos textos:** `legal.versao` = 2026-12-10 (o responsável mudou de `[ ]` para o nome) → contas logadas aceitam de novo pelo pop-up.
 - **Home em 3 segundos (objetivo da primeira impressão):** o visitante precisa responder O que é? (plataforma para encontrar prestadores de serviço) · Para que serve? (encontrar profissionais e pedir orçamentos) · Como começo? (escolhendo o serviço). Topo novo: título "Encontre prestadores de serviço perto de você" + cartões dos 9 serviços.
@@ -235,7 +242,7 @@ Registro com data. **A decisão mais nova vale.** As em aberto ficam no fim da s
 - **Dinheiro:** a S.D não terceiriza nem intermedeia o serviço e não mexe com o pagamento entre cliente e prestador. Cliente não paga nada. O prestador coloca um **informativo** de como cobra (fica no quadro dele e aparece ao cliente).
 - **Como a S.D ganha dinheiro (depois do MVP):** anúncios no site + **destaque** do prestador por assinatura mensal, cancelável a qualquer momento, sem juros ou multa, começando em **R$ 20/mês** e subindo com o tempo. Banco para receber: decidir depois do MVP (Itaú citado).
 - **Sobre nós:** fica para depois do MVP (história ainda não escrita).
-- **E-mail do Suporte:** matteo.bormolini228@al.unieduk.com.br (um só para tudo, por enquanto). *(Substituído em 10/12/2026: sd.online.suporte@gmail.com, em `config.js → legal.email`.)*
+- **E-mail do Suporte:** matteo.bormolini228@al.unieduk.com.br (um só para tudo, por enquanto). *(Substituído em 10/12/2026: suporte.sdonline@gmail.com, em `config.js → legal.email`.)*
 - **Quadro do prestador:** nova etapa **A orçar**; no celular as etapas abrem/fecham (sanfona); nova área **Encerrados** (sem serviço), apagada 1 ano depois, com lixeira. Substitui "Arquivados após 30 dias".
 - **Padrão:** todo botão de **excluir ou editar** pede confirmação ("Tem certeza?").
 - **Padrão:** botões liga/desliga **cinza escuro = desligado**, **vinho = ligado**; todos cadastrados em `configuracoes/interruptores.js` e visíveis na aba Administração do Perfil do adm (v0.8.5).

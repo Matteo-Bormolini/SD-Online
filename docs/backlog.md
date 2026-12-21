@@ -95,15 +95,21 @@ Hoje (01/12/2026): **Ciclos 1, 2 e 3 concluídos (v0.6.0 a v0.8.7). Ciclo 4 em a
 - [x] Regras **v0.9.8** publicadas e "Administrador Master" conferido ao vivo (16/12).
 - [x] Chave do Firebase restrita ao site (16/12, conferido ao vivo).
 - [x] Chave pública dos avisos no celular colada em `configuracoes/config.js` (15/12).
-- [ ] **Matteo, 16/12:** ligar o Worker do Cloudflare (avisos no celular + limpeza) — [`servidor/README.md`](../servidor/README.md), passos 2 a 4.
-- [ ] **Matteo, 16/12:** criar o(s) e-mail(s) da SD-Online (o endereço **sd.online.suporte@gmail.com** já está nos Termos). Domínio próprio só se o projeto seguir.
+- [x] Worker do Cloudflare ligado (avisos no celular + limpeza) — conferido no Perfil do adm em 21/12 (limpeza 09:05).
+- [x] E-mail da SD-Online criado: **suporte.sdonline@gmail.com** (21/12). Domínio próprio só se o projeto seguir.
+- [x] Chave da conta de serviço trocada (21/12).
+- [x] **v0.9.9 · E-mail oficial e rotinas automáticas** (18–21/12): e-mail novo em todo o site e nos docs · rotinas do Cloudflare ligadas (limpeza no minuto 05) · `seguranca/seguranca.js` de volta (tabela da página de regras) · plano de incidente com os prazos de pequeno porte.
 - [x] **v0.9.8 parte 2** (16/12): senha nova com 8 · convite com "Esqueci a senha" e aviso de e-mail sem conta · prestador autoriza o WhatsApp no cadastro · confirmação a partir do 4º prestador no mesmo serviço · sem selos "Em breve", `permissoes.json` e `chaves-api/`.
-- [ ] Matteo: ligar **Conferir CPF e CNPJ** (por último, antes de abrir ao público).
-- [ ] Matteo: prestadores reais em Indaiatuba para os testes (quando decidir seguir).
+- [ ] Matteo: **pesquisa de campo** com prestadores de Indaiatuba (5 perguntas) → decide se segue.
+- [ ] Matteo: prestadores reais em Indaiatuba (a 5ª pergunta da pesquisa já cadastra).
+- [ ] Matteo: **teste real logo após a pesquisa** (cadastro → busca → contato → orçamento → "Fechei com este" → avaliação).
+- [ ] Matteo: exemplos da aba Divulgações — **deixar 1 ou 2** e apagar o resto depois da pesquisa (decisão de 21/12).
+- [ ] Matteo: ligar **Conferir CPF e CNPJ** assim que possível (antes de abrir ao público).
+- [ ] Depois de tudo acima: limpeza do código, revisão rápida, compactar e PWA → **v1.0.0**.
 
 ### ⬜ Depois (na ordem)
 - **Ciclo 5 · Segurança e LGPD (v0.10.0):** US32–US34 + correções de [`testes-e-seguranca.md`](testes-e-seguranca.md) + canal de contato funcionando (US28; sem advogado, decisão de 15/12). **Segurança e LGPD terminam aqui** (decisão de 27/11).
-- **Ciclo 6 · Lançamento fechado (v1.0.0):** domínio, hospedagem de produção, marca registrada no INPI, poucos usuários reais. **Na última versão antes do MVP:** apagar os exemplos ilustrativos (aba Divulgações) e as imagens `fotos/divulgacoes/exemplo-*.webp`.
+- **Ciclo 6 · Lançamento fechado (v1.0.0):** domínio, hospedagem de produção, marca registrada no INPI, poucos usuários reais. **Exemplos ilustrativos (aba Divulgações):** deixar 1 ou 2 e apagar o resto depois da pesquisa de campo, com as imagens `fotos/divulgacoes/exemplo-*.webp` que ficarem sem uso (decisão de 21/12).
 - **Depois do MVP:** Home do prestador paga/presença/capacitação (US64–US67), segunda verificação no login (US60), Sobre nós (US29), anúncios (US51), página de parceiros e ofertas (US55), destaque pago (US37; o texto do selo passa a identificar o anúncio), pesquisa inteligente na Home (IA/machine learning), painel do adm com números (US35), Perfil Master (US47), app nas lojas (US39) e as outras ideias da seção 4.
 
 ### ⏸️ Pós-MVP · precisa pagar (pausado)
@@ -200,7 +206,7 @@ Prioridade: **M** obrigatória no MVP · **S** importante · **C** desejável.
 | Nº | História | Prior. | Ciclo | Situação |
 |---|---|---|---|---|
 | US27 | Tirar dúvidas e enviar sugestões. | M | — | ✅ (e-mail definido em 09/11) |
-| US28 | Ler termos, privacidade e responsabilidades em linguagem simples. Sem advogado (decisão do Matteo, 15/12/2026). | M | 4–5 | 🟠 textos, aceite e dados prontos (v0.9.3 · v0.9.6); falta criar a caixa sd.online.suporte@gmail.com |
+| US28 | Ler termos, privacidade e responsabilidades em linguagem simples. Sem advogado (decisão do Matteo, 15/12/2026). | M | 4–5 | 🟠 textos, aceite e dados prontos (v0.9.3 · v0.9.6); falta criar a caixa suporte.sdonline@gmail.com |
 | US29 | Sobre nós (história da empresa). Página retirada na v0.8.7. | S | Depois | ⬜ |
 
 ### Servidor, segurança e LGPD
